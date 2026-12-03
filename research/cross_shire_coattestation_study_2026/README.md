@@ -32,6 +32,11 @@ Retained intact inside the collapsible Supplementary Appendix on `index.html`:
 * **App. E:** [`lineage_halo_graphic_visualizer.html`](./visualizers/lineage_halo_graphic_visualizer.html) — Concentric Halo-Graphic Lineage Diagram.
 * **App. F:** [`vr_holographic_probus_auxiliary_presentation.html`](./visualizers/vr_holographic_probus_auxiliary_presentation.html) — 6-Act Narrative Synthesis Presentation.
 
+### Bonus Read — Interpretive Long-Arc Essays (`1066–1880`, Non-Peer-Review Companion)
+Held strictly separate from the ocularly audited `1056–1355` monograph (each prefaced with explicit archival errata notes):
+* **Bonus I (`#doc=bonus1`):** [`bonus_eye_of_providence_synthesis.md`](./bonus_eye_of_providence_synthesis.md) — *The Eye of Providence: Geopolitical & Prosopographical Synthesis (`1066–1880`)* (9 era Mermaid diagrams + 4 historical plates).
+* **Bonus II (`#doc=bonus2`):** [`bonus_eye_of_providence_esoteric_statecraft.md`](./bonus_eye_of_providence_esoteric_statecraft.md) — *The Eye of Providence: Esoteric Statecraft, Guild Transmission & Transatlantic Networks (`1066–1880`)* (6 Mermaid diagrams).
+
 ---
 
 ## Methodological & Archival Guardrails

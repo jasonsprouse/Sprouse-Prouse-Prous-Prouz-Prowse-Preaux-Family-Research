@@ -202,6 +202,7 @@
     }
     .markdown-body td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
     .markdown-body tr:nth-child(even) td { background: rgba(148, 163, 184, 0.05); }
+    .markdown-body img { max-width: 100%; height: auto; border-radius: 0.45rem; border: 1px solid var(--rule-strong); margin: 1.1rem 0 0.35rem; display: block; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
 
     /* Mermaid Academic Plate */
     .mermaid-card {
@@ -425,6 +426,24 @@
             </button>
           </div>
         </details>
+
+        <!-- Tier 2B: Collapsible Bonus Read (Interpretive Long-Arc Essays 1066–1880) -->
+        <details class="no-print paper-subtle rounded-md p-4">
+          <summary class="cursor-pointer font-serif-title text-base font-bold text-[var(--crimson)] select-none">
+            Bonus Read: Interpretive Long-Arc Essays (1066–1880 · Non-Peer-Review Companion) — Click to Expand
+          </summary>
+          <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3 leading-relaxed">
+            Two sweeping geopolitical, cultural, and transatlantic synthesis essays extending the horizon from 1066 to 1880 (with 15 interactive Mermaid diagrams and 4 historical plates). Held strictly separate from the ocularly audited 42-record primary monograph (1056–1355), with explicit archival errata prefaces at the top of each essay.
+          </p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" data-open-doc="bonus1" class="fig-tab px-3.5 py-2 rounded-md">
+              Bonus I — The Eye of Providence: Geopolitical &amp; Prosopographical Synthesis (1066–1880)
+            </button>
+            <button type="button" data-open-doc="bonus2" class="fig-tab px-3.5 py-2 rounded-md">
+              Bonus II — The Eye of Providence: Esoteric Statecraft, Guilds &amp; Transatlantic Networks (1066–1880)
+            </button>
+          </div>
+        </details>
       </div>
 
       <!-- Concise Methodological Summary Footer -->
@@ -473,7 +492,9 @@
     summary:   { file: './ONE_PAGE_SUMMARY.md', title: 'I. Executive Abstract (One-Page Summary, 1056–1355)' },
     paper:     { file: './pomeroy_brewer_de_la_haye_coattestation_paper.md', title: 'II. Full 42-Record Cross-Shire Co-Attestation Monograph (1056–1355)' },
     ancestral: { file: './ancestral_chart_william_prouz_chagford_to_turstin_haldup.md', title: 'III. Evidence-Tiered Genealogical Register (0a. Turstin Haldup ↔ 16. William le Prouz)' },
-    readme:    { file: './README.md', title: 'VI. Editorial Note, Apparatus Index & Falsification Protocol' }
+    readme:    { file: './README.md', title: 'VI. Editorial Note, Apparatus Index & Falsification Protocol' },
+    bonus1:    { file: './bonus_eye_of_providence_synthesis.md', title: 'Bonus Read I — The Eye of Providence: Geopolitical & Prosopographical Synthesis (1066–1880)' },
+    bonus2:    { file: './bonus_eye_of_providence_esoteric_statecraft.md', title: 'Bonus Read II — The Eye of Providence: Esoteric Statecraft, Guilds & Transatlantic Networks (1066–1880)' }
   };
 
   const docCache = new Map();
@@ -767,6 +788,10 @@
 
   document.querySelectorAll('#tool-deck .fig-tab, #appendix-deck .fig-tab').forEach(btn => {
     btn.addEventListener('click', () => selectTool(btn));
+  });
+
+  document.querySelectorAll('[data-open-doc]').forEach(btn => {
+    btn.addEventListener('click', () => openDocument(btn.dataset.openDoc));
   });
 
   docSearch.addEventListener('input', () => {
