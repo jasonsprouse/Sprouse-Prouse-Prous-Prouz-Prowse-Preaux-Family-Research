@@ -5,12 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pirou | Probus | Prous | Prouz | Prouse | Sprouse — Archival Site &amp; Research (1056–1355)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <style>
     body { background: #070b14; color: #f1f5f9; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     .card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.22); }
-    .tab-btn { background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; transition: all 140ms ease; }
+    .tab-btn { background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; transition: all 140ms ease; cursor: pointer; }
     .tab-btn:hover { border-color: #f59e0b; color: #fbbf24; }
     .tab-btn.active { background: #f59e0b; color: #090d16; border-color: transparent; font-weight: 700; }
+
+    /* Scholarly Markdown Prose Styling */
+    .markdown-body { color: #e2e8f0; line-height: 1.72; font-size: 0.93rem; }
+    .markdown-body h1 { font-size: 1.65rem; font-weight: 800; color: #f8fafc; margin: 0 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(148,163,184,0.22); }
+    .markdown-body h2 { font-size: 1.25rem; font-weight: 700; color: #fbbf24; margin: 1.75rem 0 0.75rem; padding-bottom: 0.35rem; border-bottom: 1px solid rgba(148,163,184,0.16); scroll-margin-top: 1.25rem; }
+    .markdown-body h3 { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; margin: 1.35rem 0 0.5rem; scroll-margin-top: 1.25rem; }
+    .markdown-body h4 { font-size: 0.95rem; font-weight: 700; color: #cbd5e1; margin: 1rem 0 0.35rem; }
+    .markdown-body p { margin: 0.65rem 0; }
+    .markdown-body ul, .markdown-body ol { margin: 0.65rem 0 0.85rem 1.35rem; }
+    .markdown-body ul { list-style-type: disc; }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li { margin: 0.28rem 0; }
+    .markdown-body a { color: #38bdf8; text-decoration: underline; text-underline-offset: 2px; }
+    .markdown-body a:hover { color: #fbbf24; }
+    .markdown-body code { background: rgba(30, 41, 59, 0.9); color: #fcd34d; padding: 0.12rem 0.38rem; border-radius: 0.3rem; font-size: 0.84em; border: 1px solid rgba(148,163,184,0.18); }
+    .markdown-body pre { background: #020617; border: 1px solid rgba(148,163,184,0.22); border-radius: 0.75rem; padding: 0.9rem 1rem; overflow-x: auto; margin: 1rem 0; }
+    .markdown-body pre code { background: transparent; border: 0; padding: 0; color: #e2e8f0; }
+    .markdown-body hr { border: 0; border-top: 1px solid rgba(148,163,184,0.2); margin: 1.5rem 0; }
+    .markdown-body blockquote { border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.08); padding: 0.65rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 1rem 0; color: #e2e8f0; }
+    .markdown-body blockquote.gh-alert-note { border-left-color: #38bdf8; background: rgba(56, 189, 248, 0.09); }
+    .markdown-body blockquote.gh-alert-important { border-left-color: #a855f7; background: rgba(168, 85, 247, 0.1); }
+    .markdown-body blockquote.gh-alert-warning { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.11); }
+    .markdown-body blockquote.gh-alert-caution { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.11); }
+    .markdown-body .gh-alert-title { font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; display: block; }
+    .markdown-body .table-wrap { width: 100%; overflow-x: auto; margin: 1rem 0; border: 1px solid rgba(148,163,184,0.22); border-radius: 0.75rem; }
+    .markdown-body table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .markdown-body th { background: rgba(30, 41, 59, 0.92); color: #fbbf24; text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(148,163,184,0.28); font-weight: 700; }
+    .markdown-body td { padding: 0.55rem 0.75rem; border-bottom: 1px solid rgba(148,163,184,0.14); vertical-align: top; }
+    .markdown-body tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+    .markdown-body mark.search-hit { background: rgba(245, 158, 11, 0.35); color: #fef3c7; border-radius: 2px; padding: 0 2px; }
+
+    /* Interactive Mermaid Diagram Cards */
+    .mermaid-card { background: #030712; border: 1px solid rgba(245, 158, 11, 0.32); border-radius: 0.9rem; margin: 1.25rem 0; overflow: hidden; }
+    .mermaid-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.85rem; background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid rgba(148, 163, 184, 0.2); font-size: 0.75rem; }
+    .mermaid-stage { overflow: auto; padding: 1rem; max-height: 740px; display: flex; justify-content: center; align-items: flex-start; }
+    .mermaid-inner { transform-origin: top center; transition: transform 140ms ease; width: 100%; display: flex; justify-content: center; }
+    .mermaid-inner svg { max-width: 100%; height: auto; }
+    .mermaid-card.is-fullscreen { position: fixed; inset: 0.75rem; z-index: 60; margin: 0; display: flex; flex-direction: column; box-shadow: 0 25px 60px rgba(0,0,0,0.85); }
+    .mermaid-card.is-fullscreen .mermaid-stage { flex: 1; max-height: none; }
+
+    .toc-link { display: block; padding: 0.25rem 0.45rem; border-radius: 0.4rem; color: #94a3b8; font-size: 0.76rem; line-height: 1.35; transition: all 120ms ease; }
+    .toc-link:hover { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+    .toc-link.toc-h3 { padding-left: 1rem; font-size: 0.72rem; }
   </style>
 </head>
 <body class="antialiased m-0 p-4 md:p-6">
@@ -28,20 +74,71 @@
         Pirou | Probus | Prous | Prouz | Prouse | Sprouse — Cross-Shire Archival Site &amp; Research (1056–1355)
       </h1>
       <p class="text-sm text-slate-300 max-w-4xl leading-relaxed">
-        A single, self-contained scholarly research piece uniting the full 42-record primary paper, a one-page executive summary, an evidence-tiered ancestral chart, an interactive <strong>AI Peer-Review &amp; Argument Strength Evaluator</strong>, a <strong>26-site 3D/VR Archival Atlas</strong> (featuring <em>Abbaye Sainte-Trinité de Lessay</em>, <em>Bohon</em>, South Hams <em>Britavilla/Buzun</em> fees, <em>Broadclyst</em>, <em>Heanton Punchardon</em>, and <em>Trowbridge</em>), and 7 companion visualizers.
+        A unified scholarly site combining a built-in <strong>Markdown &amp; Live Mermaid Diagram Reader</strong> (One-Page Summary, Full 42-Record Paper, and Evidence-Tiered Ancestral Chart), an interactive <strong>AI Peer-Review &amp; Argument Strength Evaluator</strong>, a <strong>26-site 3D/VR Archival Atlas</strong>, and 7 companion visualizers.
       </p>
 
-      <!-- Document Links -->
-      <div class="flex flex-wrap gap-2.5 pt-1 text-xs">
-        <a href="./ONE_PAGE_SUMMARY.md" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">📄 One-Page Executive Summary</a>
-        <a href="./pomeroy_brewer_de_la_haye_coattestation_paper.md" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold transition">📚 Full 42-Record Research Paper (.md)</a>
-        <a href="./ancestral_chart_william_prouz_chagford_to_turstin_haldup.md" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold transition">🌳 Evidence-Tiered Ancestral Chart (.md)</a>
-        <a href="./README.md" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold transition">🔍 Peer-Review &amp; Falsification Guide</a>
+      <!-- Primary View Switcher: Rendered Markdown Docs + Mermaid Gallery + Visualizers -->
+      <div id="primary-nav" class="flex flex-wrap gap-2 pt-1 text-xs">
+        <button data-view="doc" data-doc="summary" class="tab-btn px-3.5 py-2 rounded-xl font-semibold">📄 One-Page Summary</button>
+        <button data-view="doc" data-doc="paper" class="tab-btn px-3.5 py-2 rounded-xl font-semibold">📚 Full 42-Record Paper (Markdown + Mermaid)</button>
+        <button data-view="doc" data-doc="ancestral" class="tab-btn px-3.5 py-2 rounded-xl font-semibold">🌳 Ancestral Chart (Mermaid Pedigree)</button>
+        <button data-view="diagrams" class="tab-btn px-3.5 py-2 rounded-xl font-semibold">🧭 Mermaid Diagrams Gallery</button>
+        <button data-view="doc" data-doc="readme" class="tab-btn px-3.5 py-2 rounded-xl font-semibold">🔍 Peer-Review &amp; Falsification Guide</button>
+        <button data-view="workbench" class="tab-btn active px-3.5 py-2 rounded-xl font-semibold">🧪 9 Interactive Visualizers &amp; AI Evaluator</button>
       </div>
     </header>
 
-    <!-- Embedded Interactive Research Workbench -->
-    <section class="card rounded-2xl p-4 md:p-5 space-y-3">
+    <!-- VIEW 1: BUILT-IN MARKDOWN & MERMAID DOCUMENT READER -->
+    <section id="view-doc" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4 md:p-5 space-y-4">
+        <!-- Reader Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-700/70">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-400">Live Markdown &amp; Mermaid SVG Reader</div>
+            <h2 id="doc-heading" class="text-lg font-bold">Loading Document...</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input id="doc-search" type="text" placeholder="Filter / find in document..."
+                   class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-slate-100 focus:outline-none focus:border-amber-400 w-48" />
+            <a id="doc-raw-link" href="./ONE_PAGE_SUMMARY.md" target="_blank" rel="noopener"
+               class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-semibold">
+              ⬇ Raw .md
+            </a>
+            <button id="btn-back-workbench" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+              🧪 Open Visualizers
+            </button>
+          </div>
+        </div>
+
+        <!-- Reader Layout: TOC Sidebar + Rendered Prose -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <aside id="doc-toc-wrap" class="lg:col-span-3 card rounded-xl p-3.5 lg:sticky lg:top-4 max-h-[75vh] overflow-y-auto">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold mb-2">Table of Contents</div>
+            <nav id="doc-toc" class="space-y-0.5"></nav>
+          </aside>
+          <article id="doc-content" class="lg:col-span-9 markdown-body min-w-0"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DEDICATED MERMAID DIAGRAMS GALLERY -->
+    <section id="view-diagrams" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-700/70">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-400">Interactive SVG Diagrams (Zoom · Fullscreen · Download SVG)</div>
+            <h2 class="text-lg font-bold">Primary Mermaid Diagrams Extracted Live from the Research Corpus</h2>
+          </div>
+          <button id="btn-diagrams-to-paper" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-amber-300 font-semibold">
+            📚 Read Full Paper
+          </button>
+        </div>
+        <div id="diagrams-gallery" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: EMBEDDED INTERACTIVE RESEARCH WORKBENCH (9 LIVE TOOLS) -->
+    <section id="view-workbench" class="card rounded-2xl p-4 md:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="text-xs font-mono uppercase tracking-wider text-amber-400">Interactive Scholarly Workbench (9 Live Tools)</div>
@@ -55,15 +152,15 @@
 
       <!-- Tool Selector Deck -->
       <div id="tool-deck" class="flex flex-wrap gap-1.5 text-xs">
-        <button data-src="./visualizers/peer_review_argument_evaluator.html" data-h="840" data-title="1. AI Peer-Review &amp; Argument Strength Evaluator" class="tab-btn active px-3 py-1.5 rounded-full">1. AI Argument Evaluator</button>
-        <button data-src="./visualizers/normandy_england_vr_archival_explorer.html" data-h="760" data-title="2. 26-Site 3D / VR Archival Atlas (1056–1355)" class="tab-btn px-3 py-1.5 rounded-full">2. 26-Site 3D / VR Atlas</button>
-        <button data-src="./visualizers/totnes_nonant_fougeres_vieuxpont_network.html" data-h="480" data-title="3. Totnes–Nonant / Fougères / Vieuxpont 5-Bridge Network" class="tab-btn px-3 py-1.5 rounded-full">3. 5-Bridge H1b Network</button>
-        <button data-src="./visualizers/cotentin_corridor_pipe_roll_explorer.html" data-h="860" data-title="4. 7-Corridor Pipe Roll &amp; Cartulary Explorer" class="tab-btn px-3 py-1.5 rounded-full">4. Pipe Roll Explorer</button>
-        <button data-src="./visualizers/devon_osbert_creedy_gidleigh_map.html" data-h="820" data-title="5. Devon Osbert Triad &amp; Cross-Channel Map" class="tab-btn px-3 py-1.5 rounded-full">5. Devon Osbert Map</button>
-        <button data-src="./visualizers/common_command_network_visualizer.html" data-h="540" data-title="6. Common Command Architecture (1056–1355)" class="tab-btn px-3 py-1.5 rounded-full">6. Common Command</button>
-        <button data-src="./visualizers/hypothetical_histories_tracker.html" data-h="540" data-title="7. Hypothetical Histories &amp; Evidence Tracker" class="tab-btn px-3 py-1.5 rounded-full">7. Hypothesis Tracker</button>
-        <button data-src="./visualizers/holographic_kinship_fan_viewer.html" data-h="820" data-title="8. 3D Holographic Kinship Fan Viewer" class="tab-btn px-3 py-1.5 rounded-full">8. Kinship Fan Viewer</button>
-        <button data-src="./visualizers/lineage_halo_graphic_visualizer.html" data-h="560" data-title="9. Concentric Halo-Graphic Lineage Visualizer" class="tab-btn px-3 py-1.5 rounded-full">9. Halo Visualizer</button>
+        <button data-key="evaluator" data-src="./visualizers/peer_review_argument_evaluator.html" data-h="840" data-title="1. AI Peer-Review &amp; Argument Strength Evaluator" class="tab-btn active px-3 py-1.5 rounded-full">1. AI Argument Evaluator</button>
+        <button data-key="vr" data-src="./visualizers/normandy_england_vr_archival_explorer.html" data-h="760" data-title="2. 26-Site 3D / VR Archival Atlas (1056–1355)" class="tab-btn px-3 py-1.5 rounded-full">2. 26-Site 3D / VR Atlas</button>
+        <button data-key="totnesnet" data-src="./visualizers/totnes_nonant_fougeres_vieuxpont_network.html" data-h="480" data-title="3. Totnes–Nonant / Fougères / Vieuxpont 5-Bridge Network" class="tab-btn px-3 py-1.5 rounded-full">3. 5-Bridge H1b Network</button>
+        <button data-key="corridor" data-src="./visualizers/cotentin_corridor_pipe_roll_explorer.html" data-h="860" data-title="4. 7-Corridor Pipe Roll &amp; Cartulary Explorer" class="tab-btn px-3 py-1.5 rounded-full">4. Pipe Roll Explorer</button>
+        <button data-key="map" data-src="./visualizers/devon_osbert_creedy_gidleigh_map.html" data-h="820" data-title="5. Devon Osbert Triad &amp; Cross-Channel Map" class="tab-btn px-3 py-1.5 rounded-full">5. Devon Osbert Map</button>
+        <button data-key="command" data-src="./visualizers/common_command_network_visualizer.html" data-h="540" data-title="6. Common Command Architecture (1056–1355)" class="tab-btn px-3 py-1.5 rounded-full">6. Common Command</button>
+        <button data-key="tracker" data-src="./visualizers/hypothetical_histories_tracker.html" data-h="540" data-title="7. Hypothetical Histories &amp; Evidence Tracker" class="tab-btn px-3 py-1.5 rounded-full">7. Hypothesis Tracker</button>
+        <button data-key="holofan" data-src="./visualizers/holographic_kinship_fan_viewer.html" data-h="820" data-title="8. 3D Holographic Kinship Fan Viewer" class="tab-btn px-3 py-1.5 rounded-full">8. Kinship Fan Viewer</button>
+        <button data-key="halo" data-src="./visualizers/lineage_halo_graphic_visualizer.html" data-h="560" data-title="9. Concentric Halo-Graphic Lineage Visualizer" class="tab-btn px-3 py-1.5 rounded-full">9. Halo Visualizer</button>
       </div>
 
       <!-- Iframe Stage -->
@@ -94,20 +191,335 @@
 
 <script>
 (() => {
+  // Initialize Mermaid with dark scholarly palette
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+      themeVariables: {
+        darkMode: true,
+        background: '#030712',
+        primaryColor: '#1e293b',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#f59e0b',
+        lineColor: '#94a3b8',
+        secondaryColor: '#0f172a',
+        tertiaryColor: '#111827',
+        clusterBkg: 'rgba(15, 23, 42, 0.72)',
+        clusterBorder: 'rgba(245, 158, 11, 0.45)',
+        fontFamily: 'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif'
+      }
+    });
+  }
+
+  if (window.marked) {
+    marked.setOptions({ gfm: true, breaks: false });
+  }
+
+  const DOCS = {
+    summary:   { file: './ONE_PAGE_SUMMARY.md', title: 'One-Page Executive Summary (1056–1355)' },
+    paper:     { file: './pomeroy_brewer_de_la_haye_coattestation_paper.md', title: 'Full 42-Record Cross-Shire Co-Attestation Study (1056–1355)' },
+    ancestral: { file: './ancestral_chart_william_prouz_chagford_to_turstin_haldup.md', title: 'Evidence-Tiered Ancestral Chart (0a. Turstin Haldup ↔ 16. William le Prouz)' },
+    readme:    { file: './README.md', title: 'Peer-Review Guide & Falsification Index' }
+  };
+
+  const docCache = new Map();
+  let mermaidCounter = 0;
+
+  const viewDoc = document.getElementById('view-doc');
+  const viewDiagrams = document.getElementById('view-diagrams');
+  const viewWorkbench = document.getElementById('view-workbench');
+  const docHeading = document.getElementById('doc-heading');
+  const docRawLink = document.getElementById('doc-raw-link');
+  const docContent = document.getElementById('doc-content');
+  const docToc = document.getElementById('doc-toc');
+  const docSearch = document.getElementById('doc-search');
+  const diagramsGallery = document.getElementById('diagrams-gallery');
+
   const frame = document.getElementById('tool-frame');
   const titleEl = document.getElementById('active-title');
   const openEl = document.getElementById('open-full');
-  document.querySelectorAll('#tool-deck .tab-btn').forEach(btn => {
+
+  function setPrimaryNavActive(view, docKey) {
+    document.querySelectorAll('#primary-nav .tab-btn').forEach(btn => {
+      const match = btn.dataset.view === view && (view !== 'doc' || btn.dataset.doc === docKey);
+      btn.classList.toggle('active', match);
+    });
+    viewDoc.classList.toggle('hidden', view !== 'doc');
+    viewDiagrams.classList.toggle('hidden', view !== 'diagrams');
+    viewWorkbench.classList.toggle('hidden', view !== 'workbench');
+  }
+
+  async function fetchMarkdown(file) {
+    if (docCache.has(file)) return docCache.get(file);
+    const res = await fetch(file);
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading ${file}`);
+    const text = await res.text();
+    docCache.set(file, text);
+    return text;
+  }
+
+  function enhanceGitHubAlerts(container) {
+    container.querySelectorAll('blockquote').forEach(bq => {
+      const firstP = bq.querySelector('p');
+      if (!firstP) return;
+      const m = firstP.innerHTML.match(/^\[!(NOTE|IMPORTANT|WARNING|CAUTION|TIP)\]\s*<br\/?>|^\[!(NOTE|IMPORTANT|WARNING|CAUTION|TIP)\]\s*/i);
+      if (!m) return;
+      const kind = (m[1] || m[2]).toLowerCase();
+      bq.classList.add(`gh-alert-${kind}`);
+      firstP.innerHTML = `<span class="gh-alert-title">${kind.toUpperCase()}</span>` + firstP.innerHTML.replace(m[0], '');
+    });
+  }
+
+  function wrapTables(container) {
+    container.querySelectorAll('table').forEach(tbl => {
+      if (tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+  }
+
+  async function buildMermaidCard(code, caption) {
+    const card = document.createElement('div');
+    card.className = 'mermaid-card';
+    const uid = 'mmd-' + (++mermaidCounter);
+
+    card.innerHTML = `
+      <div class="mermaid-toolbar">
+        <span class="font-mono text-amber-300 font-semibold">${caption || 'Interactive Mermaid Diagram'}</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-act="out" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">− Zoom</button>
+          <button type="button" data-act="reset" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">100%</button>
+          <button type="button" data-act="in" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200">+ Zoom</button>
+          <button type="button" data-act="full" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300">⛶ Fullscreen</button>
+          <button type="button" data-act="dl" class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">⬇ SVG</button>
+        </div>
+      </div>
+      <div class="mermaid-stage"><div class="mermaid-inner" id="${uid}"></div></div>
+    `;
+
+    const inner = card.querySelector(`#${uid}`);
+    let scale = 1;
+    try {
+      const { svg } = await mermaid.render(uid + '-svg', code.trim());
+      inner.innerHTML = svg;
+    } catch (err) {
+      inner.innerHTML = `<pre class="text-xs text-red-400 p-3">Mermaid render note: ${String(err.message || err)}</pre>`;
+    }
+
+    card.querySelectorAll('button[data-act]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.act;
+        if (act === 'in') scale = Math.min(2.4, +(scale + 0.2).toFixed(2));
+        if (act === 'out') scale = Math.max(0.5, +(scale - 0.2).toFixed(2));
+        if (act === 'reset') scale = 1;
+        if (act === 'in' || act === 'out' || act === 'reset') {
+          inner.style.transform = `scale(${scale})`;
+          card.querySelector('button[data-act="reset"]').textContent = Math.round(scale * 100) + '%';
+        }
+        if (act === 'full') {
+          const isFs = card.classList.toggle('is-fullscreen');
+          btn.textContent = isFs ? '✕ Exit' : '⛶ Fullscreen';
+        }
+        if (act === 'dl') {
+          const svgEl = inner.querySelector('svg');
+          if (!svgEl) return;
+          const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${uid}.svg`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      });
+    });
+
+    return card;
+  }
+
+  function rewriteInternalMdLinks(container) {
+    container.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href') || '';
+      if (href.includes('ONE_PAGE_SUMMARY.md')) {
+        a.href = '#doc=summary';
+        a.addEventListener('click', e => { e.preventDefault(); openDocument('summary'); });
+      } else if (href.includes('pomeroy_brewer_de_la_haye_coattestation_paper.md')) {
+        a.href = '#doc=paper';
+        a.addEventListener('click', e => { e.preventDefault(); openDocument('paper'); });
+      } else if (href.includes('ancestral_chart_william_prouz_chagford_to_turstin_haldup.md')) {
+        a.href = '#doc=ancestral';
+        a.addEventListener('click', e => { e.preventDefault(); openDocument('ancestral'); });
+      } else if (href.includes('README.md')) {
+        a.href = '#doc=readme';
+        a.addEventListener('click', e => { e.preventDefault(); openDocument('readme'); });
+      }
+    });
+  }
+
+  function buildToc(container) {
+    docToc.innerHTML = '';
+    const headings = container.querySelectorAll('h2, h3');
+    if (!headings.length) {
+      docToc.innerHTML = '<span class="text-xs text-slate-500">Single-section document</span>';
+      return;
+    }
+    headings.forEach((h, idx) => {
+      const id = 'sec-' + idx;
+      h.id = id;
+      const a = document.createElement('a');
+      a.href = '#' + id;
+      a.className = 'toc-link' + (h.tagName === 'H3' ? ' toc-h3' : '');
+      a.textContent = h.textContent;
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      docToc.appendChild(a);
+    });
+  }
+
+  async function openDocument(key, updateHash = true) {
+    const cfg = DOCS[key] || DOCS.summary;
+    setPrimaryNavActive('doc', key);
+    docHeading.textContent = cfg.title;
+    docRawLink.href = cfg.file;
+    docSearch.value = '';
+    docContent.innerHTML = '<div class="text-xs text-slate-400 py-6">Rendering Markdown &amp; Mermaid diagrams...</div>';
+    if (updateHash) history.replaceState(null, '', `#doc=${key}`);
+
+    try {
+      const md = await fetchMarkdown(cfg.file);
+      const rawHtml = marked.parse(md);
+      const cleanHtml = DOMPurify.sanitize(rawHtml, { ADD_ATTR: ['target', 'rel'] });
+      docContent.innerHTML = cleanHtml;
+
+      enhanceGitHubAlerts(docContent);
+      wrapTables(docContent);
+      rewriteInternalMdLinks(docContent);
+      buildToc(docContent);
+
+      // Convert every ```mermaid code block into an interactive SVG diagram card
+      const mermaidBlocks = Array.from(docContent.querySelectorAll('pre > code.language-mermaid'));
+      for (let i = 0; i < mermaidBlocks.length; i++) {
+        const codeEl = mermaidBlocks[i];
+        const pre = codeEl.parentElement;
+        const caption = key === 'paper'
+          ? 'Mermaid Diagram — Four-Cornered Prosopographical Diamond (1056–1355)'
+          : (key === 'ancestral' ? 'Mermaid Diagram — Coupled Husband-and-Wife Pedigree (0a → 16)' : `Mermaid Diagram #${i + 1}`);
+        const card = await buildMermaidCard(codeEl.textContent, caption);
+        pre.replaceWith(card);
+      }
+    } catch (err) {
+      const isFileProto = location.protocol === 'file:';
+      docContent.innerHTML = `
+        <div class="rounded-xl p-4 bg-amber-500/10 border border-amber-400/30 text-xs space-y-2">
+          <div class="font-bold text-amber-300">Unable to fetch Markdown automatically (${isFileProto ? 'local file:// browser CORS restriction' : err.message})</div>
+          <p class="text-slate-300">On GitHub Pages or any local HTTP server (<code>http://</code>), this page renders Markdown and Mermaid diagrams automatically. You can still open the raw file directly: <a href="${cfg.file}" target="_blank" rel="noopener">${cfg.file}</a>.</p>
+        </div>`;
+    }
+  }
+
+  async function openDiagramsGallery(updateHash = true) {
+    setPrimaryNavActive('diagrams', null);
+    if (updateHash) history.replaceState(null, '', '#diagrams');
+    diagramsGallery.innerHTML = '<div class="text-xs text-slate-400 py-6">Extracting &amp; rendering Mermaid SVG diagrams...</div>';
+
+    const sources = [
+      { key: 'paper', label: '1. Four-Cornered Prosopographical Diamond (42-Record Paper, 1056–1355)' },
+      { key: 'ancestral', label: '2. Coupled Husband-and-Wife Pedigree Diagram (0a. Turstin Haldup ↔ 16. William le Prouz)' }
+    ];
+
+    const frag = document.createDocumentFragment();
+    for (const src of sources) {
+      try {
+        const md = await fetchMarkdown(DOCS[src.key].file);
+        const matches = [...md.matchAll(/```mermaid\r?\n([\s\S]*?)```/g)];
+        for (const m of matches) {
+          const card = await buildMermaidCard(m[1], src.label);
+          frag.appendChild(card);
+        }
+      } catch (err) {
+        const errDiv = document.createElement('div');
+        errDiv.className = 'text-xs text-amber-300 p-3 rounded-lg bg-amber-500/10 border border-amber-400/30';
+        errDiv.textContent = `Could not load ${DOCS[src.key].file}: ${err.message}`;
+        frag.appendChild(errDiv);
+      }
+    }
+    diagramsGallery.innerHTML = '';
+    diagramsGallery.appendChild(frag);
+  }
+
+  function openWorkbench(toolKey = null, updateHash = true) {
+    setPrimaryNavActive('workbench', null);
+    if (toolKey) {
+      const btn = document.querySelector(`#tool-deck .tab-btn[data-key="${toolKey}"]`);
+      if (btn) selectTool(btn, false);
+    }
+    if (updateHash) history.replaceState(null, '', toolKey ? `#tool=${toolKey}` : '#workbench');
+  }
+
+  function selectTool(btn, updateHash = true) {
+    document.querySelectorAll('#tool-deck .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const src = btn.dataset.src;
+    frame.style.height = (btn.dataset.h || 760) + 'px';
+    frame.src = src + '?theme=dark';
+    titleEl.textContent = btn.dataset.title;
+    openEl.href = src;
+    if (updateHash && btn.dataset.key) history.replaceState(null, '', `#tool=${btn.dataset.key}`);
+  }
+
+  // Primary navigation bindings
+  document.querySelectorAll('#primary-nav .tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#tool-deck .tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const src = btn.dataset.src;
-      frame.style.height = (btn.dataset.h || 760) + 'px';
-      frame.src = src + '?theme=dark';
-      titleEl.textContent = btn.dataset.title;
-      openEl.href = src;
+      if (btn.dataset.view === 'doc') openDocument(btn.dataset.doc);
+      else if (btn.dataset.view === 'diagrams') openDiagramsGallery();
+      else openWorkbench();
     });
   });
+
+  document.getElementById('btn-back-workbench').addEventListener('click', () => openWorkbench());
+  document.getElementById('btn-diagrams-to-paper').addEventListener('click', () => openDocument('paper'));
+
+  // Tool deck bindings
+  document.querySelectorAll('#tool-deck .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => selectTool(btn));
+  });
+
+  // In-document live search filter (scrolls to first matching paragraph/heading)
+  docSearch.addEventListener('input', () => {
+    const q = docSearch.value.trim().toLowerCase();
+    docContent.querySelectorAll('mark.search-hit').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+    if (q.length < 2) return;
+    const targets = docContent.querySelectorAll('h2, h3, p, li, td');
+    for (const el of targets) {
+      if (el.textContent.toLowerCase().includes(q)) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        break;
+      }
+    }
+  });
+
+  // URL Hash Deep-Linking
+  function routeFromHash() {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h.startsWith('doc=')) {
+      openDocument(h.slice(4), false);
+    } else if (h === 'diagrams') {
+      openDiagramsGallery(false);
+    } else if (h.startsWith('tool=')) {
+      openWorkbench(h.slice(5), false);
+    } else {
+      openWorkbench(null, false);
+    }
+  }
+  window.addEventListener('hashchange', routeFromHash);
+  routeFromHash();
 })();
 </script>
 </body>

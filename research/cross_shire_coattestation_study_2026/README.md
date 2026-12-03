@@ -5,7 +5,7 @@
 ---
 
 ## Start Here (Organized as One Research Piece)
-1. **[Interactive Unified Research Hub (`index.html`)](./index.html)** — Opens the complete study with the embedded **AI Peer-Review & Argument Strength Evaluator**, **26-Site 3D/VR Archival Atlas**, and all 7 companion visualizers in one interface.
+1. **[Interactive Unified Research Hub (`index.html`)](./index.html)** — Opens the complete study with a built-in **GitHub-Flavored Markdown & Live Mermaid SVG Diagram Reader** (with TOC, zoom/fullscreen/SVG export, and URL deep-links: `#doc=summary`, `#doc=paper`, `#doc=ancestral`, `#diagrams`, `#tool=evaluator`, `#tool=vr`), the **AI Peer-Review & Argument Strength Evaluator**, the **26-Site 3D/VR Archival Atlas**, and all 7 companion visualizers.
 2. **[One-Page Executive Summary (`ONE_PAGE_SUMMARY.md`)](./ONE_PAGE_SUMMARY.md)** — Rapid peer-review briefing of the four core findings and negative controls.
 3. **[Full 42-Record Research Paper (`pomeroy_brewer_de_la_haye_coattestation_paper.md`)](./pomeroy_brewer_de_la_haye_coattestation_paper.md)** — Complete primary-source monograph with exact manuscript orthography, archival call numbers, and falsification boundaries.
 4. **[Evidence-Tiered Ancestral Chart (`ancestral_chart_william_prouz_chagford_to_turstin_haldup.md`)](./ancestral_chart_william_prouz_chagford_to_turstin_haldup.md)** — Separates proven vertical descents from indirect network bridges and open working hypotheses.
