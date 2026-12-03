@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geographic Archival Map: Osbert Probi de Credia, Devon Osbert Triad &amp; Cross-Channel Pirou–Prouz Network (1086–1355)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="portal-theme-vars">
+  :root, :root[data-theme="dark"] {
+    --background: #0a0f1a;
+    --foreground: #f3ede2;
+    --card: #111827;
+    --card-border: #293548;
+    --border: #293548;
+    --primary: #d4a34a;
+    --primary-foreground: #090d16;
+    --secondary: #1b2436;
+    --secondary-foreground: #e6dcc8;
+    --muted: #161f30;
+    --muted-foreground: #9aa7bc;
+    --code-foreground: #f3d285;
+    --link: #f3d285;
+    --chart-1: #38bdf8;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --chart-4: #fbbf24;
+    --chart-5: #fb923c;
+    --chart-6: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f1e6;
+    --foreground: #1b1712;
+    --card: #fffdf8;
+    --card-border: #d8ccb4;
+    --border: #d8ccb4;
+    --primary: #9a6618;
+    --primary-foreground: #fffdf8;
+    --secondary: #ede3cf;
+    --secondary-foreground: #2b2318;
+    --muted: #f0e8d8;
+    --muted-foreground: #5c5142;
+    --code-foreground: #7c4a0d;
+    --link: #9a6618;
+    --chart-1: #0369a1;
+    --chart-2: #047857;
+    --chart-3: #7e22ce;
+    --chart-4: #b45309;
+    --chart-5: #c2410c;
+    --chart-6: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+</style>
+<script id="portal-theme-sync">
+  (function () {
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    }
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      const saved = localStorage.getItem('portal-theme');
+      applyTheme(urlTheme || saved || 'dark');
+    } catch (e) { applyTheme('dark'); }
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'PORTAL_THEME') {
+        applyTheme(ev.data.theme);
+      }
+    });
+  })();
+</script>
+
+  <style>
+    * { box-sizing: border-box; }
+    .view-btn[aria-selected="true"],
+    .filter-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    svg text { user-select: none; }
+    .pin-group { cursor: pointer; transition: opacity 0.16s ease; }
+    .pin-group:hover .pin-halo { opacity: 0.42; }
+    .pin-group[data-selected="true"] .pin-halo { opacity: 0.55; stroke-width: 2.5; }
+    .arc-line { transition: opacity 0.16s ease, stroke-width 0.16s ease; cursor: pointer; }
+    .arc-line:hover { stroke-width: 3.2; opacity: 1 !important; }
+    .dimmed { opacity: 0.14 !important; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1440px] mx-auto px-4 py-4 space-y-3">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">True Lat/Lon Projection</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">Primary Records · 1086–1355</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">Haversine Distance Ruler</span>
+        </div>
+        <h1 class="text-lg font-bold tracking-tight text-[var(--foreground)]">
+          Osbert Probi de Credia, Devon Osbert Triad &amp; Cross-Channel Archival Map
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+          Explore the exact geography connecting <strong class="text-[var(--foreground)]">Osbert Probi de Credia</strong> (Upton Helions, Dowrish, Creedy, Crediton),
+          <strong class="text-[var(--foreground)]">Osbertus de Giddelega</strong> (1182–86), <strong class="text-[var(--foreground)]">Osberto Probo</strong> (Daccombe),
+          <strong class="text-[var(--foreground)]">Leticia de Pirro</strong> (Sheepwash), <strong class="text-[var(--foreground)]">St. Probus &amp; Tregony</strong> (1123),
+          and the <strong class="text-[var(--foreground)]">Manche ↔ Southwest ↔ Bigod/Pirnhow &amp; Lincoln</strong> network.
+        </p>
+      </div>
+
+      <!-- View Switcher -->
+      <div class="flex flex-wrap gap-1.5 shrink-0" role="tablist" aria-label="Map Zoom Scale">
+        <button class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-view="creedy" aria-selected="true">
+          1. Creedy–Gidleigh Core
+        </button>
+        <button class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-view="southwest" aria-selected="false">
+          2. Devon, Cornwall &amp; Somerset
+        </button>
+        <button class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-view="channel" aria-selected="false">
+          3. Cross-Channel (Manche ↔ England)
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls Bar -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center text-xs">
+        <!-- Timeline Scrubber -->
+        <div class="lg:col-span-4 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[var(--muted-foreground)]">Timeline Cutoff</span>
+            <span id="year-readout" class="font-mono font-semibold text-[var(--foreground)]">1086 – 1355</span>
+          </div>
+          <input id="year-slider" type="range" min="1086" max="1355" step="1" value="1355" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+            <span>1086</span><span>1123</span><span>1185</span><span>1204</span><span>1242</span><span>1355</span>
+          </div>
+        </div>
+
+        <!-- Layer Filters -->
+        <div class="lg:col-span-5 space-y-1">
+          <span class="font-medium text-[var(--muted-foreground)] block">Visible Record Streams</span>
+          <div id="stream-buttons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Ruler + Arc Toggle -->
+        <div class="lg:col-span-3 flex flex-wrap lg:justify-end items-center gap-2">
+          <button id="ruler-toggle" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            Ruler: Off
+          </button>
+          <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+            <input id="arcs-toggle" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Relation Arcs</span>
+          </label>
+          <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+            <input id="labels-toggle" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Labels</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Ruler Status Banner (hidden unless active or measured) -->
+      <div id="ruler-banner" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div id="ruler-text" class="text-[var(--foreground)]"></div>
+        <button id="ruler-clear" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Clear</button>
+      </div>
+    </section>
+
+    <!-- Main Grid: SVG Map + Archival Inspector -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+
+      <!-- Map Container -->
+      <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="map-caption" class="font-semibold text-[var(--foreground)]"></div>
+          <div id="visible-counter" class="font-mono text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <div class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+          <svg id="geo-svg" viewBox="0 0 880 560" class="w-full h-auto block" role="img" aria-label="Interactive Geographic Historical Map"></svg>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1)"></span>Osbert Triad (1182–99)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-2)"></span>Probus / le Prouz</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-3)"></span>de Pirou / Pirro / Pirho</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-4)"></span>Baronial / Witness Hub</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-5)"></span>Bigod / Aldgate / Lincoln</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 inline-block" style="border-color: var(--success)"></span>Proven Charter/Title</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-dashed inline-block" style="border-color: var(--warning)"></span>Co-Attestation / Curial</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-dotted inline-block" style="border-color: var(--chart-1)"></span>Osbert / Proximity Seam</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Archival Inspector & Quick List -->
+      <aside class="xl:col-span-4 space-y-3">
+        <!-- Detail Inspector -->
+        <div id="inspector" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="ins-badge" class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] mb-1"></div>
+              <h2 id="ins-title" class="text-base font-bold text-[var(--foreground)] leading-snug"></h2>
+              <div id="ins-sub" class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5"></div>
+            </div>
+          </div>
+
+          <div id="ins-ortho" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs font-mono text-[var(--code-foreground)] leading-relaxed"></div>
+
+          <div class="space-y-1.5 text-xs leading-relaxed">
+            <div class="font-semibold text-[var(--foreground)]">Archival Evidence &amp; Corridors</div>
+            <p id="ins-body" class="text-[var(--muted-foreground)] m-0"></p>
+          </div>
+
+          <div class="space-y-1 text-xs">
+            <div class="font-semibold text-[var(--foreground)]">Primary Citations</div>
+            <div id="ins-cite" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <div class="font-semibold text-xs text-[var(--foreground)]">Measured Geodesic Distances From Here</div>
+            <div id="ins-dists" class="grid grid-cols-1 gap-1 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Visible Locations Quick-Select -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[var(--foreground)]">Locations in Current View</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Click to inspect</span>
+          </div>
+          <div id="site-list" class="max-h-[240px] overflow-y-auto scroll-thin space-y-1 pr-1"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STREAMS = [
+      { id: 'osbert',   label: 'Osbert Triad',    color: 'var(--chart-1)' },
+      { id: 'probus',   label: 'Probus / Prouz',  color: 'var(--chart-2)' },
+      { id: 'pirou',    label: 'de Pirou / Pirro',color: 'var(--chart-3)' },
+      { id: 'barony',   label: 'Baronial Hubs',   color: 'var(--chart-4)' },
+      { id: 'network',  label: 'Bigod / Aldgate', color: 'var(--chart-5)' }
+    ];
+
+    const SITES = [
+      // CREEDY - CREDITON - UPTON HELIONS CORE
+      {
+        id: 'upton',
+        name: 'Upton Helions',
+        short: 'Upton Helions (Osbert Probi)',
+        lat: 50.8180, lon: -3.6350,
+        year: 1185, dateLabel: 'c. 1180s–1190s (undated)',
+        stream: 'osbert',
+        status: 'OPEN BRIDGE · OSBERT TRIAD',
+        ortho: 'Osbert Probi de Credia → St. Mary of Upton (w/ William Helion & Nicholas de Duris)',
+        body: 'Tightest late-12th-century bridge in Devon: unites the given name Osbert, the surname Probus/Probi, and the Helion baronial circle. Pole writes Upton Helions "hath bine first ye land of Osbert Probi de Credia, after Hilions." Risdon adds that he granted land near the River Creedy by the house of Robert Creedy and land of Henry Crede.',
+        cite: 'Pole, Collections (1791), p. 221; Risdon, Survey of Devon (1714 & 1723), p. 136. (Note: TDA Vol. 28 pp. 357–358 paraphrases Risdon without naming Osbert Probi.)',
+        views: ['creedy', 'southwest'],
+        labelOffset: [10, -8]
+      },
+      {
+        id: 'dowrish',
+        name: 'Dowrish (Sandford)',
+        short: 'Dowrish (Nicholas de Duris)',
+        lat: 50.8220, lon: -3.6710,
+        year: 1185, dateLabel: 'c. 1180s–1190s',
+        stream: 'barony',
+        status: 'WITNESS SEAT',
+        ortho: 'Nicholas de Duris (de Douris / Dowrish)',
+        body: 'Ancient gentry seat of the Dowrish family in Sandford, sitting 1.6 miles west of Upton Helions. Nicholas de Duris co-witnessed Osbert Probi de Credia’s grant to St. Mary of Upton alongside William Helion.',
+        cite: 'Risdon (1714/1723), p. 136; TDA Vol. 28 (1896), pp. 357–358.',
+        views: ['creedy'],
+        labelOffset: [-10, -10], anchor: 'end'
+      },
+      {
+        id: 'creedy',
+        name: 'Creedy (Cridia)',
+        short: 'Creedy (Cridia)',
+        lat: 50.8060, lon: -3.6490,
+        year: 1086, dateLabel: '1086 → 1166 → 1242',
+        stream: 'barony',
+        status: 'PROVEN RECORD · BERRY POMEROY',
+        ortho: 'Cridia / Creda (1086 Ralph de Pomeroy) → 1242 Robertus le Peytevin',
+        body: 'Domesday Berry Pomeroy manor on the River Creedy (Exon fol. 340b). In 1242–43 (Book of Fees II:791), Cridie sits on the exact same Berry Pomeroy folio as Robertus de Helihun (Gatecumb’) and Willelmus Probus (Dunneworth’).',
+        cite: 'Exon Domesday fol. 340–340b; Red Book I:260 (1166); Book of Fees II:791 (1242–43).',
+        views: ['creedy'],
+        labelOffset: [-10, 14], anchor: 'end'
+      },
+      {
+        id: 'stockleigh',
+        name: 'Stockleigh Pomeroy',
+        short: 'Stockleigh Pomeroy',
+        lat: 50.8130, lon: -3.5970,
+        year: 1086, dateLabel: '1086–1267',
+        stream: 'barony',
+        status: 'PROVEN RECORD · BERRY POMEROY',
+        ortho: 'Stockleigh Pomeroy (Berry Pomeroy demesne)',
+        body: 'Berry Pomeroy manor immediately adjoining Upton Helions (~1.7 miles east). Granted by Sir Henry de la Pomeroy to Bishop Bronescombe on 14 Aug. 1267 in the same settlement as Tregony Priory.',
+        cite: 'Exon Domesday; Oliver, Lives of the Bishops of Exeter, p. 43 n. 7.',
+        views: ['creedy'],
+        labelOffset: [10, -6]
+      },
+      {
+        id: 'westraddon',
+        name: 'Westraddon (Shobrooke)',
+        short: 'Westraddon (Walter le Pruz)',
+        lat: 50.8050, lon: -3.5940,
+        year: 1275, dateLabel: '1275–1276',
+        stream: 'probus',
+        status: 'PROVEN RECORD · MANDEVILLE',
+        ortho: 'Walter le Pruz & Hugh de Locoumb (1 fee of John de Maundevill)',
+        body: 'Held jointly by Walter le Pruz and Hugh de Locoumb (whose family held Wilmotsham in Stoke Pero of the same John de Maundevill of Marshwood). Sits 1.9 miles SE of Upton Helions.',
+        cite: 'CIPM Vol. 2 (3–4 Edw I, File 12, IPM of John de Maundevill).',
+        views: ['creedy'],
+        labelOffset: [10, 12]
+      },
+      {
+        id: 'crediton',
+        name: 'Crediton',
+        short: 'Crediton (1242 Charter)',
+        lat: 50.7900, lon: -3.6520,
+        year: 1242, dateLabel: '3 Dec. 1242',
+        stream: 'probus',
+        status: 'PROVEN RECORD · BREWER',
+        ortho: 'Willelmo le Pruz, juniore (Bishop William Briwere’s Crediton charter)',
+        body: 'Only 2.0 miles south of Upton Helions. On 3 Dec. 1242, Bishop William Briwere (nephew of Baron William Brewer) issued a Crediton charter attested by Willelmo le Pruz, juniore—proving Sir William I and Sir William II were both alive.',
+        cite: 'Hingeston-Randolph, Reg. Bronescombe, p. 5; Oliver, Monasticon, p. 89.',
+        views: ['creedy'],
+        labelOffset: [-10, 14], anchor: 'end'
+      },
+      {
+        id: 'cadleigh',
+        name: 'Cadleigh (Kideleg)',
+        short: 'Cadleigh / Kideleg (1228)',
+        lat: 50.8420, lon: -3.5410,
+        year: 1228, dateLabel: '30 June 1228 & 1233',
+        stream: 'probus',
+        status: 'PROVEN RECORD · BREWER/MOHUN',
+        ortho: 'Alice de Kideleg & William le Pruz (4½ marks, Devon FoF I No. 147/78)',
+        body: 'Reichel identifies Kideleg in the 30 June 1228 Exeter fine (Lucia dau. of Hugh to Alice de Kideleg & William le Pruz for 4½ marks) as Cadleigh / Little Cadleigh—just 4.5 miles NE of Upton Helions. Baron William Brewer’s daughter Alice de Mohun received Cadeleigh in the 1233 partition.',
+        cite: 'Devon Feet of Fines Vol. 1, No. (147.) 78, pp. 76–77; Excerpta e Rot. Fin. I (1233).',
+        views: ['creedy', 'southwest'],
+        labelOffset: [10, -6]
+      },
+      {
+        id: 'gidleigh',
+        name: 'Gidleigh Castle (Ghiderleia)',
+        short: 'Gidleigh (Osbertus 1182–86)',
+        lat: 50.6730, lon: -3.8840,
+        year: 1086, dateLabel: '1086 · 1158–1316',
+        stream: 'osbert',
+        status: 'PROVEN CORE · FEE OF MORTAIN',
+        ortho: '1086 Godwinus presbiter → 1158 Sim̃ de Gedelega → 1175 Reginaldus → 1176 Ricardus → 1182–86 Osbertus de Giddelega → 1210 Walterus Probus → 1212 Willelmus Probus de Giddelegh',
+        body: 'Mortain Fee paying 72s. 1d. yearly farm at Exeter Castle. In 31 Hen II (1184–85, PRS 34 p. 159), Osbertus de Giddelega stands literally ONE LINE BELOW Herueus de Helyon under Sheriff William Brewer. Sits 14.8 miles SW of Upton Helions.',
+        cite: 'Exon Domesday fol. 210; Pipe Rolls 2–32 Hen II; Red Book II:559; Book of Fees I:98; CIPM I #740, V #572.',
+        views: ['creedy', 'southwest', 'channel'],
+        labelOffset: [-10, 12], anchor: 'end'
+      },
+      {
+        id: 'throwleigh',
+        name: 'Throwleigh & Wallon (Walle)',
+        short: 'Throwleigh / Walle (1185 & 1254)',
+        lat: 50.6920, lon: -3.8640,
+        year: 1185, dateLabel: '1185 & 10 May 1254',
+        stream: 'probus',
+        status: 'PROVEN + LEES CORRECTION',
+        ortho: '1185 Apud Walle: Samsonis Foliot / Ricardus presbiter (Lees p. 60) · 1254 Fulk de Ferrariis → William le Pruz (50m.)',
+        body: 'Borders Gidleigh (1.6 miles NE). Lees (1935 p. 60) corrected Dugdale’s 1185 Templar "Ricardus Probus" to Ricardus presbiter holding of Samson Foliot. On 10 May 1254 Fulk de Ferrariis (m. Lucy Foliot) sold Throwleigh manor & advowson to William le Pruz for 50 marks.',
+        cite: 'Lees, Records of the Templars (1935), p. 60; Devon Feet of Fines I Nos. 277 (1238) & 475 (1254).',
+        views: ['creedy'],
+        labelOffset: [10, -10]
+      },
+      {
+        id: 'chagford',
+        name: 'Chagford & Waye Barton',
+        short: 'Chagford / Waye Barton',
+        lat: 50.6720, lon: -3.8380,
+        year: 1270, dateLabel: '1270–1664',
+        stream: 'probus',
+        status: 'PROVEN CADET PATRILINE',
+        ortho: 'William Prouz (14a) → John Prouz (1333 Buckfast & 1355 Pomeroy co-debt) → Waye Barton to 1664',
+        body: 'Continuing Devon male patriline descended from younger son William Prouz (m. Elena de Ponte) through John (1355 10l. (severally) co-debtor with Nicholas de la Pomeray) and Tudor Exeter Mayors.',
+        cite: '1333 Buckfast deed; CCR Edw III X:199 (1355); 1620 Visitation of Devon; DCNQ IX.',
+        views: ['creedy'],
+        labelOffset: [10, 6]
+      },
+      {
+        id: 'ashton',
+        name: 'Ashton & Hackworthy (Helion)',
+        short: 'Ashton (Helion Caput)',
+        lat: 50.6540, lon: -3.6350,
+        year: 1086, dateLabel: '1086 → pre-1241',
+        stream: 'barony',
+        status: 'PROVEN MARRIAGE LINK · HELION',
+        ortho: 'Hervey de Helion (1086) · pre-1241 Richard le Prous m. Margaret dau. of William de Helion',
+        body: 'Primary Wonford Hundred seat of the Helion barony, linking Upton Helions (11.3 mi N) directly to Gidleigh (11.0 mi W). Pre-1241 Richard le Prous married Margaret, daughter of William de Helion.',
+        cite: 'Exon Domesday; Reichel, TDA Vol. 44 (1912), p. 321.',
+        views: ['creedy'],
+        labelOffset: [10, 6]
+      },
+      {
+        id: 'lustleigh',
+        name: 'Lustleigh',
+        short: 'Lustleigh (Mandeville)',
+        lat: 50.6200, lon: -3.7190,
+        year: 1242, dateLabel: '1242–1316',
+        stream: 'probus',
+        status: 'PROVEN RECORD · MARSHWOOD',
+        ortho: 'Held of Geoffrey de Mandeville of Marshwood via Alice de Widworthy',
+        body: 'Marshwood Mandeville fee bordering Dartmoor, inherited by Sir William II le Pruz via his marriage to Alice de Widworthy (TNA JUST 1/1295).',
+        cite: 'Book of Fees II:793; TNA JUST 1/1295 (1290–91); CIPM V #572.',
+        views: ['creedy'],
+        labelOffset: [-10, 10], anchor: 'end'
+      },
+      {
+        id: 'exeter',
+        name: 'Exeter Castle & Cathedral',
+        short: 'Exeter (1123 Charter & Farm)',
+        lat: 50.7225, lon: -3.5300,
+        year: 1123, dateLabel: '1123 · 1155–1607',
+        stream: 'barony',
+        status: 'PROVEN ROYAL HUB',
+        ortho: '15 Apr. 1123 RRAN II:1391 (Willielmus Pirou + Goselinus de Pomereia restoring Probus) · 72s. 1d. Gidleigh farm',
+        body: 'Administrative capital of Devon. Gidleigh paid its 72s. 1d. Mortain fee farm at Exeter Castle (1155–1316); on 15 Apr. 1123 Henry I restored St. Probus & Devon churches to Exeter Cathedral before #13 Willielmus Pirou and #31 Goselinus de Pomereia (0 Pirou/Pomeroy/Probus prebendaries 1123–1320).',
+        cite: 'RRAN II:1391 (p. 185); Oliver, Monasticon pp. 134–135; Bronescombe / Quivil / Stapeldon Registers.',
+        views: ['creedy', 'southwest'],
+        labelOffset: [10, 4]
+      },
+
+      // FULL DEVON, CORNWALL & WEST SOMERSET
+      {
+        id: 'daccombe',
+        name: 'Daccombe & Coffinswell (Wille)',
+        short: 'Daccombe (Osberto Probo)',
+        lat: 50.5090, lon: -3.5530,
+        year: 1190, dateLabel: 'c. 1189–1199 (undated)',
+        stream: 'osbert',
+        status: 'PROVEN RECORD · OSBERT TRIAD',
+        ortho: 'Osberto Probo, Michaeli fratri suo, & frater eor. Will̃s (perexit Jerusalem) — pater eor. unnamed',
+        body: 'Third leg of the Devon Osbert Triad: Richard de Espeke (Tavistock/Tracy/Okehampton fee) confirmed Daccombe & Wille to Osberto Probo and Michael as their unnamed father held it. Recorded on fol. 96 of Baron William Brewer’s Torre Abbey Cartulary (TNA E 164/19).',
+        cite: 'TNA E 164/19 (Torre Abbey Cartulary) fo. 96; Pole pp. 235–236; TDA 27:180; Devon FoF I No. 360 (1239).',
+        views: ['southwest'],
+        labelOffset: [10, -4]
+      },
+      {
+        id: 'torre',
+        name: 'Torre Abbey (Brewer)',
+        short: 'Torre Abbey (E 164/19)',
+        lat: 50.4640, lon: -3.5410,
+        year: 1196, dateLabel: 'Founded 1196',
+        stream: 'barony',
+        status: 'PROVEN BREWER CONVERGENCE',
+        ortho: 'TNA E 164/19 holds BOTH Leticia de Pirro (fols. 64b–65) AND Osberto Probo (fol. 96)',
+        body: 'Founded in 1196 by Baron William Brewer. Its single Exchequer Cartulary (TNA E 164/19) preserves both the sole Devon Pirro land deed (Leticia de Pirro at Sheepwash) and Osberto Probo’s Daccombe grant.',
+        cite: 'TNA E 164/19 fols. 64b–65 & 96; Oliver, Monasticon pp. 179–185.',
+        views: ['southwest'],
+        labelOffset: [10, 10]
+      },
+      {
+        id: 'totnes',
+        name: 'Totnes Priory & Dartington',
+        short: 'Totnes (1133 Richardus probo)',
+        lat: 50.4320, lon: -3.6850,
+        year: 1133, dateLabel: '1133–1165',
+        stream: 'probus',
+        status: 'EARLIEST DEVON PROBUS',
+        ortho: '1133–38 Deed V: #9 Richardus probo (w/ Wido de Britavilla, Rogerius de Regne, Osbertus son of Suhardus); c. 1140 Deed XXII: Ricardus probus & bro. Galterus',
+        body: 'Earliest Devon Probus record (60 years before 1194 Amiot le Proz), attested in Roger de Nonant’s senior Totnes baronial court beside Brettevill (1204 co-surety house), Reigny (Sir William III’s marital house), and Buzun.',
+        cite: 'Watkin, History of Totnes Priory, Vol. 1, Deed V (pp. 32–33), Deed XXII (pp. 38–39), Deed XXI (pp. 58–59).',
+        views: ['southwest'],
+        labelOffset: [-10, 12], anchor: 'end'
+      },
+      {
+        id: 'berry',
+        name: 'Berry Pomeroy',
+        short: 'Berry Pomeroy',
+        lat: 50.4490, lon: -3.6380,
+        year: 1086, dateLabel: '1086–1355',
+        stream: 'barony',
+        status: 'PROVEN CORRIDOR CAPUT',
+        ortho: 'Audited 1122–31 Pirou/La Haye × Pomeroy records + 1125 Buzun (CDF 1455) + 1235 Tregeny/Elerky · 1242 Dunneworth’ · 1284–1306 Gatecoumbe · 1355 10l. (severally) co-debt',
+        body: 'Devon caput of the Pomeroy barony (La Pommeraye, Calvados). Intersects both Pirou/La Haye (7 royal/ducal records 1121–54 + 1172 Mortain + 1185 Bardulf) and Devon le Prouz across 1242–1355.',
+        cite: 'Exon Domesday; RRAN II:1339, 1391, 1693; RRAN III:326 (ed. forgery caution); CDF 1455; BoF I:436; Book of Fees II:791; CIPM IV #296; CCR X:199.',
+        views: ['southwest'],
+        labelOffset: [10, -8]
+      },
+      {
+        id: 'plympton',
+        name: 'Plympton Castle (Redvers)',
+        short: 'Plympton (1204 Adā Ꝑb⁹)',
+        lat: 50.3880, lon: -4.0540,
+        year: 1204, dateLabel: '11 Dec. 1204',
+        stream: 'probus',
+        status: 'PROVEN RECORD · REDVERS',
+        ortho: 'Adā Ꝑb⁹ de v. m̃. (beside Sim̃ fil̃ Roğ, Roƀ de Aubemarle [Damarel], Guido de Brettevill)',
+        body: 'Caput of the Redvers Earls of Devon (later Isabella de Fortibus, Countess of Albemarle & Devon). On 11 Dec. 1204 Adam Probus pledged 5m. among 13 Devon sureties taken by Sheriff William Brewer coordinated with Somerset Sheriff William de Montagu.',
+        cite: 'Rotuli de Oblatis et Finibus (Hardy 1835), pp. 235–236, 274 (TNA C 60/2 m. 8d).',
+        views: ['southwest'],
+        labelOffset: [-10, 12], anchor: 'end'
+      },
+      {
+        id: 'gatcombe',
+        name: 'Gatcombe (Colyton) & Widworthy',
+        short: 'Gatcombe / Widworthy',
+        lat: 50.7420, lon: -3.0710,
+        year: 1284, dateLabel: '1256–1328',
+        stream: 'probus',
+        status: 'PROVEN CADET · POMEROY/HELION',
+        ortho: 'Hugo de Prus / Sir Hugh le Prouz (Gatecoumbe, ½ fee of Henry de la Pomeray via Helion, beside Sir Hugh de Ferrers)',
+        body: 'East Devon cadet seat acquired via Helion marriage; held directly of Berry Pomeroy on the exact same 1305–06 CIPM IV #296 folio as Sir Hugh de Ferrers. Adjacent Widworthy came via Alice de Widworthy.',
+        cite: 'Feudal Aids I:330, 365; CIPM IV #296 (pp. 201–202); Pole pp. 139, 317.',
+        views: ['southwest'],
+        labelOffset: [10, 4]
+      },
+      {
+        id: 'sheepwash',
+        name: 'Sheepwash (Leticia de Pirro)',
+        short: 'Sheepwash (Leticia de Pirro)',
+        lat: 50.8360, lon: -4.1420,
+        year: 1215, dateLabel: 'Early 13th c. (undated)',
+        stream: 'pirou',
+        status: 'SOLE DEVON PIRRO DEED',
+        ortho: 'Leticia de Pirro → Torre Abbey (TNA E 164/19 fols. 64b–65; Avenel / FitzReginald fee)',
+        body: 'The SOLE Devon land conveyance under any Pirou/Pirro variant across all audited Devon cartularies—located inside Baron William Brewer’s Torre Abbey Cartulary right alongside Osberto Probo’s fol. 96.',
+        cite: 'Oliver, Monasticon Dioecesis Exoniensis (1846), p. 182; TNA E 164/19 fols. 64b–65.',
+        views: ['southwest'],
+        labelOffset: [-10, -8], anchor: 'end'
+      },
+      {
+        id: 'dunworthy',
+        name: 'Dunworthy & Hartland',
+        short: 'Hartland (1194) & Dunworthy (1242)',
+        lat: 50.9450, lon: -4.4200,
+        year: 1194, dateLabel: '18 Nov. 1194 & 1242–43',
+        stream: 'probus',
+        status: 'PROVEN WEST DEVON CLUSTER',
+        ortho: '1194 Amiot le Proz (Hartland, RCR I:108) · 1242 Willelmus Probus (Dunneworth’, 1/20 fee Berry Pomeroy)',
+        body: 'Earliest dated West Devon le Proz (Hartland, Nov. 1194, exact same term as Somerset Chedesia Willelmi de Pirou) and Dunneworth’ in Bradworthy (held by Willelmus Probus on the exact same Book of Fees II:791 folio as Cridie & Gatecumb’).',
+        cite: 'Palgrave, Rot. Cur. Reg. I:108; Book of Fees II:791; Devon FoF I Nos. 26–27 (Brewer Bradworthy).',
+        views: ['southwest'],
+        labelOffset: [10, -4]
+      },
+      {
+        id: 'barnstaple',
+        name: 'Barnstaple (Tracy)',
+        short: 'Barnstaple (Robertus de Piro)',
+        lat: 51.0800, lon: -4.0600,
+        year: 1308, dateLabel: '1123 · c. 1308–10',
+        stream: 'pirou',
+        status: 'PROVEN SW DE PIRO SURVIVAL',
+        ortho: 'c. 1308–10 Robertus de Piro (acolyte, Archdeaconry of Barnstaple, Reg. Stapeldon p. 454)',
+        body: 'Barony of Johel of Barnstaple (1123 co-witness w/ William de Pirou) → Tracy (whose Normandy fees Guillaume de Pirou proffered 1,200 li. for in 1200–03). Proves de Piro persisted independently in Devon past 1300.',
+        cite: 'Reg. Stapeldon fol. 219, p. 454; MRSN II:529, 536; Red Book II:628 fn. 11.',
+        views: ['southwest'],
+        labelOffset: [10, -4]
+      },
+      {
+        id: 'stokepero',
+        name: 'Stoke Pero & Dunster (Mohun)',
+        short: 'Stoke Pero (de Pyro / Luccombe)',
+        lat: 51.1790, lon: -3.5880,
+        year: 1145, dateLabel: 'c. 1140–1298',
+        stream: 'pirou',
+        status: 'PROVEN CORRIDOR · MOHUN',
+        ortho: 'Radulfus Piro (Bruton B 66/69/71 w/ Ricardo de Locumba & Roberto Buzun) · Apr. 1238 Willelmus de Pyro v. Johannes de Lucumb’ · 1298 Gilbertus Piro',
+        body: 'Exmoor Mohun fee keeping de Pyro/Piro intact through 1298, directly entangled with Luccombe (who also held Wilmotsham in Stoke Pero of John de Maundevile and shared Westraddon with Walter le Pruz).',
+        cite: 'Bruton Cartulary (SRS 8) Nos. 66, 69, 71; Close Rolls Hen III IV:126 (Apr. 1238); Wells 1298 Perambulation.',
+        views: ['southwest'],
+        labelOffset: [-10, -8], anchor: 'end'
+      },
+      {
+        id: 'kilve',
+        name: 'Kilve (Malet → Pirou → Avenel)',
+        short: 'Kilve (Avenel / Furneaux)',
+        lat: 51.1860, lon: -3.2250,
+        year: 1130, dateLabel: 'c. 1130–1290',
+        stream: 'pirou',
+        status: 'PROVEN AVENEL LOOP',
+        ortho: 'Robert de Pirou → William → Robert FitzWilliam (d. 1185–86) → co-heiresses to Nicholas Avenel & Furneaux',
+        body: 'Somerset Malet fee held by Robert de Pirou. Passed to Nicholas Avenel (who served directly beside Willelmus le Pruz on the 20–24 July 1234 Royal Forest Inquest, Close Rolls II:576, 578) and Matthew de Furneaux (who quitclaimed Chedzoy in 1289–90).',
+        cite: 'VCH Somerset V:96–103; Close Rolls II:576, 578 (1234); SRS 6 No. 207 (1289–90).',
+        views: ['southwest'],
+        labelOffset: [0, -12], anchor: 'middle'
+      },
+      {
+        id: 'chedzoy',
+        name: 'Chedzoy (Somerset Mortain)',
+        short: 'Chedzoy (DL 25/199–202)',
+        lat: 51.1350, lon: -2.9500,
+        year: 1140, dateLabel: 'c. 1140–1226',
+        stream: 'pirou',
+        status: 'PROVEN SEAL & BREWER BUYOUT',
+        ortho: 'Alfred → Alexander (m. Alice de Montagu) → William de Pirou (DE·PIROV) → Richard de Pyro (DEPIROIO) → sold to William Brewer',
+        body: 'Somerset Mortain/Mandeville fee. TNA DL 25/199–202 seals prove strict DE·PIROV / DEPIROIO styling (bordure of annulets & label of five points) when alienated to Baron William Brewer; Chedzoy passed to Montagu (half-uncle), never le Pruz.',
+        cite: 'TNA DL 25/199–202; Pipe Rolls 6–7 Ric I; Athelney No. 33; Bruton No. 105; VCH Somerset VI:246–247.',
+        views: ['southwest', 'channel'],
+        labelOffset: [10, 4]
+      },
+      {
+        id: 'stprobus',
+        name: 'St. Probus & Tregony (Cornwall)',
+        short: 'St. Probus & Tregony (1123)',
+        lat: 50.2850, lon: -4.9350,
+        year: 1123, dateLabel: '1086 · 15 Apr. 1123 · 1228',
+        stream: 'barony',
+        status: 'OPEN PARALLEL · 1123 CHARTER',
+        ortho: '1123 RRAN II:1391 restoring "Probus" to Exeter Cathedral (#13 Willielmus Pirou + #31 Goselinus de Pomereia); adjacent Tregony held by Berry Pomeroy (2.3 mi SE)',
+        body: 'Canons of St. Probus held Lanbrabois since Edward the Confessor (Exon p. 187). Restored to Exeter in 1123 before Pirou & Pomeroy; 0 Pirou/Pomeroy/Probus prebendaries 1123–1320, and Pomeroy held 0 medieval patronage in St. Probus (acquiring Lanprobus only in 1549).',
+        cite: 'Exon Domesday p. 187; RRAN II:1391; Oliver Mon. pp. 58–66, 134–135; Book of Fees I:394 (Tregony).',
+        views: ['southwest', 'channel'],
+        labelOffset: [10, -6]
+      },
+
+      // CROSS-CHANNEL MACRO NODES (NORMANDY + EAST ANGLIA + ALDGATE + LINCOLN)
+      {
+        id: 'pirou_fr',
+        name: 'Château de Pirou, Lessay & La Haye-du-Puits',
+        short: 'Pirou / Lessay / La Haye (Manche)',
+        lat: 49.2100, lon: -1.5600,
+        year: 1056, dateLabel: 'c. 1056–1319',
+        stream: 'pirou',
+        status: 'COTENTIN CAPUT · PROVEN',
+        ortho: 'Turstin Haldup (Lessay 1056; Pirou church CDF 923) → Ranulf (Mortain steward) → Robert de la Haye · William & Richard de Pirou (1116) · Robert Bigot at Pirou & Cerisy (unicaen.fr)',
+        body: 'Cotentin maritime stronghold held sub honore de Haya (7.5 km SW of Lessay Abbey; 8 km from La Haye-du-Puits). University of Caen (unicaen.fr / Keats-Rohan) also records Robert Bigot (fils de Normand) holding at Pirou & Cerisy.',
+        cite: 'RADN 167; CDF 919–923; RRAN II:1441; GC XI cols. 224–247; Red Book II:627–641; unicaen.fr.',
+        views: ['channel'],
+        labelOffset: [-10, -8], anchor: 'end'
+      },
+      {
+        id: 'pomeroy_fr',
+        name: 'La Pommeraye & Tracy-Bocage (Calvados)',
+        short: 'La Pommeraye / Tracy (Calvados)',
+        lat: 48.9400, lon: -0.5800,
+        year: 1086, dateLabel: '1086–1204',
+        stream: 'barony',
+        status: 'NORMAN BARONIAL CLUSTER',
+        ortho: 'Château Ganne (La Pommeraye), Tracy-Bocage (1172 Guillelmus de Pirou habet; 1200–03 1,200 li. proffer), Les Loges / Savenay (feodum Bigotti)',
+        body: 'Calvados nexus uniting Berry Pomeroy, Tracy-Bocage (8 fees proffered by Guillaume de Pirou in 1200–03), and the Bigod fees at Les Loges & Savenay.',
+        cite: 'Red Book II:628, 635; MRSN II:529, 536, ccxxxviii.',
+        views: ['channel'],
+        labelOffset: [10, 4]
+      },
+      {
+        id: 'mortain_fr',
+        name: 'Mortain & Ferrières (Manche)',
+        short: 'Mortain / Ferrières',
+        lat: 48.6200, lon: -0.9400,
+        year: 1086, dateLabel: '1086–1172',
+        stream: 'barony',
+        status: 'PROVEN HONOR CAPUT',
+        ortho: 'Count Robert of Mortain (steward Ranulf) · Ferrières (11.5 km S of Mortain; 1172 Willelmus de Ferraria)',
+        body: 'Norman caput of the Honour of Mortain (overlord of Gidleigh & Chedzoy) and neighboring Ferrières (origin of Devon’s de Ferrariis, distinct from the Eure Earls of Derby).',
+        cite: 'CDF 921; Red Book II:635, 639.',
+        views: ['channel'],
+        labelOffset: [-10, 14], anchor: 'end'
+      },
+      {
+        id: 'warminster',
+        name: 'Warminster (Wilts. · Avenel)',
+        short: 'Warminster (Pirou → Avenel)',
+        lat: 51.2040, lon: -2.1810,
+        year: 1130, dateLabel: 'c. 1130–1235',
+        stream: 'pirou',
+        status: 'PROVEN AVENEL LOOP',
+        ortho: 'Henry I → Robert de Pirou → Nicholas Avenel (1234 Forest Inquest beside Willelmus le Pruz)',
+        body: 'Wiltshire fee granted by Henry I to Robert de Pirou and inherited via co-heiress by Nicholas Avenel, sole Wiltshire knight paired beside Devon’s Willelmus le Pruz in July 1234.',
+        cite: 'VCH Wiltshire VIII:96–103; Close Rolls Vol. 2 pp. 576, 578 (1234).',
+        views: ['channel'],
+        labelOffset: [10, 12]
+      },
+      {
+        id: 'aldgate',
+        name: 'Holy Trinity Aldgate & Braughing',
+        short: 'Aldgate / Braughing (1207)',
+        lat: 51.8000, lon: 0.0200,
+        year: 1207, dateLabel: '1175–1227 (12 Nov. 1207)',
+        stream: 'network',
+        status: 'CURIAL INTERSECTION · BREWER',
+        ortho: 'William de Piro/Pyrho (1197–1227 Aldgate Brackyng) ↔ 12 Nov. 1207 Ricardum le Pruz (attorney for Prior Peter in Braching & Bordesden before William Brewer)',
+        body: 'Cross-district courtroom intersection: Roger de Pirou (m. coronation-serjeanty heiress Ida Triket) and son William de Piro endowed Holy Trinity Aldgate at Bromley & Braughing—the exact priory and manor for which Ricardum le Pruz stood attorney before Baron William Brewer in Nov. 1207.',
+        cite: 'CP 25/1 (DEEDS #05420293); LRS Vol. 7 Nos. 1004, 1020; PRO Ancient Deeds A.1746–1770, A.1029.',
+        views: ['channel'],
+        labelOffset: [10, 6]
+      },
+      {
+        id: 'pirnhow',
+        name: 'Pirnhow in Ditchingham (Norfolk)',
+        short: 'Pirnhow / Ditchingham (Bigod)',
+        lat: 52.4730, lon: 1.4390,
+        year: 1086, dateLabel: '1086 · 1166–1257',
+        stream: 'network',
+        status: 'EAST ANGLIA · BIGOD OVERLAP',
+        ortho: '1086 Pirnhou (Roger Bigod) → 1166 Willelmus de Pirou → 1216 Reginaldus de Porho/Pirho (bro. of William; Sibton w/ Robert de Pirho & Malet) → 1250 heiress Sara',
+        body: 'Pre-existing 1086 OE place-name (pirige-hōh) under Bigod; Blomefield (X:128–129) cites Henry I’s Ramsey Abbey charter (William de Pirou, dapifer) and tracks William, Reginald, and Robert de Pirho alongside Suffolk Malet witnesses.',
+        cite: 'Little Domesday (1086); Blomefield, Norfolk X:128–129; RLC I:254b–255 (1216); CCR III:214.',
+        views: ['channel'],
+        labelOffset: [-10, -8], anchor: 'end'
+      },
+      {
+        id: 'lincoln',
+        name: 'Lincoln Castle & Fillingham',
+        short: 'Lincoln (de la Haye / Aumale)',
+        lat: 53.2340, lon: -0.5400,
+        year: 1115, dateLabel: '1115–1230',
+        stream: 'network',
+        status: 'PROVEN LA HAYE CAPUT',
+        ortho: 'Robert de la Haye (m. Muriel) → Richard de la Haye (Blanchelande) → Nicholaa de la Haye (1217 Battle of Lincoln w/ William de Forz, Count of Aumale)',
+        body: 'Lincolnshire barony of de la Haye (capital lords of Pirou). In 1185 Dodo Bardulf held Fillingham of Richard de la Haye while granting Hérouville (Henry de la Pomeroy’s fief). Note: Lincolnshire’s Counts of Aumale are distinct from Devon’s 1204 Roƀ de Aubemarle (Damarel).',
+        cite: 'Lindsey Survey (1115–18); MRSN II:lxvii (1185); Book of Fees Lincs.',
+        views: ['channel'],
+        labelOffset: [10, -4]
+      }
+    ];
+
+    const ARCS = [
+      // Osbert Triad & Creedy-Gidleigh
+      { from: 'upton', to: 'dowrish',    type: 'proven',  views: ['creedy'], label: '1.6 mi · Nicholas de Duris witness' },
+      { from: 'upton', to: 'creedy',     type: 'proven',  views: ['creedy'], label: '1.0 mi · Creedy land grant' },
+      { from: 'upton', to: 'stockleigh', type: 'overlap', views: ['creedy'], label: '1.7 mi · Berry Pomeroy boundary' },
+      { from: 'upton', to: 'crediton',   type: 'overlap', views: ['creedy'], label: '2.0 mi · 1242 Crediton charter' },
+      { from: 'upton', to: 'cadleigh',   type: 'overlap', views: ['creedy'], label: '4.4 mi · 1228 Kideleg fine' },
+      { from: 'upton', to: 'ashton',     type: 'proven',  views: ['creedy'], label: '11.3 mi · Helion barony axis' },
+      { from: 'upton', to: 'gidleigh',   type: 'seam',    views: ['creedy', 'southwest'], label: '14.8 mi · Osbertus (1182–86) ↔ Osbert Probi' },
+      { from: 'gidleigh', to: 'ashton',  type: 'proven',  views: ['creedy'], label: '11.0 mi · Helion marriage (pre-1241)' },
+      { from: 'gidleigh', to: 'throwleigh', type: 'proven', views: ['creedy'], label: '1.6 mi · 1254 Ferrers purchase' },
+      { from: 'gidleigh', to: 'exeter',  type: 'proven',  views: ['creedy', 'southwest'], label: '15.9 mi · 72s. 1d. Exeter Castle farm' },
+      { from: 'gidleigh', to: 'daccombe', type: 'seam',   views: ['southwest'], label: '18.5 mi · Osbertus ↔ Osberto Probo' },
+      { from: 'upton', to: 'daccombe',   type: 'seam',    views: ['southwest'], label: '21.6 mi · Osbert Probi ↔ Osberto Probo' },
+      { from: 'sheepwash', to: 'torre',  type: 'proven',  views: ['southwest'], label: 'TNA E 164/19 fols. 64b–65 (Leticia de Pirro)' },
+      { from: 'daccombe', to: 'torre',   type: 'proven',  views: ['southwest'], label: 'TNA E 164/19 fol. 96 (Osberto Probo)' },
+      { from: 'chedzoy', to: 'torre',    type: 'overlap', views: ['southwest'], label: 'Baron William Brewer (DL 25/199–202)' },
+      { from: 'kilve', to: 'chedzoy',    type: 'proven',  views: ['southwest'], label: '1289–90 Furneaux quitclaim of Chedzoy' },
+      { from: 'stokepero', to: 'gidleigh', type: 'overlap', views: ['southwest'], label: 'Mohun / Luccombe / Mandeville corridor' },
+      { from: 'stprobus', to: 'exeter',  type: 'proven',  views: ['southwest'], label: '15 Apr. 1123 RRAN II:1391 (Pirou + Pomeroy)' },
+      { from: 'berry', to: 'gatcombe',   type: 'proven',  views: ['southwest'], label: '1284–1306 Sir Hugh le Prouz (CIPM IV #296)' },
+      { from: 'berry', to: 'dunworthy',  type: 'proven',  views: ['southwest'], label: '1242–43 Willelmus Probus (BoF II:791)' },
+      // Cross-Channel
+      { from: 'pirou_fr', to: 'chedzoy',   type: 'proven',  views: ['channel'], label: 'Cotentin → Somerset Chedzoy de Pirou' },
+      { from: 'pirou_fr', to: 'gidleigh',  type: 'seam',    views: ['channel'], label: 'Mortain Stewardship Conduit (Unproven Seam)' },
+      { from: 'pirou_fr', to: 'lincoln',   type: 'proven',  views: ['channel'], label: 'La Haye-du-Puits ↔ Lincoln Castle' },
+      { from: 'pirou_fr', to: 'pirnhow',   type: 'overlap', views: ['channel'], label: 'Bigod ↔ Pirou (Manche → 1123 → Norfolk)' },
+      { from: 'pomeroy_fr', to: 'gidleigh',type: 'overlap', views: ['channel'], label: 'Pomeroy & Tracy Norman ↔ Devon Corridor' },
+      { from: 'mortain_fr', to: 'gidleigh',type: 'proven',  views: ['channel'], label: 'Honour of Mortain (1086–1316)' },
+      { from: 'warminster', to: 'gidleigh',type: 'overlap', views: ['channel'], label: '1234 Close Rolls: Nicholas Avenel + Willelmus le Pruz' },
+      { from: 'chedzoy', to: 'aldgate',    type: 'overlap', views: ['channel'], label: '1207 Brewer Bench (Richard de Pyro / Ricardum le Pruz)' },
+      { from: 'pirnhow', to: 'aldgate',    type: 'overlap', views: ['channel'], label: 'East Anglia / Aldgate de Piro–Pirho orbit' },
+      { from: 'pomeroy_fr', to: 'lincoln', type: 'proven',  views: ['channel'], label: '1185 Dodo Bardulf (Fillingham ↔ Hérouville)' }
+    ];
+
+    const VIEWS = {
+      creedy: {
+        title: 'View 1: Creedy–Crediton–Gidleigh Core (True Lat/Lon · Scale ~25 mi across)',
+        lonMin: -3.98, lonMax: -3.45, latMin: 50.59, latMax: 50.87,
+        gridStep: 0.1,
+        defaultSite: 'upton'
+      },
+      southwest: {
+        title: 'View 2: Devon, East Cornwall & West Somerset (True Lat/Lon · Scale ~115 mi across)',
+        lonMin: -5.15, lonMax: -2.75, latMin: 50.15, latMax: 51.32,
+        gridStep: 0.5,
+        defaultSite: 'upton'
+      },
+      channel: {
+        title: 'View 3: Cross-Channel Macro Network — Manche ↔ SW England ↔ East Anglia & Lincoln',
+        lonMin: -5.40, lonMax: 2.10, latMin: 48.25, latMax: 53.65,
+        gridStep: 1.0,
+        defaultSite: 'pirou_fr'
+      }
+    };
+
+    // Approximate geographic outlines (lon, lat) for crisp orientation without external tile CDNs
+    const COASTLINES = {
+      gb_sw: [
+        [-5.70,50.07],[-5.35,50.02],[-5.18,50.00],[-5.05,50.15],[-4.82,50.25],[-4.48,50.33],
+        [-4.14,50.36],[-3.90,50.30],[-3.64,50.21],[-3.56,50.35],[-3.48,50.46],[-3.44,50.56],
+        [-3.38,50.62],[-3.22,50.68],[-2.93,50.72],[-2.45,50.61],[-1.95,50.69],[-1.10,50.77],
+        [-0.10,50.82],[0.85,50.92],[1.40,51.14],[1.42,51.38],[0.80,51.45],[1.22,51.85],
+        [1.76,52.48],[1.72,52.80],[0.50,52.97],[0.05,52.82],[0.35,53.15],[0.12,53.55],
+        [-0.35,53.72],[-1.50,53.85],[-3.20,53.40],[-3.05,52.60],[-3.20,51.48],[-2.65,51.45],
+        [-2.98,51.23],[-3.18,51.21],[-3.52,51.22],[-4.12,51.21],[-4.24,51.05],[-4.54,51.00],
+        [-4.56,50.82],[-4.76,50.66],[-5.06,50.42],[-5.54,50.20],[-5.70,50.07]
+      ],
+      normandy: [
+        [-2.05,48.64],[-1.62,48.64],[-1.55,48.85],[-1.62,49.15],[-1.84,49.45],[-1.94,49.72],
+        [-1.24,49.68],[-1.24,49.38],[-0.75,49.36],[-0.20,49.28],[0.12,49.46],[0.10,49.65],
+        [0.65,49.88],[1.38,50.06],[1.65,50.45],[2.30,50.45],[2.30,48.10],[-2.40,48.10],[-2.05,48.64]
+      ],
+      dartmoor: [
+        [-4.06,50.72],[-3.88,50.73],[-3.72,50.68],[-3.67,50.56],[-3.76,50.44],
+        [-3.95,50.42],[-4.09,50.51],[-4.11,50.63],[-4.06,50.72]
+      ],
+      rivers: {
+        creedy: [[-3.73,50.87],[-3.66,50.83],[-3.64,50.81],[-3.62,50.79],[-3.57,50.75],[-3.55,50.73]],
+        exe:    [[-3.50,50.89],[-3.51,50.84],[-3.53,50.79],[-3.54,50.73],[-3.50,50.68],[-3.43,50.62]],
+        teign:  [[-3.90,50.68],[-3.83,50.69],[-3.74,50.69],[-3.66,50.65],[-3.63,50.58],[-3.56,50.54],[-3.50,50.54]]
+      }
+    };
+
+    // State
+    let state = {
+      view: 'creedy',
+      maxYear: 1355,
+      streams: new Set(STREAMS.map(s => s.id)),
+      selectedId: 'upton',
+      showArcs: true,
+      showLabels: true,
+      rulerMode: false,
+      rulerPair: []
+    };
+
+    const W = 880, H = 560, PAD = 34;
+
+    function project(lon, lat, v) {
+      const x = PAD + ((lon - v.lonMin) / (v.lonMax - v.lonMin)) * (W - 2 * PAD);
+      const y = H - PAD - ((lat - v.latMin) / (v.latMax - v.latMin)) * (H - 2 * PAD);
+      return [x, y];
+    }
+
+    function haversineMiles(a, b) {
+      const R = 3958.7613;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lon - a.lon);
+      const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(s));
+    }
+
+    function streamColor(id) {
+      return (STREAMS.find(s => s.id === id) || STREAMS[0]).color;
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, val] of Object.entries(attrs)) el.setAttribute(k, val);
+      return el;
+    }
+
+    function polyPath(coords, v, close = true) {
+      return coords.map((pt, i) => {
+        const [x, y] = project(pt[0], pt[1], v);
+        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ') + (close ? ' Z' : '');
+    }
+
+    function buildStreamButtons() {
+      const host = document.getElementById('stream-buttons');
+      host.innerHTML = '';
+      STREAMS.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer inline-flex items-center gap-1.5';
+        btn.dataset.active = state.streams.has(st.id) ? 'true' : 'false';
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full inline-block" style="background:${st.color}"></span>${st.label}`;
+        btn.addEventListener('click', () => {
+          if (state.streams.has(st.id)) {
+            if (state.streams.size > 1) state.streams.delete(st.id);
+          } else {
+            state.streams.add(st.id);
+          }
+          buildStreamButtons();
+          render();
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function visibleSites() {
+      return SITES.filter(s => s.views.includes(state.view) && s.year <= state.maxYear && state.streams.has(s.stream));
+    }
+
+    function render() {
+      const v = VIEWS[state.view];
+      const svg = document.getElementById('geo-svg');
+      svg.innerHTML = '';
+
+      document.getElementById('map-caption').textContent = v.title;
+      document.getElementById('year-readout').textContent = `1086 – ${state.maxYear}`;
+
+      const sites = visibleSites();
+      const siteMap = new Map(sites.map(s => [s.id, s]));
+      if (!siteMap.has(state.selectedId) && sites.length) {
+        state.selectedId = siteMap.has(v.defaultSite) ? v.defaultSite : sites[0].id;
+      }
+      document.getElementById('visible-counter').textContent = `${sites.length} primary locations shown`;
+
+      // Clip path
+      const defs = svgEl('defs');
+      const clip = svgEl('clipPath', { id: 'map-clip' });
+      clip.appendChild(svgEl('rect', { x: PAD, y: PAD, width: W - 2 * PAD, height: H - 2 * PAD, rx: 6 }));
+      defs.appendChild(clip);
+      svg.appendChild(defs);
+
+      const canvas = svgEl('g', { 'clip-path': 'url(#map-clip)' });
+
+      // Sea / backdrop tint
+      canvas.appendChild(svgEl('rect', {
+        x: PAD, y: PAD, width: W - 2 * PAD, height: H - 2 * PAD,
+        fill: state.view === 'creedy' ? 'var(--card)' : 'var(--secondary)',
+        'fill-opacity': state.view === 'creedy' ? '0.35' : '0.45'
+      }));
+
+      // Landmasses
+      if (state.view !== 'creedy') {
+        canvas.appendChild(svgEl('path', {
+          d: polyPath(COASTLINES.gb_sw, v, true),
+          fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': '1.4'
+        }));
+      }
+      if (state.view === 'channel') {
+        canvas.appendChild(svgEl('path', {
+          d: polyPath(COASTLINES.normandy, v, true),
+          fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': '1.4'
+        }));
+      }
+
+      // Dartmoor upland shading (Creedy & SW views)
+      if (state.view !== 'channel') {
+        canvas.appendChild(svgEl('path', {
+          d: polyPath(COASTLINES.dartmoor, v, true),
+          fill: 'var(--muted-foreground)', 'fill-opacity': '0.10',
+          stroke: 'var(--border)', 'stroke-dasharray': '4 3', 'stroke-width': '1'
+        }));
+        const [dx, dy] = project(-3.90, 50.56, v);
+        const dTxt = svgEl('text', {
+          x: dx, y: dy, 'text-anchor': 'middle',
+          fill: 'var(--muted-foreground)', 'font-size': '11', 'font-style': 'italic', opacity: '0.7'
+        });
+        dTxt.textContent = 'Dartmoor Forest';
+        canvas.appendChild(dTxt);
+      }
+
+      // Rivers in Creedy Core view
+      if (state.view === 'creedy') {
+        const riverNames = [
+          { key: 'creedy', label: 'R. Creedy', lx: -3.60, ly: 50.77 },
+          { key: 'exe',    label: 'R. Exe',    lx: -3.49, ly: 50.85 },
+          { key: 'teign',  label: 'R. Teign',  lx: -3.75, ly: 50.67 }
+        ];
+        riverNames.forEach(r => {
+          canvas.appendChild(svgEl('path', {
+            d: polyPath(COASTLINES.rivers[r.key], v, false),
+            fill: 'none', stroke: 'var(--link)', 'stroke-width': '2', opacity: '0.45'
+          }));
+          const [rx, ry] = project(r.lx, r.ly, v);
+          const rt = svgEl('text', {
+            x: rx, y: ry, fill: 'var(--link)', 'font-size': '10.5', 'font-style': 'italic', opacity: '0.8'
+          });
+          rt.textContent = r.label;
+          canvas.appendChild(rt);
+        });
+      }
+
+      // Lat/Lon Graticule
+      const startLon = Math.ceil(v.lonMin / v.gridStep) * v.gridStep;
+      for (let lon = startLon; lon <= v.lonMax; lon += v.gridStep) {
+        const [x] = project(lon, v.latMin, v);
+        canvas.appendChild(svgEl('line', {
+          x1: x, y1: PAD, x2: x, y2: H - PAD,
+          stroke: 'var(--border)', 'stroke-width': '0.6', opacity: '0.55'
+        }));
+        const lbl = svgEl('text', {
+          x: x, y: H - 12, 'text-anchor': 'middle',
+          fill: 'var(--muted-foreground)', 'font-size': '10', 'font-family': 'monospace'
+        });
+        lbl.textContent = `${Math.abs(lon).toFixed(v.gridStep < 0.5 ? 1 : 1)}°${lon < 0 ? 'W' : 'E'}`;
+        svg.appendChild(lbl);
+      }
+      const startLat = Math.ceil(v.latMin / v.gridStep) * v.gridStep;
+      for (let lat = startLat; lat <= v.latMax; lat += v.gridStep) {
+        const [, y] = project(v.lonMin, lat, v);
+        canvas.appendChild(svgEl('line', {
+          x1: PAD, y1: y, x2: W - PAD, y2: y,
+          stroke: 'var(--border)', 'stroke-width': '0.6', opacity: '0.55'
+        }));
+        const lbl = svgEl('text', {
+          x: PAD - 6, y: y + 3, 'text-anchor': 'end',
+          fill: 'var(--muted-foreground)', 'font-size': '10', 'font-family': 'monospace'
+        });
+        lbl.textContent = `${lat.toFixed(v.gridStep < 0.5 ? 1 : 1)}°N`;
+        svg.appendChild(lbl);
+      }
+
+      // Regional water labels
+      if (state.view === 'channel') {
+        const [cx, cy] = project(-2.6, 49.95, v);
+        const t = svgEl('text', { x: cx, y: cy, 'text-anchor': 'middle', fill: 'var(--muted-foreground)', 'font-size': '12', 'letter-spacing': '3', opacity: '0.65' });
+        t.textContent = 'ENGLISH CHANNEL';
+        canvas.appendChild(t);
+      } else if (state.view === 'southwest') {
+        const [cx, cy] = project(-4.2, 50.25, v);
+        const t = svgEl('text', { x: cx, y: cy, 'text-anchor': 'middle', fill: 'var(--muted-foreground)', 'font-size': '11', 'letter-spacing': '2', opacity: '0.65' });
+        t.textContent = 'ENGLISH CHANNEL';
+        canvas.appendChild(t);
+      }
+
+      // Relation Arcs
+      if (state.showArcs) {
+        ARCS.filter(a => a.views.includes(state.view) && siteMap.has(a.from) && siteMap.has(a.to)).forEach(arc => {
+          const a = siteMap.get(arc.from), b = siteMap.get(arc.to);
+          const [x1, y1] = project(a.lon, a.lat, v);
+          const [x2, y2] = project(b.lon, b.lat, v);
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const dx = x2 - x1, dy = y2 - y1;
+          const bend = Math.min(36, Math.hypot(dx, dy) * 0.14);
+          const cx = mx - (dy / (Math.hypot(dx, dy) || 1)) * bend;
+          const cy = my + (dx / (Math.hypot(dx, dy) || 1)) * bend;
+          const isTouch = state.selectedId === arc.from || state.selectedId === arc.to;
+
+          const styleMap = {
+            proven:  { stroke: 'var(--success)', dash: 'none' },
+            overlap: { stroke: 'var(--warning)', dash: '6 4' },
+            seam:    { stroke: 'var(--chart-1)', dash: '2 4' }
+          }[arc.type];
+
+          const path = svgEl('path', {
+            d: `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`,
+            fill: 'none',
+            stroke: styleMap.stroke,
+            'stroke-width': isTouch ? '2.4' : '1.4',
+            'stroke-dasharray': styleMap.dash,
+            opacity: isTouch ? '0.92' : '0.42',
+            class: 'arc-line'
+          });
+          const title = svgEl('title');
+          title.textContent = `${a.name} ↔ ${b.name}: ${arc.label}`;
+          path.appendChild(title);
+          canvas.appendChild(path);
+        });
+      }
+
+      // Active Ruler Line
+      if (state.rulerPair.length === 2 && siteMap.has(state.rulerPair[0]) && siteMap.has(state.rulerPair[1])) {
+        const p1 = siteMap.get(state.rulerPair[0]), p2 = siteMap.get(state.rulerPair[1]);
+        const [x1, y1] = project(p1.lon, p1.lat, v);
+        const [x2, y2] = project(p2.lon, p2.lat, v);
+        canvas.appendChild(svgEl('line', {
+          x1, y1, x2, y2,
+          stroke: 'var(--primary)', 'stroke-width': '2.6', 'stroke-dasharray': '4 3'
+        }));
+        const mi = haversineMiles(p1, p2);
+        const pillX = (x1 + x2) / 2, pillY = (y1 + y2) / 2 - 10;
+        const rect = svgEl('rect', {
+          x: pillX - 44, y: pillY - 12, width: 88, height: 18, rx: 9,
+          fill: 'var(--primary)'
+        });
+        const lbl = svgEl('text', {
+          x: pillX, y: pillY + 1, 'text-anchor': 'middle',
+          fill: 'var(--primary-foreground)', 'font-size': '10.5', 'font-weight': '700', 'font-family': 'monospace'
+        });
+        lbl.textContent = `${mi.toFixed(1)} mi`;
+        canvas.appendChild(rect);
+        canvas.appendChild(lbl);
+      }
+
+      // Site Pins
+      sites.forEach(s => {
+        const [x, y] = project(s.lon, s.lat, v);
+        const g = svgEl('g', {
+          class: 'pin-group',
+          'data-selected': s.id === state.selectedId ? 'true' : 'false'
+        });
+        const col = streamColor(s.stream);
+        const isSel = s.id === state.selectedId;
+        const isRuler = state.rulerPair.includes(s.id);
+
+        g.appendChild(svgEl('circle', {
+          cx: x, cy: y, r: isSel ? 13 : 10,
+          fill: col, opacity: isSel ? '0.32' : '0.14',
+          stroke: isRuler ? 'var(--primary)' : col,
+          'stroke-width': isRuler ? '2.2' : '1',
+          class: 'pin-halo'
+        }));
+        g.appendChild(svgEl('circle', {
+          cx: x, cy: y, r: isSel ? 6.2 : 4.8,
+          fill: col, stroke: 'var(--background)', 'stroke-width': '1.6'
+        }));
+
+        if (state.showLabels) {
+          const [ox, oy] = s.labelOffset || [9, -6];
+          const anchor = s.anchor || 'start';
+          const tx = x + ox, ty = y + oy;
+          const text = svgEl('text', {
+            x: tx, y: ty, 'text-anchor': anchor,
+            fill: 'var(--foreground)',
+            'font-size': isSel ? '12' : '11',
+            'font-weight': isSel ? '700' : '500',
+            'paint-order': 'stroke',
+            stroke: 'var(--background)',
+            'stroke-width': '3.5',
+            'stroke-linejoin': 'round'
+          });
+          text.textContent = s.short;
+          g.appendChild(text);
+        }
+
+        const t = svgEl('title');
+        t.textContent = `${s.name} (${s.dateLabel})\n${s.ortho}`;
+        g.appendChild(t);
+
+        g.addEventListener('click', () => {
+          state.selectedId = s.id;
+          if (state.rulerMode) {
+            if (state.rulerPair.length === 2) state.rulerPair = [s.id];
+            else if (!state.rulerPair.includes(s.id)) state.rulerPair.push(s.id);
+          }
+          render();
+        });
+
+        canvas.appendChild(g);
+      });
+
+      svg.appendChild(canvas);
+
+      // Frame border
+      svg.appendChild(svgEl('rect', {
+        x: PAD, y: PAD, width: W - 2 * PAD, height: H - 2 * PAD, rx: 6,
+        fill: 'none', stroke: 'var(--border)', 'stroke-width': '1'
+      }));
+
+      // Scale bar (bottom-left inside map)
+      const scaleMiles = state.view === 'creedy' ? 5 : state.view === 'southwest' ? 25 : 100;
+      const midLat = (v.latMin + v.latMax) / 2;
+      const degPerMile = 1 / (69.172 * Math.cos(midLat * Math.PI / 180));
+      const [sx1] = project(v.lonMin + (v.lonMax - v.lonMin) * 0.05, midLat, v);
+      const [sx2] = project(v.lonMin + (v.lonMax - v.lonMin) * 0.05 + scaleMiles * degPerMile, midLat, v);
+      const barY = H - PAD - 16;
+      svg.appendChild(svgEl('line', { x1: sx1, y1: barY, x2: sx2, y2: barY, stroke: 'var(--foreground)', 'stroke-width': '2' }));
+      svg.appendChild(svgEl('line', { x1: sx1, y1: barY - 4, x2: sx1, y2: barY + 4, stroke: 'var(--foreground)', 'stroke-width': '1.5' }));
+      svg.appendChild(svgEl('line', { x1: sx2, y1: barY - 4, x2: sx2, y2: barY + 4, stroke: 'var(--foreground)', 'stroke-width': '1.5' }));
+      const scTxt = svgEl('text', { x: (sx1 + sx2) / 2, y: barY - 6, 'text-anchor': 'middle', fill: 'var(--foreground)', 'font-size': '10.5', 'font-family': 'monospace' });
+      scTxt.textContent = `${scaleMiles} mi (${Math.round(scaleMiles * 1.60934)} km)`;
+      svg.appendChild(scTxt);
+
+      renderInspector(siteMap.get(state.selectedId) || sites[0], sites);
+      renderSiteList(sites);
+      renderRulerBanner(siteMap);
+    }
+
+    function renderInspector(site, sites) {
+      if (!site) return;
+      const badge = document.getElementById('ins-badge');
+      badge.textContent = site.status;
+      badge.style.color = streamColor(site.stream);
+      document.getElementById('ins-title').textContent = site.name;
+      document.getElementById('ins-sub').textContent = `${site.dateLabel} · ${site.lat.toFixed(3)}°N, ${Math.abs(site.lon).toFixed(3)}°${site.lon < 0 ? 'W' : 'E'}`;
+      document.getElementById('ins-ortho').textContent = site.ortho;
+      document.getElementById('ins-body').textContent = site.body;
+      document.getElementById('ins-cite').textContent = site.cite;
+
+      const distHost = document.getElementById('ins-dists');
+      distHost.innerHTML = '';
+      const nearest = sites
+        .filter(other => other.id !== site.id)
+        .map(other => ({ other, mi: haversineMiles(site, other) }))
+        .sort((a, b) => a.mi - b.mi)
+        .slice(0, 5);
+
+      nearest.forEach(({ other, mi }) => {
+        const row = document.createElement('button');
+        row.className = 'w-full text-left px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex items-center justify-between gap-2 cursor-pointer';
+        row.innerHTML = `<span class="truncate text-[var(--foreground)]">${other.name}</span><span class="font-mono text-[var(--muted-foreground)] shrink-0">${mi.toFixed(1)} mi (${(mi * 1.609).toFixed(1)} km)</span>`;
+        row.addEventListener('click', () => {
+          state.selectedId = other.id;
+          render();
+        });
+        distHost.appendChild(row);
+      });
+    }
+
+    function renderSiteList(sites) {
+      const list = document.getElementById('site-list');
+      list.innerHTML = '';
+      sites.forEach(s => {
+        const btn = document.createElement('button');
+        const active = s.id === state.selectedId;
+        btn.className = `w-full text-left px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--background)]'}`;
+        btn.innerHTML = `
+          <span class="inline-flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${streamColor(s.stream)}"></span>
+            <span class="truncate font-medium text-[var(--foreground)]">${s.name}</span>
+          </span>
+          <span class="font-mono text-[var(--muted-foreground)] shrink-0">${s.year}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedId = s.id;
+          render();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderRulerBanner(siteMap) {
+      const banner = document.getElementById('ruler-banner');
+      const txt = document.getElementById('ruler-text');
+      const btn = document.getElementById('ruler-toggle');
+      btn.textContent = state.rulerMode ? 'Ruler: On' : 'Ruler: Off';
+      btn.dataset.active = state.rulerMode ? 'true' : 'false';
+      if (state.rulerMode) btn.classList.add('filter-btn');
+
+      if (!state.rulerMode && state.rulerPair.length < 2) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (state.rulerPair.length === 0) {
+        txt.textContent = 'Distance Ruler active: click any two pins on the map to measure exact geodesic mileage.';
+      } else if (state.rulerPair.length === 1) {
+        const a = siteMap.get(state.rulerPair[0]);
+        txt.textContent = `Anchor 1: ${a ? a.name : ''} — click a second pin to measure distance.`;
+      } else {
+        const a = siteMap.get(state.rulerPair[0]), b = siteMap.get(state.rulerPair[1]);
+        if (a && b) {
+          const mi = haversineMiles(a, b);
+          txt.innerHTML = `<strong>${a.name}</strong> ↔ <strong>${b.name}</strong>: <span class="font-mono font-bold">${mi.toFixed(2)} miles (${(mi * 1.60934).toFixed(2)} km)</span>`;
+        }
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        state.view = btn.dataset.view;
+        state.rulerPair = [];
+        state.selectedId = VIEWS[state.view].defaultSite;
+        render();
+      });
+    });
+
+    document.getElementById('year-slider').addEventListener('input', e => {
+      state.maxYear = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById('arcs-toggle').addEventListener('change', e => {
+      state.showArcs = e.target.checked;
+      render();
+    });
+
+    document.getElementById('labels-toggle').addEventListener('change', e => {
+      state.showLabels = e.target.checked;
+      render();
+    });
+
+    document.getElementById('ruler-toggle').addEventListener('click', () => {
+      state.rulerMode = !state.rulerMode;
+      if (!state.rulerMode) state.rulerPair = [];
+      render();
+    });
+
+    document.getElementById('ruler-clear').addEventListener('click', () => {
+      state.rulerPair = [];
+      render();
+    });
+
+    window.addEventListener('themechange', render);
+
+    buildStreamButtons();
+    render();
+  </script>
+</body>
+</html>

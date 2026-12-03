@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotentin-to-West-Country 7-Corridor Pipe Roll &amp; Charter Explorer (1080–1355)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="portal-theme-vars">
+  :root, :root[data-theme="dark"] {
+    --background: #0a0f1a;
+    --foreground: #f3ede2;
+    --card: #111827;
+    --card-border: #293548;
+    --border: #293548;
+    --primary: #d4a34a;
+    --primary-foreground: #090d16;
+    --secondary: #1b2436;
+    --secondary-foreground: #e6dcc8;
+    --muted: #161f30;
+    --muted-foreground: #9aa7bc;
+    --code-foreground: #f3d285;
+    --link: #f3d285;
+    --chart-1: #38bdf8;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --chart-4: #fbbf24;
+    --chart-5: #fb923c;
+    --chart-6: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f1e6;
+    --foreground: #1b1712;
+    --card: #fffdf8;
+    --card-border: #d8ccb4;
+    --border: #d8ccb4;
+    --primary: #9a6618;
+    --primary-foreground: #fffdf8;
+    --secondary: #ede3cf;
+    --secondary-foreground: #2b2318;
+    --muted: #f0e8d8;
+    --muted-foreground: #5c5142;
+    --code-foreground: #7c4a0d;
+    --link: #9a6618;
+    --chart-1: #0369a1;
+    --chart-2: #047857;
+    --chart-3: #7e22ce;
+    --chart-4: #b45309;
+    --chart-5: #c2410c;
+    --chart-6: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+</style>
+<script id="portal-theme-sync">
+  (function () {
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    }
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      const saved = localStorage.getItem('portal-theme');
+      applyTheme(urlTheme || saved || 'dark');
+    } catch (e) { applyTheme('dark'); }
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'PORTAL_THEME') {
+        applyTheme(ev.data.theme);
+      }
+    });
+  })();
+</script>
+
+  <style>
+    * { box-sizing: border-box; }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    svg text { user-select: none; }
+    .node-group { cursor: pointer; transition: opacity 0.18s ease; }
+    .edge-path { transition: opacity 0.18s ease, stroke-width 0.18s ease; cursor: pointer; }
+    .dimmed { opacity: 0.14 !important; }
+    .highlighted-edge { stroke-width: 3px !important; opacity: 1 !important; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .mx-cell { cursor: pointer; transition: transform 0.12s ease, outline-color 0.12s ease; }
+    .mx-cell:hover { filter: brightness(1.08); }
+    .mx-cell[data-selected="true"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1440px] mx-auto px-4 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Primary Archival Audit · 1080–1355</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">Zero Crowd-Sourced Trees</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)]">TNA DL 25/199–202 + Ferrers Verified</span>
+        </div>
+        <h1 class="text-lg font-bold tracking-tight text-[var(--foreground)]">
+          Norman / Cotentin → West Country 7-Corridor Pipe Roll &amp; Cartulary Explorer
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+          Interactive prosopographical &amp; feudal matrix comparing <strong class="text-[var(--foreground)]">de Pirou / Piro</strong>,
+          <strong class="text-[var(--foreground)]">le Pruz / Probus</strong>,
+          <strong class="text-[var(--foreground)]">de Giddelega</strong>,
+          <strong class="text-[var(--foreground)]">de Ferrariis (Devon vs. Derby)</strong>,
+          <strong class="text-[var(--foreground)]">de Pratellis</strong>, and
+          <strong class="text-[var(--foreground)]">Piron / Pirun</strong> across the <strong class="text-[var(--foreground)]">seven primary baronial corridors</strong>
+          (<em>Mortain, Mandeville of Marshwood, Mohun/Luccombe, Ferrers, Redvers/Plympton, Berry Pomeroy, &amp; Brewer</em>) plus <em>Wallingford / Roumois</em> controls.
+        </p>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Verified Records</div>
+          <div id="kpi-records" class="text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">0</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Baronial Corridors</div>
+          <div class="text-lg font-bold font-mono tabular-nums text-[var(--chart-1)]">7 + 2</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Independent Families · Cross-Transfers</div>
+          <div class="text-lg font-bold font-mono tabular-nums text-[var(--error)]">0</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Quarantined Claims</div>
+          <div id="kpi-disproven" class="text-lg font-bold font-mono tabular-nums text-[var(--warning)]">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls & Tabs -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div class="flex flex-wrap gap-1.5" role="tablist">
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-tab="map" aria-selected="true">1. Cross-Channel Corridor Map</button>
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-tab="matrix" aria-selected="false">2. 7-Corridor Historic Matrix</button>
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-tab="timeline" aria-selected="false">3. Pipe Roll &amp; Charter Matrix</button>
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-tab="osberts" aria-selected="false">4. Three Osberts, Ferrers &amp; Piron</button>
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-tab="audit" aria-selected="false">5. Title-Transfer &amp; Disproof Ledger</button>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+          <input id="toggle-disproven" type="checkbox" checked class="accent-[var(--warning)]" />
+          <span>Show Disproven / Quarantined Citations</span>
+        </label>
+      </div>
+
+      <!-- Filter Row -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-xs">
+        <div class="md:col-span-3 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[var(--muted-foreground)] font-medium">Chronological Cutoff</span>
+            <span id="year-label" class="font-mono font-semibold text-[var(--foreground)]">1080 – 1355</span>
+          </div>
+          <input id="year-slider" type="range" min="1120" max="1355" step="1" value="1355" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+            <span>1120</span><span>1175</span><span>1205</span><span>1254</span><span>1306</span><span>1355</span>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)] font-medium">Baronial Corridor</span>
+          <div id="corridor-filters" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-1">
+          <span class="text-[var(--muted-foreground)] font-medium">Surname Stream</span>
+          <div id="stream-filters" class="flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: CROSS-CHANNEL CORRIDOR MAP -->
+    <section id="panel-map" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+      <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
+          <div class="font-semibold text-[var(--foreground)]">Normandy / Manche Origins → 7 Baronial Corridors → English Estates &amp; Rolls</div>
+          <div class="flex flex-wrap items-center gap-2.5 text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 bg-[var(--chart-1)]"></span>de Pirou</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 bg-[var(--chart-2)]"></span>le Pruz / Probus</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 bg-[var(--chart-6)]"></span>de Ferrariis</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 bg-[var(--chart-5)]"></span>de Giddelega</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 bg-[var(--chart-3)]"></span>de Pratellis</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 bg-[var(--chart-4)]"></span>Piron</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 border-t-2 border-dashed border-[var(--muted-foreground)]"></span>Orbit</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3.5 h-0.5 border-t-2 border-dotted border-[var(--error)]"></span>Disproven</span>
+          </div>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <svg id="corridor-svg" viewBox="0 0 940 740" class="w-full min-w-[740px] h-auto block"></svg>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] flex items-center justify-between pt-1 border-t border-[var(--border)]">
+          <span>Click any <strong>node</strong> or <strong>edge</strong> to inspect verbatim Latin, seals, Pipe Roll citations, and primary links.</span>
+          <button id="btn-reset-map" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">Reset Selection</button>
+        </div>
+      </div>
+
+      <!-- Right Inspector Drawer -->
+      <aside class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 max-h-[780px] overflow-y-auto scroll-thin">
+        <div class="border-b border-[var(--border)] pb-2">
+          <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">Forensic Record Inspector</div>
+          <h2 id="inspector-title" class="text-sm font-bold text-[var(--foreground)] mt-0.5">Select a Node or Corridor</h2>
+          <p id="inspector-subtitle" class="text-xs text-[var(--muted-foreground)] mt-1">
+            Showing active corridor summary. Click any Norman seat, baronial corridor, or English manor to filter its verbatim primary records.
+          </p>
+        </div>
+        <div id="inspector-body" class="space-y-2.5 text-xs"></div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: 7-CORRIDOR HISTORIC RELATIONSHIP MATRIX -->
+    <section id="panel-matrix" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-4 text-xs">
+      <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--foreground)]">7 × 7 Historic Baronial Relationship Matrix (Primary-Verified Links &amp; Explicit Negatives)</h2>
+            <p class="text-[var(--muted-foreground)] mt-0.5">
+              Click any cell to inspect exact charters, Pipe Rolls, IPMs, marriages, and tenurial loops connecting two corridors—or verified negative findings where no primary link exists.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded border border-[var(--success)] text-[var(--success)] font-semibold">DIRECT</span>
+            <span class="px-2 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-semibold">ORBIT / SEPARATE LINE</span>
+            <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] font-semibold">NONE (AUDITED)</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="rel-matrix-table" class="w-full border-collapse text-center"></table>
+        </div>
+      </div>
+
+      <aside class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="border-b border-[var(--border)] pb-2">
+          <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">Pairwise Relationship Dossier</div>
+          <h3 id="mx-title" class="text-sm font-bold text-[var(--foreground)] mt-0.5">Select any cell in the 7 × 7 Matrix</h3>
+          <div id="mx-badge-row" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="mx-detail" class="space-y-2.5 leading-relaxed text-[var(--muted-foreground)]"></div>
+      </aside>
+    </section>
+
+    <!-- TAB 3: PIPE ROLL & CHARTER MATRIX -->
+    <section id="panel-timeline" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-[var(--foreground)]">Chronological Pipe Roll, Exchequer &amp; Charter Matrix (1080–1355)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Exact manuscript orthography preserved throughout. Filter by corridor, surname stream, year slider, or keyword below.</p>
+        </div>
+        <input id="search-box" type="text" placeholder="Search Latin, manor, Ferrers, Brewer, roll..." class="px-3 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] w-72" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 px-2 font-semibold whitespace-nowrap">Year</th>
+              <th class="py-2 px-2 font-semibold whitespace-nowrap">Stream</th>
+              <th class="py-2 px-2 font-semibold whitespace-nowrap">Corridor</th>
+              <th class="py-2 px-2 font-semibold">Exact Orthography &amp; Place</th>
+              <th class="py-2 px-2 font-semibold">Primary Record &amp; Verbatim Excerpt</th>
+              <th class="py-2 px-2 font-semibold whitespace-nowrap">Status</th>
+            </tr>
+          </thead>
+          <tbody id="timeline-tbody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: THREE OSBERTS, FERRERS SPLIT & PIRON CLUSTER -->
+    <section id="panel-osberts" class="hidden space-y-4 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <h2 class="text-sm font-bold text-[var(--foreground)]">Forensic House Separations: Three Osberts, Two Ferrers Houses, Two Brewer Houses &amp; Piron Cluster</h2>
+        <p class="text-[var(--muted-foreground)] mt-1">
+          Primary records resolve recurring surname homonyms by separating distinct patrilines: three 12th-c. <strong>Osberts</strong>, two <strong>de Ferrariis</strong> houses (Passais/Devon vs. Eure/Earls of Derby), two <strong>Brewer</strong> houses (<em>de Brueria</em> of Teign Bruer vs. Baron <em>Briwerre</em>), and the Buckinghamshire/Oxfordshire <strong>Piron</strong> cluster.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Two Ferrers Houses Card -->
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="border-b border-[var(--border)] pb-2">
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Two Distinct Ferrers Patrilines · Normandy → SW England</span>
+            <h3 class="text-sm font-bold text-[var(--foreground)] mt-1">Devon / Cornwall <em>de Ferrariis</em> vs. Earls of Derby (<em>Ferrières-Saint-Hilaire</em>)</h3>
+          </div>
+          <ul class="list-disc pl-4 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li><strong class="text-[var(--foreground)]">Devon / Cornwall <em>de Ferrariis</em> (Passais / Mortain Border):</strong> 1172 <em>Red Book</em> II:639 places <code>Willelmus de Ferraria</code> (1/5 fees) in <code>DE BAILLIA DE BASSEIS</code> [<em>De Passeis</em>, bordering Mortain] beside <code>Willelmus de Traceio</code> &amp; <code>Gervasius Paganellus</code>. In 22 Hen II (1175–76, <em>PRS</em> 25 pp. 146–147, 152), <code>Gillebertus de Ferrariis</code> (10m.) sat in the exact same Devon Forest Eyre as <code>Reginaldus de Giddelega</code>, <code>Antonius de Brueria</code>, <code>Helion</code>, &amp; <code>Pomeroy</code>, while <code>Radulfus</code> paid 40m. in Cornwall. Held <strong>3½ Fees of Mortain</strong> under Trematon (Bere Ferrers, Newton Ferrers, Puslinch, Cornwood; 20 fees in 1306 <em>CIPM</em> IV #362), <strong>Throwleigh</strong> under Redvers/Plympton (<code>Fulco de Ferers</code> → sold 1254 to <code>William le Pruz</code>), <strong>Churston Ferrers</strong> under <strong>Berry Pomeroy</strong> (<code>Sir Hugh de Ferrers</code>, 1305–06 <em>CIPM</em> IV #296, exact same roll as <code>Sir Hugh le Prouz</code>'s <code>Gatecoumbe</code>!), and <strong>Incledon</strong> under Tracy.</li>
+            <li><strong class="text-[var(--foreground)]">Earls of Derby (<em>Ferrières-Saint-Hilaire</em>, Eure):</strong> <code>Wakelinus de Ferariis</code> (<em>Red Book</em> II:630) &amp; <code>Comes de Ferrariis</code> held Midland/Northern baronies in chief. Entered the SW <strong>Mohun + Brewer</strong> orbit separately via marriage: <strong>Reginald de Mohun</strong> (son of <em>Alice Brewer</em>) married <strong>Isabel</strong>, dau. of <em>William de Ferrers, Earl of Derby</em> &amp; <em>Sibyl Marshal</em> (<em>Book of Fees</em> II:746, <em>Mildehal'</em> in <em>libero maritagio</em>—sister of <em>Eva Marshal</em>, mother of the Braose–Brewer Bridgwater co-heiresses!).</li>
+            <li><strong class="text-[var(--foreground)]">Refutation of "Alice Ferrers":</strong> <em>Devon FoF</em> I No. 277 (1238) proves Fulk's wife was <strong>Lucy Foliot</strong>; No. 475 (1254) proves a 50-mark purchase of Throwleigh (not a dowry); and No. 554 (1261/2) proves William le Prouz's wife was <strong>Alice [de Widworthy]</strong>, overturning Pole p. 245.</li>
+          </ul>
+        </article>
+
+        <!-- Two Brewer Houses + Espeke Card -->
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="border-b border-[var(--border)] pb-2">
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Two Devon Brewer Houses + Richard de Espeke</span>
+            <h3 class="text-sm font-bold text-[var(--foreground)] mt-1"><em>de Brueria</em> (Teign Bruer) vs. Baron <em>Briwerre</em> &amp; Tavistock Overlord <em>Espeke</em></h3>
+          </div>
+          <ul class="list-disc pl-4 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li><strong class="text-[var(--foreground)]"><em>Antonius de Brueria</em> vs. Baron <em>Willelmus Briwerre</em>:</strong> <code>Antonius de Bruera</code> (1166 Okehampton 5 fees; 22 Hen II p. 147 beside <code>Reginaldus de Giddelega</code>) descended from 1086 <code>Ralf de Brueria</code> of Teign Bruer—distinct from judge Baron William Brewer (<em>VCH Devon</em> I:554 n. 25, 566)—yet Baron William married sister <strong>Englesia</strong> to Antonius's son <code>William de Bruera</code>, who exchanged Greendale for <strong>Holbeton</strong> (passing 1233 to <code>Alice de Mohun</code> → 1299 <code>William le Prouz</code>) and sold <strong>Wolborough</strong> for Torre Abbey (1196).</li>
+            <li><strong class="text-[var(--foreground)]">Brewer of Gidleigh vs. Brewer of Chedzoy:</strong> Baron William never owned Gidleigh (only accounted <em>ex officio</em> as Devon Sheriff 1179–1190 &amp; 1204–05), whereas in Somerset he bought out <code>William de Pirou</code> &amp; <code>Richard de Pyro</code> (<strong>TNA DL 25/199–202</strong>, 100s. rent released, armorial seals <code>*SIGILL'·RICARDI·DEPIROIO:</code> bearing <em>a bordure of annulets &amp; label of 5 points</em>), entering <code>DL 25</code> via <strong>Margery Brewer → Chaworth → Lancaster</strong>.</li>
+            <li><strong class="text-[var(--foreground)]"><em>Richard de Espeke</em> (Daccombe &amp; <em>Wille</em>):</strong> Held 6 Okehampton/Barnstaple fees (1166) plus 2 <strong>Tavistock Abbey</strong> fees at Daccombe/<em>Wille</em> (<em>Red Book</em> I:251; <em>BoF</em> II:768, 781) via marriage to <strong>Margaret, heiress of <em>William de Tribus Minetis</em></strong> (correcting <em>VCH Devon</em> I:556 n. 4). Strictly mesne overlord—not kinsman—of <code>Osberto Probo</code> &amp; <code>Michael</code> (<em>Torre Cart.</em> fo. 96).</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Osbert 1 -->
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="border-b border-[var(--border)] pb-2">
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Upper Normandy · Roumois</span>
+            <h3 class="text-sm font-bold text-[var(--foreground)] mt-1">1. Sir Osbert de Préaux (<em>Osbertus de Pratellis</em>, d. c. 1180)</h3>
+          </div>
+          <blockquote class="p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[var(--code-foreground)]">
+            49 lib. 17 sol. 2 den. de exitu terre Osberti de Pratellis cum pasnagio (1180 Norman Roll, MRSN II:ccxxxi).
+          </blockquote>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Six sons (<em>Simon, John, Peter</em> [m. Mary de Vernon/Redvers, only dau. Aelida], <em>William</em> [Alton &amp; brief 1203–04 Okehampton], <em>Engelram</em> [attested Count John's 1199 Dartmoor &amp; Montacute No. 13], <em>Roger</em>). Separate Upper Norman house; Dr. A. B. Prowse (<em>DNQ</em> IV:229) explicitly rejected Préaux as ancestors of Gidleigh.
+          </p>
+        </article>
+
+        <!-- Osbert 2 -->
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="border-b border-[var(--border)] pb-2">
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Devon · Gidleigh Fee of Mortain</span>
+            <h3 class="text-sm font-bold text-[var(--foreground)] mt-1">2. <em>Sim̃</em> (1158), <em>Reginaldus/Ricardus</em> (1175–78) &amp; <em>Osbertus de Giddelega</em> (1182–86)</h3>
+          </div>
+          <blockquote class="p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[var(--code-foreground)] space-y-1">
+            <div>5 H2 p. 42: Sim̃ de Gedelega redd̃ Comp̃ de .XX. s̃. p̃ .XII. Bizanciis [12 gold bezants commuted at 20d. each].</div>
+            <div>23 H2 p. 8: Ricardus de Geddelega (1 of only 2 personal farmers out of 17 royal vills).</div>
+            <div>29–32 H2: Osbertus de Giddelega (under Sheriff Willelmus Briewerre, next to Herueus de Helyon).</div>
+          </blockquote>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Bridges 1086 <em>Godwinus presbiter</em> to 1210–12 <code>Walterus Probus</code> (<em>Red Book</em> II:559) &amp; 1212 <code>Willelmus Probus de Giddelegh</code> (<em>BoF</em> I:98). Zero medieval women/marriages survive under <code>de Gedelega</code>; Westcote's <em>Giles de Gidlegh</em> rests on forged <code>BL Add. MS. 5485</code>.
+          </p>
+        </article>
+
+        <!-- Osbert 3 + Piron -->
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="border-b border-[var(--border)] pb-2">
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Devon Collaterals &amp; Bucks/Oxon Piron</span>
+            <h3 class="text-sm font-bold text-[var(--foreground)] mt-1">3. <em>Osberto Probo</em> (Daccombe/Creedy), <em>Adam Probus</em> (1204–05) &amp; <em>Piron</em></h3>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            <strong class="text-[var(--foreground)]">Devon Collaterals:</strong> <code>Osberto Probo</code> &amp; <code>Michael</code> (Daccombe/<em>Wille</em>, unnamed father, <em>Torre Cart.</em> fo. 96); <code>Osbert Probi de Credia</code> (before William Helion); <code>Amiot le Proz</code> (Hartland Nov. 1194); <code>Ada Pb[us]</code> (1204–05, <em>Rot. Obl.</em> p. 274, surety for Earl of Devon w/ <code>Aubemarle</code> &amp; <code>Bastard</code>).
+          </p>
+          <p class="text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--border)] pt-2">
+            <strong class="text-[var(--foreground)]">Wallingford &amp; Chester <em>Piron / Pirun</em> (0 Maternal Links):</strong> Saunderton (Wallingford: <code>Hamo Piron I</code> → <code>Henry</code> m. <code>Isabel fitz Restold</code> → <code>Hamo II</code> &amp; <code>Cecilia</code>; custodian <code>Peter Pirun</code> fined <strong>25 marks</strong>, <em>Rot. Obl.</em> p. 9) &amp; Pyrton (Earls of Chester/Halton, <em>VCH Oxon.</em> VIII:147, 156: <code>Hugh Pyron</code> c. 1115). Strictly <code>Piron/Pirun</code> without <code>de</code>; zero maternal/tenurial links to <code>de Pirou</code> or <code>le Pruz</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: TITLE-TRANSFER & DISPROOF LEDGER -->
+    <section id="panel-audit" class="hidden space-y-4 text-xs">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h2 class="text-sm font-bold text-[var(--foreground)]">A. Verified Disjoint Estate Portfolios (0 Cross-Surname Title Transfers)</h2>
+          <div id="audit-transfers" class="space-y-2"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h2 class="text-sm font-bold text-[var(--warning)]">B. Quarantined &amp; Disproven Citations (Exposed by Primary Inspection)</h2>
+          <div id="audit-disproven" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 100% PRIMARY-SOURCE VERIFIED 7-CORRIDOR DATASET (1080–1355)
+    // =========================================================================
+    const STREAMS = {
+      pirou:     { label: 'de Pirou / Piro',   colorVar: '--chart-1' },
+      pruz:      { label: 'le Pruz / Probus',  colorVar: '--chart-2' },
+      ferrers:   { label: 'de Ferrariis',      colorVar: '--chart-6' },
+      giddelega: { label: 'de Giddelega',      colorVar: '--chart-5' },
+      pratellis: { label: 'de Pratellis',      colorVar: '--chart-3' },
+      piron:     { label: 'Piron (Bucks/Oxon)',colorVar: '--chart-4' }
+    };
+
+    const CORRIDORS = [
+      { id: 'all',        label: 'All' },
+      { id: 'mortain',    label: 'Mortain' },
+      { id: 'mandeville', label: 'Mandeville' },
+      { id: 'mohun',      label: 'Mohun / Luccombe' },
+      { id: 'ferrers',    label: 'Ferrers' },
+      { id: 'redvers',    label: 'Redvers / Plympton' },
+      { id: 'pomeroy',    label: 'Berry Pomeroy' },
+      { id: 'brewer',     label: 'Brewer' },
+      { id: 'wallingford',label: 'Wallingford / Chester' },
+      { id: 'roumois',    label: 'Roumois / Crown' }
+    ];
+
+    // 7 Core Baronial Corridors for the Interactive 7x7 Relationship Matrix
+    const MATRIX_CORRIDORS = [
+      { id: 'mortain',    short: 'Mortain',    full: 'Honour of Mortain (Manche → Cornwall / Devon / Som.)' },
+      { id: 'mandeville', short: 'Mandeville', full: 'Mandeville of Marshwood (Magneville → Som. / Devon)' },
+      { id: 'mohun',      short: 'Mohun',      full: 'Mohun / Luccombe (Moyon → Dunster / Devon)' },
+      { id: 'ferrers',    short: 'Ferrers',    full: 'Ferrers / de Ferrariis (Passais–Devon & Derby)' },
+      { id: 'redvers',    short: 'Redvers',    full: 'Redvers / Plympton (Néhou → Earls of Devon)' },
+      { id: 'pomeroy',    short: 'Pomeroy',    full: 'Berry Pomeroy (La Pommeraye → Devon)' },
+      { id: 'brewer',     short: 'Brewer',     full: 'Brewer (Baron Briwerre + Teign de Brueria)' }
+    ];
+
+    // Pairwise Historic Relationship Lookup (key = sorted ids joined by '|')
+    const PAIR_RELATIONS = {
+      'mortain|mortain': {
+        level: 'DIRECT',
+        summary: 'Core Baronial Spine (1086–1316)',
+        facts: [
+          '1086 Count Robert of Mortain held Gidleigh (Devon 15,7), Cornwall, Montacute, Odcombe, Bere Ferrers & Newton Ferrers; chief steward Ranulf the Seneschal (La Haye / Pirou progenitor).',
+          '1106 Tinchebrai forfeiture → c. 1113–1135 Count Stephen of Mortain → 1141–1175 Earl Reginald of Cornwall (215⅓ Mortain fees) → 1189–1194 Count John of Mortain (Lord of Cornwall, Devon, Somerset & Dorset; NOT "Duke of Cornwall") → 1225/27 Richard Earl of Cornwall (1240 Dartmoor w/ Willelmus le Pruz).'
+        ]
+      },
+      'mandeville|mortain': {
+        level: 'DIRECT',
+        summary: '1172 Norman Mortain Roll, Chedzoy (Hen I) & Devon Raddon (Moreton)',
+        facts: [
+          '1172 Infeudationes Militum (Red Book II:635): Rogerus de Magneville sits directly under DE HONORE MORTONII beside Henricus de Pomaria and Oliverus de Tracieio.',
+          '1212 Book of Fees I:84: King Henry I granted Chedzoy (Som., later held by Pirou & Mortain baron Montagu) to Roger de Mandeville.',
+          '1242–43 Book of Fees II:761, 793: Geoffrey de Mandeville of Marshwood held Raddon (2/3 fee de Moreton\') in Devon directly under Mortain tenure.'
+        ]
+      },
+      'mohun|mortain': {
+        level: 'DIRECT',
+        summary: '1172 Norman Mortain Roll, Montacute & 1233 Brewer Mortain Partition',
+        facts: [
+          '1172 Infeudationes Militum (Red Book II:627–629): Willelmus de Moiun appears on the Norman Mortain/Cotentin rolls neighboring Pirou, La Haye, & Magneville.',
+          '1233–34 Brewer Partition: Alice de Mohun (daughter of Baron William Brewer) absorbed Brewer\'s SW barony segments (Torre, Holbeton, Bradworthy, Trent rents), while son Reginald de Mohun held Hackford of the Mortain Honour of Bradninch (BoF II:761).'
+        ]
+      },
+      'ferrers|mortain': {
+        level: 'DIRECT',
+        summary: '1172 Passais/Mortain Border & 20 Fees of Mortain (Trematon / Bere & Newton Ferrers)',
+        facts: [
+          '1172 Red Book II:639: Willelmus de Ferraria (1/5 fees) sits in DE BAILLIA DE BASSEIS [De Passeis, bordering County of Mortain] alongside Willelmus de Traceio & Gervasius Paganellus.',
+          '1086 Exon Domesday (fols. 218, 222): Count Robert of Mortain held both Birlanda (Bere Ferrers) and Niwetona (Newton Ferrers).',
+          '1242–43 Book of Fees II:770, 796 & 1306 CIPM IV #362: Willelmus de Ferers held 3½ Fees of Mortain (Bere, Leigh, Newton Ferrers, Puslinch, Cornwood, Lutton) of Trematon (Valletort/Mortain); by 1306 Reginald de Ferrariis held Bere, Newton Ferrers & Schullingham by 20 Mortain fees of Trematon.'
+        ]
+      },
+      'mortain|redvers': {
+        level: 'DIRECT',
+        summary: '1172 Honor of Mortain (Vernon), 1189–94 Count John Appanage & 1240 Dartmoor',
+        facts: [
+          '1172 Red Book II:630: Ricardus de Vernone (Redvers) shares the Cotentin/Mortain bailiwick with La Haye, Mandeville, Pomeroy, & Pirou.',
+          '1189–1194 Count John of Mortain held supreme palatine authority over Devon alongside William de Vernon, Earl of Devon (for whom Adam Probus stood 5m. surety in 1204–05, Rot. Obl. p. 274).',
+          'Devon knights of Gidleigh (Mortain, 72s. 1d.) simultaneously held Throwleigh (1254) and Vokklonde/Faulkland (1292) of the Redvers Honour of Plympton.'
+        ]
+      },
+      'mortain|pomeroy': {
+        level: 'DIRECT',
+        summary: '1172 DE HONORE MORTONII Folio (Red Book II:635) & 1120–1154 Shared Courts',
+        facts: [
+          '1172 Red Book II:635: Henricus de Pomaria held 1/3 fee de feodo de Vado directly under DE HONORE MORTONII IN EADEM BAILLIA beside Rogerus de Magneville and directly above Oliverus de Tracieio (sharing Mortain with La Haye & Pirou).',
+          '1122–1154: Four ocularly audited royal co-attestations (1122–31, RRAN II:1339, 1391, 1584, 1693) plus 1113 Savigny (CDF 792) & [1125?] Robertus Buzun for Jocelyn de Pomeroy (CDF 1455) link William de Pirou I (White Ship survivor beside Count Stephen of Mortain) and Robert/Richard de la Haye with Henry, Jocelyn, & Ralph de Pomeroy (RRAN II:1339, 1391, 1422, 1584, 1693; III:325–326; CDF 1440).',
+          '1242–1355: Gidleigh\'s Mortain lords (Willelmus Probus, Sir Hugh Prouz, John Prouz) held Dunneworth\' & Gatecoumbe of Berry Pomeroy and co-signed a 10l. severally Devon bond with Nicholas de la Pomeray (1355).'
+        ]
+      },
+      'brewer|mortain': {
+        level: 'DIRECT',
+        summary: '1179–1190 Devon Shrievalty, 1201–02 Odcombe Mortain Barony & TNA DL 25/199–202',
+        facts: [
+          '1179–1190 (26 Hen II – 1 Ric I) & 6 John: Baron William Brewer served as Sheriff of Devon, accounting annually for Gidleigh\'s Mortain 72s. 1d. farm (within £91 0s. 1d.) and Osbertus de Giddelega (PRS 29–37) without ever holding private title to Gidleigh.',
+          '1201–02 (Rot. Obl. p. 184) & 1212 (BoF I:80, 84, 86): Brewer paid 500m. for half of Walter Brito\'s Mortain Barony of Odcombe & Isle Brewers (for son Richard Brewer), descending 1233–34 to Chaworth → Duchy of Lancaster (Legh\' de Moretoin\').',
+          '1199–1226 (TNA DL 25/199–202): Brewer bought out William & Richard de Pyro in Chedzoy (Mortain/Montagu orbit; 100s. rent released under armorial seals *SIGILL\'·RICARDI·DEPIROIO:).'
+        ]
+      },
+      'mandeville|mandeville': {
+        level: 'DIRECT',
+        summary: 'Cotentin Magneville → Honour of Marshwood (Distinct from Essex Mandevilles)',
+        facts: [
+          'Honour of Marshwood (Dorset/Somerset/Devon), founded from Magneville (Manche, 14 km from Pirou)—distinct from Geoffrey de Mandeville, Earls of Essex (Loyd; Complete Peerage).',
+          '1242–1316 Devon fees: Lustleigh (Widworthy → Alice m. Sir William II le Prouz), Westraddon (1275 Walter le Pruz & Hugh de Locoumb), Wonford, Raddon (Mortain), and Wilmotsham in Stoke Pero.'
+        ]
+      },
+      'mandeville|mohun': {
+        level: 'DIRECT',
+        summary: '1242 Marshwood Folio (BoF II:793) & Wilmotsham in Stoke Pero',
+        facts: [
+          '1242–43 Book of Fees II:793 (Feoda Galfridi de Mandevil\' de Honore de Merswod\'): Reginald de Mohun held 5 knight\'s fees (Otery & Holedich 3 fees; Stokes 2 fees) on the EXACT same folio as Willelmus de Wydeworth\' holding Lustleigh (½ fee → Prouz).',
+          '1284–1303 Feudal Aids IV:295, 302: Geoffrey de Loccombe (Mohun/Reigny-Prouz brother-in-law network) held Wilmotsham inside Stoke Pero under John de Maundevile.'
+        ]
+      },
+      'ferrers|mandeville': {
+        level: 'NONE',
+        summary: 'EXPLICIT NEGATIVE AUDIT — Zero Primary Feudal or Marital Links',
+        facts: [
+          'Exhaustive check of Devon FoF Vol. 1, Book of Fees Vols. I–II, VCH Devon Vol. 1, Feudal Aids Vol. 1, CIPM Vols. I–VII, and Pole (1791) reveals ZERO primary feudal tenancies or marriages between Devon de Ferrariis and Mandeville of Marshwood.',
+          'Mandeville\'s Devon holdings (Wonford, Dunsford, Clyst Gerard, West Raddon, Lustleigh, Stoke Fleming) show no Ferrers mesne tenancy; both houses operated independently inside the Devon knighthood.'
+        ]
+      },
+      'mandeville|redvers': {
+        level: 'ORBIT',
+        summary: 'Shared Cotentin Origins & Overlapping Devon/Somerset Knightly Vassals',
+        facts: [
+          'Magneville and Néhou/Réviers lie ~8 km apart in the Manche (Cotentin), and both baronies converged in Devon & Somerset.',
+          'The Prouz knights simultaneously held Lustleigh & Westraddon under Marshwood (Mandeville) and Throwleigh & Faulkland/Vokklonde under Plympton (Redvers).'
+        ]
+      },
+      'mandeville|pomeroy': {
+        level: 'ORBIT',
+        summary: '1172 Norman Honor of Mortain Folio Neighbors (Red Book II:635)',
+        facts: [
+          '1172 Red Book II:635: Henricus de Pomaria and Rogerus de Magneville stand immediately adjacent under DE HONORE MORTONII IN EADEM BAILLIA.',
+          'Both baronies held parallel Devon fees (Cridie/Dunneworth\'/Gatecoumbe vs. Lustleigh/Westraddon) later united in the hands of the Devon le Prouz knights.'
+        ]
+      },
+      'brewer|mandeville': {
+        level: 'DIRECT',
+        summary: 'Chedzoy Predecessor Chain (Hen I → Mandeville → Pirou → Brewer) & 1233 Mohun Bridge',
+        facts: [
+          '1212 Book of Fees I:84: Chedzoy (Som.) was granted by Henry I to Roger de Mandeville before passing to Alfred/Alexander/William/Richard de Pirou, whom Baron William Brewer bought out (TNA DL 25/199–202).',
+          '1200 Park Enclosure (Rot. Chart. p. 45): Brewer enclosed Raddon alongside Torre, Cadeleigh, and Bridgwater; in 1242–43 Brewer\'s grandson Reginald de Mohun held 5 Marshwood fees (BoF II:793).'
+        ]
+      },
+      'mohun|mohun': {
+        level: 'DIRECT',
+        summary: 'Moyon (Manche) → Barony of Dunster (41 Fees) & SW Pirou/Prouz Orbit',
+        facts: [
+          'Radulfus Piro attested 7 Bruton charters of William de Moyun (SRS 8); 1166 Mohun Carta (Red Book I:226–227) contains ZERO Piro/Stoke entries, but Willelmus de Pyro (1238 CCR IV:126) & Gilbertus Piro (1298) held Stoke Pero while William le Prouz held Holbeton of John de Mohun (1299 CIPM III; 1331 CIPM VII #297).'
+        ]
+      },
+      'ferrers|mohun': {
+        level: 'ORBIT',
+        summary: 'NONE for Devon Ferrers · DIRECT Marriage to Earls of Derby (Midlands Ferrers)',
+        facts: [
+          'EXPLICIT DISTINCTION: Zero primary feudal or marital links connect DEVON de Ferrariis (Bere/Newton/Throwleigh/Churston) to Mohun or Luccombe (Postlinch passed from Ferrers to Postlinch and only later to Mohun, Pole p. 306).',
+          'SEPARATE COMITAL MARRIAGE: Reginald de Mohun of Dunster (son of Alice Brewer!) married Isabel, daughter of William de Ferrers, Earl of Derby & Sibyl Marshal (Book of Fees II:746, Mildehal\' in libero maritagio; later John Lord Mohun m. Joan Ferrers of Groby).'
+        ]
+      },
+      'mohun|redvers': {
+        level: 'DIRECT',
+        summary: 'Plympton Overlordship of Mohun\'s 1233 Brewer Estates (Torre, Ugborough, Marinelegh)',
+        facts: [
+          '1242–43 Book of Fees II:761, 769, 771, 788: Alice de Mohun (Brewer co-heiress) held Torre Brywere and Ugborough (1 fee) directly of the Earl of Devon (Honour of Plympton / Redvers), and son Reginald de Mohun held Marinelegh\' of Plympton.'
+        ]
+      },
+      'mohun|pomeroy': {
+        level: 'DIRECT',
+        summary: '1195 Norman feodo de Moon Tenure (Goislinus de Pommeria)',
+        facts: [
+          '1195 Norman Roll (MSAN 15:39, 69–70): Goislinus de Pommeria held ¼ knight\'s fee directly de feodo de Moon (Honour of Moyon / Mohun) in Normandy and shared the Bayeux bailiwick roll with Hugo de Haia and Willelmus de Piro[a].'
+        ]
+      },
+      'brewer|mohun': {
+        level: 'DIRECT',
+        summary: 'Alice Brewer m. Reginald de Mohun & 1233 Partition (Torre, Holbeton, Bradworthy)',
+        facts: [
+          'Baron William Brewer\'s eldest daughter & co-heiress Alice Brewer married (1) Reginald de Mohun of Dunster (d. 1213) and (2) William Paynel (d. 1228).',
+          '14 June 1233 (Close Rolls II:228; Excerpta I:242): Alice de Mohun received Torre Brewer, Wolborough, Holbeton (exchanged earlier via Englesia Brewer & William de Bruera!), Bradworthy, Axminster, Cadeleigh, and Trent rents—plus Thorn Falcon/Houndston before 1279.',
+          'Devon FoF I No. 733 (20 Jan 1233): William de Moun vs. William Briwer II over Clinton & Colaton Raleigh.'
+        ]
+      },
+      'ferrers|ferrers': {
+        level: 'DIRECT',
+        summary: 'Devon/Cornwall de Ferrariis (Passais) vs. Earls of Derby (Eure)',
+        facts: [
+          'Devon house (Bere Ferrers, Newton Ferrers, Throwleigh, Churston Ferrers) matches 1172 Willelmus de Ferraria in De Passeis (Red Book II:639), holding 20 Mortain fees of Trematon (1306 CIPM IV #362) plus Plympton (Throwleigh), Berry Pomeroy (Churston), & Tracy (Incledon).',
+          'Distinct from Eure Earls of Derby (Wakelinus p. 630; Ferrières-Saint-Hilaire); Pole p. 245\'s "Alice Ferrers" is refuted by 1238 Lucy Foliot & 1261/2 Alice de Widworthy.'
+        ]
+      },
+      'ferrers|redvers': {
+        level: 'DIRECT',
+        summary: 'Honour of Plympton Overlordship of Throwleigh & Edginswell (1242–1286 → Prouz)',
+        facts: [
+          '1086 Throwleigh (Trula, Ralf Paganel) passed via William Peverel into the Redvers Honour of Plympton.',
+          '1242–43 Book of Fees II:788 & 1263 CIPM I #564 (Baldwin de Insula, Earl of Devon): Fulk de Ferrariis held Throwleigh (½–1 fee) and Edginswell (½ fee, via 1238 Lucy Foliot Fine No. 277) directly of Plympton Castle.',
+          '10 May 1254 (Devon FoF I No. 475): William le Pruz of Gideleghe purchased Throwleigh & advowson from Fulk & Lucy for 50 marks (holding in 1284–86 of Fulk → Countess of Devon, FA I:313).'
+        ]
+      },
+      'ferrers|pomeroy': {
+        level: 'DIRECT',
+        summary: '22 Hen II Forest Eyre, 1199–1200 Scutage & Berry Pomeroy Overlordship of Churston Ferrers',
+        facts: [
+          '1175–76 (PRS 25 pp. 146–147): Gillebertus de Ferrariis (10m.) appeared in the exact same Devon Forest Eyre roll as Otri & Roheis de Pomereio, Reginaldus de Giddelega, Antonius de Brueria, & Helion.',
+          '1199–1200 (Red Book I:121): Henricus de Ferrariis (£92 15s. 8d.) & Henricus de Pomeray stood together among Devon barons quit by royal writ.',
+          '1305–06 CIPM IV #296 (Henry de la Pomeray, pp. 201–202) & 1324 CIPM VI #501: Sir Hugh de Ferrers (brother of Sir Reginald of Bere) & son John held Churston Ferrers (1 fee) + 7 fees of Henry de la Pomeray (Hurberton court) ON THE EXACT SAME 1305–06 IPM ROLL as Sir Hugh le Prouz holding Gatecoumbe!'
+        ]
+      },
+      'brewer|ferrers': {
+        level: 'ORBIT',
+        summary: 'NONE for Devon Ferrers · 22 Hen II Co-Eyre (de Brueria) & Marshal-Mohun Affinity (Derby)',
+        facts: [
+          'EXPLICIT NEGATIVE (Devon): Zero primary feudal tenancies, charters, or marriages connect Devon de Ferrariis to Baron William Brewer or his 1233–34 co-heiresses (Holbeton, Torre Brewer, & Buckland Brewer have zero Devon Ferrers involvement).',
+          'ORBIT / CO-EYRE: On 22 Hen II pp. 146–147, Gillebertus de Ferrariis sat in the same Devon Forest Eyre as Antonius de Brueria (Teign Bruer, separate from Judge Briwerre though intermarried via Englesia).',
+          'DERBY–BRAOSE–MOHUN AFFINITY: William de Ferrers, 5th Earl of Derby (Eure house) married Sibyl Marshal—sister of Eva Marshal (mother of the Braose–Brewer Bridgwater co-heiresses)—and their daughter Isabel married Reginald de Mohun (Alice Brewer\'s son!).'
+        ]
+      },
+      'redvers|redvers': {
+        level: 'DIRECT',
+        summary: 'Néhou / Réviers (Manche) → Earls of Devon & Honour of Plympton',
+        facts: [
+          '1130 Pipe Roll: Baldwin de Redvers is the sole major Cotentin baron active in Devon; 1123 Exeter Cathedral co-attested w/ William de Pirou I & Jocelyn de Pomeroy (RRAN II:1391).',
+          '1204–05 Rot. Obl. p. 274: Adam Probus (5m.) stood Devon surety for Earl William de Vernon alongside Aubemarle & Bastard; 1254 Throwleigh & 1292 Faulkland held by le Prouz of Plympton.'
+        ]
+      },
+      'pomeroy|redvers': {
+        level: 'DIRECT',
+        summary: '1123 Exeter Cathedral, 1151–53 Rouen Charters & Devon Baronial Co-Service',
+        facts: [
+          'Easter 1123 (RRAN II:1391): Baldwin de Redvers & Jocelyn de Pomeroy co-attested Henry I\'s Exeter Cathedral charter alongside William de Pirou I.',
+          '1151–74 Normandy (Delisle I XLII* = CDF 1440; CDF 849; Red Book II:632; note RRAN III:325 omits both Pomeroy & La Haye, and III:326 carries an editorial forgery caution): Radulfus de Haia sits beside Guido de Nonant (1172), while Robert de la Haye\'s grandson William de St. John married Henry de Fougères\'s widow Olive (1174).'
+        ]
+      },
+      'brewer|redvers': {
+        level: 'DIRECT',
+        summary: '1151–53 Rouen Charter (Bruere + Vernon) & Plympton Overlordship of Brewer Heirs',
+        facts: [
+          '1151–53 Rouen (Delisle I XLII* = CDF 1440): Guferio de Bruere co-attested alongside Willelmo de Vernone, Richardo de Haiia, & Radulfo de Pomeria.',
+          '1242–43 Book of Fees II:761, 763, 769, 788, 794: Brewer\'s heirs (including Alice de Mohun at Torre Brywere & Ugborough, widow Joan Brewer at Cadebir\', & collective heirs at Ferndon\'/La Ford/Parva Wassefeld\') held extensively under the Redvers Honour of Plympton.'
+        ]
+      },
+      'pomeroy|pomeroy': {
+        level: 'DIRECT',
+        summary: 'La Pommeraye (Calvados) → Berry Pomeroy (1086–1355 Prouz & Ferrers Overlord)',
+        facts: [
+          '1086 Ralph de Pomeroy held Cridia & Bravordina (containing Dunneworth\'); 1166 Carta (Red Book I:260–261) shows 0 Pirou & 0 Probus fees.',
+          '1242–1355: Willelmus Probus held Dunneworth\' (BoF II:791), Sir Hugh le Prouz held Gatecoumbe (via Helion, 1305–06 CIPM IV #296, alongside Sir Hugh de Ferrers\'s Churston), and John Prouz co-signed a 10l. severally bond with Nicholas de la Pomeray (1355 CCR X:199).'
+        ]
+      },
+      'brewer|pomeroy': {
+        level: 'DIRECT',
+        summary: '1151–53 Rouen Charter & 1198–1200 Purchase of Bradworthy & Dunkeswell',
+        facts: [
+          '1151–53 Rouen (CDF 1440): Guferio de Bruere co-attested directly with Radulfo de Pomeria, Richardo de Haiia, & Willelmo de Vernone.',
+          '1198–1200 (Devon FoF I Nos. 8, 26–27; Rot. Chart. p. 42, 28 Mar 1200): Henry de la Pomeray sold Bradworthy (Brawrthi) and Dunkeswell (Donekewell, where Brewer founded Dunkeswell Abbey in 1201) to Baron William Brewer—while Dunneworth\' in Bradworthy stayed under Berry Pomeroy for Willelmus Probus (1242 BoF II:791).'
+        ]
+      },
+      'brewer|brewer': {
+        level: 'DIRECT',
+        summary: 'Baron William Brewer (d. 1226) + Teign Bruer Marriage + 1233–34 Partition',
+        facts: [
+          'Sheriff of Devon (1179–1190, 1204–05), founder of Torre (1196) & Dunkeswell (1201) Abbeys, lord of Bridgwater (1200) & Odcombe Mortain barony (1201–02); married sister Englesia to William de Bruera (son of Antonius de Brueria, Teign Bruer).',
+          '1233–34 partition split his barony across Mohun (Holbeton, Torre, Bradworthy), Chaworth → Lancaster (Colyton, Odcombe, DL 25/199–202), Braose → Cantilupe/Mortimer (Bridgwater), Percy (Parva Kidel), & Wake; nephew Bishop William Briwere witnessed by Willelmo le Pruz juniore (1242).'
+        ]
+      }
+    };
+
+    const RECORDS = [
+      {
+        id: 'r_1185_walle_foliot', year: 1185, stream: 'pruz', corridor: 'brewer', status: 'verified',
+        from: 'n_pirou', via: 'c_brewer', to: 'e_pomeroy', edgeType: 'orbit',
+        orthography: 'Apud Walle. Ex dono Samsonis Foliot j. uirgata quam Ricardus presbiter tenet pro iij. sol.',
+        place: 'Walle [Devon.? — cf. Coffinswell / Well held by Sampson Foliot]',
+        source: 'Beatrice Lees, Records of the Templars in England in the Twelfth Century (1935), pp. cxxxiii, 60, 402; Lysons, Magna Britannia VI (Coffinswell)',
+        quote: 'Lees corrected Dugdale\'s misreading ("Ricardus Probus" / "Samson Bloet") to Ricardus presbiter & Samson Foliot, leaving Walle unlocalized [Devon.?]. Lysons proves Sampson Foliot held Well (Coffinswell) — the exact parish of Daccombe where Osberto Probo & Crusader Willelmus held 2 fees in Brewer\'s Torre Cartulary (TNA E 164/19 fo. 96).',
+        url: 'https://www.british-history.ac.uk/magna-britannia/vol6'
+      },
+      {
+        id: 'r_1158_viezponte', year: 1158, stream: 'giddelega', corridor: 'mortain', status: 'verified',
+        from: 'n_pirou', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'orbit',
+        orthography: 'Rob de Viezponte · Sim̃ de Gedelega (XX. s̃. p̃ .XII. Bizanciis) · Rog de Nonant',
+        place: 'Devon (Totnes 8 fees & Gidleigh 72s. 1d.)',
+        source: 'Pipe Roll 5 Hen II (PRS Vol. 1, pp. 41–42); Liber Niger (1166 Totnes); Oxford DNB (Vieuxpont)',
+        quote: 'Elder Robert de Vieuxpont (holding 8 Totnes fees under Roger de Nonant) brackets Sim̃ de Gedelega on the exact membrane recording the sole 12 gold-bezant settlement on the national 5 Hen II roll. Distinct from his grand-nephew Robert de Vieuxpont (d. 1227/8).',
+        url: 'https://archive.org/details/piperollsociety01pipeuoft/page/42/mode/1up'
+      },
+      {
+        id: 'r_1210_vieuxpont_sheriff', year: 1212, stream: 'pruz', corridor: 'mortain', status: 'verified',
+        from: 'n_pirou', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'High Sheriff Robert de Vieuxpont (d. 1227/8) over Walterus Probus & Willelmus Probus de Giddelegh',
+        place: 'Devon County Court · Wycombe (Knights Templar bequest, 1227)',
+        source: 'Oxford DNB; Red Book II:559; Book of Fees I:98',
+        quote: 'Younger Robert de Vieuxpont (grand-nephew of 1158 Totnes Robert, Brougham Castle builder, and 1227 Knights Templar patron bequeathing his body & Wycombe to the Order) served as High Sheriff of Devon 1210–1216 during the exact Gidleigh returns for Walterus Probus and Willelmus Probus de Giddelegh.',
+        url: 'https://archive.org/details/liberfeodorumboo01grea/page/98/mode/1up'
+      },
+      {
+        id: 'r_1204_despenser', year: 1204, stream: 'pruz', corridor: 'redvers', status: 'verified',
+        from: 'n_nehou', via: 'c_redvers', to: 'e_holbeton', edgeType: 'orbit',
+        orthography: 'Rad\' le Despenser (x. m̃.) co-surety beside Adā Ꝑb⁹ (v. m̃.) under Co-Sheriffs Brewer & Montagu',
+        place: 'Plympton Castle Fine (Southampton · Devon Surety Panel)',
+        source: 'TNA C 60/2, m. 8d; Hardy, Rotuli de Oblatis et Finibus (1835), pp. 235–236, 274',
+        quote: 'Seventh of thirteen Devon sureties (10 marks) for Earl William de Redvers alongside Adā Ꝑb⁹ (5m.), Roƀ de Aubemarle (50m.), Sim̃ fil̃ Rog̃ (29m.), Guido de Brettevill̃ (20m.), and Ric̃ d̃ Hiduñ (10m., Foliot co-heir). Strictly the local Devon Plympton curial house (distinct from Midland baronial le Despenser).',
+        url: 'https://archive.org/details/india.history.resource.90775/page/274/mode/1up'
+      },
+      {
+        id: 'r_1220_despenser_helion_sutton', year: 1220, stream: 'pruz', corridor: 'redvers', status: 'verified',
+        from: 'n_nehou', via: 'c_redvers', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'Richard le Dispenser (plaintiff/overlord) · Robert de Elion (Helion, tenant) · Mabel wid. of Maurice de Lucy (½ fee Sutton)',
+        place: 'Sutton Lucy in Widworthy (Colyton Hundred, Devon)',
+        source: 'Devon Feet of Fines Vol. I (Reichel, DCRS 1912), No. 59 (old #128), 21 June 1220',
+        quote: 'Robert de Helion warranted ½ knight\'s fee in Sutton Lucy (given in marriage by his father Hervey de Helion to Mabel, wife of Maurice de Lucy) and did homage to Richard le Dispenser. Proves Despenser was ALREADY feudal overlord above Helion in 1220—showing 1284–86 Ricardus & Hugo le Pruz inherited Helion\'s existing Despenser subordination rather than marrying Despenser.',
+        url: 'https://archive.org/stream/publications61devo/publications61devo_djvu.txt'
+      },
+      {
+        id: 'r_1242_ricardus_pruech_oddeworth', year: 1242, stream: 'pruz', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pirou', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'Oddeworth\' per medium de Roberto Pictavensi in soccagio reddendo Ricardo Pruech", qui medius est inter eos, ij d. (de honore de Bery)',
+        place: 'Oddeworth\' · Creedy / Upton Helions (Budleigh Hundred, Devon)',
+        source: 'Book of Fees (Liber Feodorum) Part II (1242–1243), p. 761 (Budleigh Hundred) & p. 791 (Berry Pomeroy)',
+        quote: 'Places Ricardus Pruech (Richard Probus/Prouz) as mesne lord receiving 2d. socage rent under Robert Pictavensis (Creedy Peytevin) of the Honour of Berry Pomeroy inside Budleigh Hundred—directly beside Willelmus de Helihun at Crydihelyhun\' (p. 762) and Willelmus Probus at Dunneworth\' (p. 791).',
+        url: 'https://archive.org/stream/liberfeodorumboo00grea/liberfeodorumboo00grea_djvu.txt'
+      },
+      {
+        id: 'r_1284_despenser_wydecumb', year: 1284, stream: 'pruz', corridor: 'redvers', status: 'verified',
+        from: 'n_nehou', via: 'c_redvers', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'Ricardo le Despenser overlord of Ricardus le Pruz & Hugo le Pruz at Wydecumb & Sutton (½ fee, Colyton Hund.)',
+        place: 'Widdecombe in Farway & Sutton Lucy in Widworthy / Hackworthy (Wonford), Devon',
+        source: 'Feudal Aids I (1284–86), pp. 313 (Hakeworthi), 330 (Colyton); Book of Fees II:787 (1242–43 Johannes le Despenser)',
+        quote: 'Proves 80-year Plympton continuity from 1204 co-surety Rad\' le Despenser → 1220 Richard le Dispenser (overlord of Robert de Helion) → 1242–43 Johannes le Despenser (Wolfaresworth\', Piddelegh\', Blakegrave) → 1284–86 Ricardo le Despenser holding direct mesne overlordship over le Pruz cadets Ricardus (14b) and Sir Hugh of Gatcombe (14c) under Baldewinus de Specote & Countess Isabella de Redvers.',
+        url: 'https://archive.org/details/inquisitionsasse01grea/page/330/mode/1up'
+      },
+      // LESSAY PANCARTE & BERRY POMEROY + NEW CARTULARY TRIANGULATION
+      {
+        id: 'r00', year: 1080, stream: 'pirou', corridor: 'mortain', status: 'verified',
+        from: 'n_pirou', via: 'c_mortain', to: 'e_montacute', edgeType: 'solid',
+        orthography: '14 July 1080 Lessay Pancarte: William I, Matilda & all 3 sons + Count Robert of Mortain, Eudo de Ria, Hubert de Portu, Roberti & Radulfi de Haia',
+        place: 'Lessay Abbey, Manche',
+        source: 'Round CDF Nos. 919, 921, 923 (Archives de la Manche H. 2); Gallia Christiana XI',
+        quote: 'confirmavit ipse rex hanc chartam, cum uxore sua & filiis — full Norman royal dynasty co-confirmed Turstin Haldup\'s Cotentin abbey alongside Count Robert of Mortain, Eudo de Ria, and the cumulative de Haia witness strata.',
+        url: 'https://archive.org/details/cu31924028043663'
+      },
+      {
+        id: 'r_pom1', year: 1122, stream: 'pirou', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pirou', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'orbit',
+        orthography: 'William de Pirou (dapifer; SURVIVED 1120 White Ship w/ Count Stephen of Mortain) + Henry de la Pommeraye (1122) & Jocelyn de Pomeroy, Baldwin de Redvers, Johel of Barnstaple [→Tracy] & Guy of Totnes [Nonant] (1123)',
+        place: 'Dunstable (1122) & Exeter Cathedral Devon Charter (Easter 1123)',
+        source: 'RRAN II Nos. 1339 (1122 Dunstable) & 1391 (Easter 1123 Exeter); Farrer Itin. pp. 89-90; Round A.C. No. 10 (June 1123 Portsmouth)',
+        quote: 'VERIFIED PIROU ↔ POMEROY CO-ATTESTATION (dashed orbit): William de Pirou I & Henry de la Pommeraye were the SOLE TWO witnesses at Dunstable (1122), followed by Easter 1123 Exeter Cathedral alongside Jocelyn de Pomeroy and the Devon baronage. [1166 Carta Henrici de Pomereia (Red Book I:260-261) shows 0 Pirou & 0 Probus fees.]',
+        url: 'https://archive.org/details/regestaregumangl02grea'
+      },
+      {
+        id: 'r_pom_haye', year: 1131, stream: 'pirou', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pirou', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'orbit',
+        orthography: '6 Additional La Haye × Pomeroy Co-Attestations (1121-54, incl. Guferio de Bruere) + 1172 Honor of Mortain Folio (Red Book II:635) + 1185 Bardulf + 1195 feodo de Moon',
+        place: 'Mont-St-Michel, Rouen, Arques, Argentan, Honor of Mortain (1172) & Bayeux (1195)',
+        source: 'RRAN II:1339, 1391, 1584, 1693 (CDF 373; II:1422 has 0 Pomeroy witnesses); RRAN III:326 (ed. forgery caution); CDF 659 (1091 Pirou, St. Martin of Sées), 792, 849, 1455; Red Book II:635; MRSN II:lxvii; MSAN 15:39, 69-70',
+        quote: 'EXHAUSTIVE CENSUS (8 total 1121-54 Pirou/La Haye × Pomeroy royal-court records): In 1172 Red Book II:635, Henricus de Pomaria sits directly under DE HONORE MORTONII beside Mandeville & above Tracy; in 1151-53 Rouen (CDF 1440) Guferio de Bruere co-attests w/ La Haye, Vernon, & Pomeroy; in 1195 Goislinus de Pommeria holds 1/4 fee de feodo de Moon (Mohun).',
+        url: 'https://archive.org/details/redbookofexchequ0000hube/page/635/mode/1up'
+      },
+
+      // FERRERS (DE FERRARIIS) CORRIDOR — NEW PRIMARY-VERIFIED RECORDS
+      {
+        id: 'r_fer1172', year: 1172, stream: 'ferrers', corridor: 'ferrers', status: 'verified',
+        from: 'n_ferrieres', via: 'c_ferrers', to: 'e_ferrers', edgeType: 'solid',
+        orthography: 'Willelmus de Ferraria, j militem; et sibi v (DE BAILLIA DE BASSEIS [De Passeis, Mortain border]) — distinct from Eure Wakelinus de Ferariis (p. 630)',
+        place: 'Passais / Mortain Border (Lower Normandy) vs. Ferrières-Saint-Hilaire (Eure)',
+        source: 'Red Book of the Exchequer Vol. II (1172 Infeudationes Militum), pp. 630 & 639; MRSN II pp. lxx, cxxi-cxxv, 390, 470',
+        quote: 'DE BAILLIA DE BASSEIS [Passeis]: Willelmus de Ferraria, j militem; et sibi v — listed beside Willelmus de Traceio, Gervasius Paganellus, Ricardus de Lusceio, & Robertus de Campellis. Separates Lower Norman/Devon Ferrers from the Eure Earls of Derby (Wakelinus p. 630).',
+        url: 'https://archive.org/details/redbookofexchequ0000hube/page/639/mode/1up'
+      },
+      {
+        id: 'r_fer1175', year: 1175, stream: 'ferrers', corridor: 'ferrers', status: 'verified',
+        from: 'n_ferrieres', via: 'c_ferrers', to: 'e_ferrers', edgeType: 'orbit',
+        orthography: 'Gillebertus de Ferrariis (10m., Devon Forest Eyre beside Reginaldus de Giddelega, Antonius de Brueria, Helion, & Pomeroy) + Cornwall Radulfus de Ferrariis (40m.)',
+        place: 'Devon (pp. 146-147) & Cornwall (p. 152)',
+        source: 'Pipe Roll 22 Hen II (PRS 25, pp. 144, 146-147, 152); PR 14-15 Hen II (Rad de Ferariis 10m.); PR 28-29 Hen II (Cornwall)',
+        quote: 'De misericordia Regis pro foresta sua: Gillebertus de Ferrariis redd. comp. de .x. m. pro eodem — in the EXACT same 1175-76 Devon forest eyre list as Antonius de Brueria (20m.), Reginaldus de Giddelega (2m.), Ricardus homo Heruei de Helion (20s.), & Otri/Roheis de Pomereio; Cornwall p. 152: Radulfus de Ferrariis .xl. m.',
+        url: 'https://archive.org/details/piperollsociety25pipeuoft/page/n182/mode/1up'
+      },
+      {
+        id: 'r_fer1199', year: 1199, stream: 'ferrers', corridor: 'ferrers', status: 'verified',
+        from: 'n_ferrieres', via: 'c_ferrers', to: 'e_ferrers', edgeType: 'orbit',
+        orthography: 'Henricus de Ferrariis (£92 15s. 8d. Devon scutage; quit by writ alongside Henricus de Pomeray & Oliverus de Tracy)',
+        place: 'Devon (6 & 8 Ric I, 1-3 John)',
+        source: 'Red Book Vol. I pp. 88, 112, 121; Rotulus Cancellarii 3 John p. 19; Red Book II:621 (1211-12 Honor de Tremmetes: Rogerus de Ferariis, vij milites)',
+        quote: '1-2 John (p. 121, Devonia): Quieti per brevia. Henricus de Ferrariis, Henricus de Pomeray, Johannes de Torintone, Oliverus de Tracy, Henricus de Tilly.',
+        url: 'https://archive.org/details/redbookofexchequ9911grea/page/121/mode/1up'
+      },
+      {
+        id: 'r_fer1238', year: 1238, stream: 'ferrers', corridor: 'ferrers', status: 'verified',
+        from: 'n_ferrieres', via: 'c_ferrers', to: 'e_holbeton', edgeType: 'solid',
+        orthography: 'Gilbert de Ferariis vs. Richard Folyot — settlement on Fulk son of Gilbert & Lucy his wife (daughter of Richard Foliot)',
+        place: 'Edginswell (Welles in St. Mary Church), Devon',
+        source: 'Devon Feet of Fines Vol. 1, No. (345.) 277 (9 July 1238, p. 173)',
+        quote: 'Remainder to "Fulk son of the aforesaid Gilbert, & to Lucy his wife daughter of the said Richard [Folyot] & their heirs for ever." Primary proof identifying Fulk de Ferrariis\'s 1254 co-grantor Lucy as Lucy Foliot.',
+        url: 'https://archive.org/details/publications61devo/page/173/mode/1up'
+      },
+      {
+        id: 'r_fer1242', year: 1242, stream: 'ferrers', corridor: 'ferrers', status: 'verified',
+        from: 'n_ferrieres', via: 'c_ferrers', to: 'e_ferrers', edgeType: 'solid',
+        orthography: 'Willelmus de Ferers (3½ Fees of Mortain: Bere, Leigh, Newton Ferrers, Puslinch, Cornwood); Fulco (Throwleigh, Plympton); Nicholaus (Incledon, Tracy)',
+        place: 'Bere Ferrers, Newton Ferrers, Throwleigh & Incledon, Devon (plus Mohun–Derby Mildehal\', Wilts p. 746)',
+        source: 'Book of Fees Part II (1242-43), pp. 746, 770, 771, 788, 796; p. 1298 (Callington 1275-82)',
+        quote: 'p. 770 & 796: Willelmus de Ferers holds Bere/Leigh (1¼ Mortain), Newton Ferrers/Puslinch (1 Mortain), & mesne lordship of Cornwood/Lutton (1¼ Mortain) of Trematon; p. 788: Fulco de Ferers holds Throulegh\' (½ fee, Plympton); p. 746 (separate Derby house): Reginald de Mohun holds Mildehal\' in libero maritagio w/ dau. of William de Ferrers, Earl of Derby.',
+        url: 'https://archive.org/details/liberfeodorumboo00grea/page/796/mode/1up'
+      },
+      {
+        id: 'r_fer1306', year: 1306, stream: 'ferrers', corridor: 'pomeroy', status: 'verified',
+        from: 'n_ferrieres', via: 'c_pomeroy', to: 'e_ferrers', edgeType: 'solid',
+        orthography: 'Sir Hugh de Ferrers (Churston Ferrers + 7 fees of Berry Pomeroy, exact same CIPM IV #296 roll as Sir Hugh le Prouz) & Reginald de Ferrariis (20 Mortain fees of Trematon)',
+        place: 'Churston Ferrers (Berry Pomeroy / Hurberton) & Bere/Newton Ferrers (Trematon)',
+        source: 'CIPM Vol. 4 No. 296 (Henry de la Pomeray, pp. 201-202) & No. 362 (Reginald de Ferrariis, pp. 236-237); CIPM Vol. 6 No. 501 (1324, John de Ferariis of Churston)',
+        quote: '1305-06 CIPM IV #296: Hugh de Fereirs held Chircheton (1 fee) + 7 fees of Henry de la Pomeray on the EXACT SAME IPM folio as Hugh Prouz holding Gatecoumbe! 1306 CIPM IV #362: Reginald de Ferrariis held Bere, Niweton Fereirs & Schullingham of Trematon by 20 Mortain fees.',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol4/pp200-211'
+      },
+
+      // MORTAIN & GIDLEIGH PIPE ROLL SEQUENCE
+      {
+        id: 'r01', year: 1086, stream: 'giddelega', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Ghiderleia / Chiderleia — Count Robert of Mortain (Godwinus presbiter, 5s.); Bere & Newton Ferrers also Count Robert of Mortain',
+        place: 'Gidleigh, Devon (Exon Devon 15,7)',
+        source: 'Domesday Book, Devon 15,7; Exon fols. 218, 222 (VCH Devon I:442, 445)',
+        quote: 'Count Robert of Mortain holds Ghiderleia (Gidleigh, tenant Godwinus presbiter), Birlanda (Bere Ferrers), & Niwetona (Newton Ferrers); forfeited 1106 (Tinchebrai), Gidleigh held c. 1113-1135 privately by Count Stephen of Mortain.',
+        url: 'https://opendomesday.org/'
+      },
+      {
+        id: 'r01b', year: 1130, stream: 'giddelega', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'orbit',
+        orthography: '1130 Pipe Roll Audit: 0 Pirou, 0 Gedelega, 0 Mortain & 0 Dapifers in Devon',
+        place: 'Devon (pp. 152-158) & Eastern/Kent/Lincs Dapifer Estates',
+        source: 'Pipe Roll 31 Henry I (1130, Hunter 1833, pp. 152-158, 60-67, 91-121, 138-149)',
+        quote: 'DEVENESCIRA (pp. 152-158): 0 Gedelega/Mortain (held privately by Count Stephen of Mortain), 0 Pirou/Piro, 0 Pratellis, 0 Probus, 0 Haia, 0 Mandeville, 0 Traci; sole major Cotentin baron in Devon is Baldewin\' de Redv\'.',
+        url: 'https://archive.org/details/magnumrotulumsc00huntgoog'
+      },
+      {
+        id: 'r02', year: 1156, stream: 'pirou', corridor: 'mortain', status: 'verified',
+        from: 'n_pirou', via: 'c_mortain', to: 'e_montacute', edgeType: 'solid',
+        orthography: 'Robert de Pirou (Cantoc) & Robert de Piro (Melecumb, Count John of Mortain confirmation)',
+        place: 'Montacute Priory, Somerset',
+        source: 'Montacute Cartulary, SRS Vol. 8, Nos. 11 (p. 127) & 13 (p. 128)',
+        quote: 'Henry II (1156-57) confirms gift of Robert de Pirou of Cantoc; Count John of Mortain (1189-94) at Ilchester confirms Robert de Piro (Melecumb), witnessed by William de Montacute and Ingelram de Pratellis.',
+        url: 'https://archive.org/details/twocartulariesa00priogoog/page/n208/mode/1up'
+      },
+      {
+        id: 'r03', year: 1158, stream: 'giddelega', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Sim̃ de Gedelega & firma de Gedelega (72s. 1d.) — sole Bizanciis (12 gold bezants) entry in England',
+        place: 'Gidleigh, Devon',
+        source: 'Pipe Roll 5 Hen II (1158-59, PRS 1, pp. 41-42); Barrie J. Cook, Numismatic Chronicle 159 (1999)',
+        quote: 'Et de .LXXII. s̃. ⁊ .I. đ. de firma de Gedelega. ... Sim̃ de Gedelega redđ Comp̃ . de .XX. s̃. p̃ .XII. Bizanciis. In tħ liƀauit. Et Quiet⁹ est. [12 Byzantine gold bezants commuted to 20s. silver at 20d. each; complete archival hapax.]',
+        url: 'https://archive.org/details/piperollsociety01pipeuoft/page/42/mode/1up'
+      },
+      {
+        id: 'r04', year: 1161, stream: 'pirou', corridor: 'roumois', status: 'verified',
+        from: 'n_pirou', via: 'c_roumois', to: 'e_essex', edgeType: 'solid',
+        orthography: 'Rob̃ de Piro (2 marks scutage, Devon)',
+        place: 'Devon (unnamed 1 knight\'s fee)',
+        source: 'Pipe Roll 7 Hen II (1160-61, PRS 4, pp. 28-29) & Red Book I:25',
+        quote: 'Rob̃ de Piro . redđ Comp̃ . de .II. m̃. de Mił s̃s. In th̃ libauit. Et Quiet9 est. [Vanished permanently from Devon Pipe Rolls 8 Hen II – 3 John; separate from Earl Ferrers\'s Midlands farmer Robert9 de Pirario.]',
+        url: 'https://archive.org/details/piperollsociety04pipeuoft/page/28/mode/2up'
+      },
+      {
+        id: 'r_torre', year: 1166, stream: 'pruz', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pomeroy', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'Richard de Espeke (Tavistock 2 fees via Margaret de Tribus Minetis) → c. 1189-99 Osberto Probo & Michael (Daccombe/Wille) & Osbert Probi de Credia',
+        place: 'Daccombe / Coffinswell (Tavistock/Speke) & Creedy / Upton Helions (Pomeroy/Helion)',
+        source: 'Red Book I:251, 252, 254-255; Book of Fees II:768, 781; Torre Cart. fo. 96 (Pole pp. 221, 235-236); Reichel TDA 27:180; Devon FoF I No. 360 (1239)',
+        quote: 'Richard le Espek (6 Okehampton/Barnstaple fees + 2 Tavistock fees via Margaret de Tribus Minetis, correcting VCH Devon I:556 n. 4) was strictly mesne overlord granting Daccombe & Wille to Osberto Probo & Michael (unnamed father; brother Will̃s went to Jerusalem). Torre Abbey acquired Daccombe/Wille only in 1239.',
+        url: 'https://archive.org/details/bim_eighteenth-century_collections-towards-a-de_pole-william-sir_1791/page/236/mode/1up'
+      },
+      {
+        id: 'r05', year: 1168, stream: 'giddelega', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: '[H*]oĩes de Giddeleia (2 marks, visually verified) & 72s. 1d. farm (2–21 Hen II)',
+        place: 'Gidleigh, Devon',
+        source: 'Pipe Roll 14 Hen II (PRS 12, pp. 125, 132); PR 20 Hen II (PRS 21 p. 89, Earl Reginald); PR 21 Hen II (PRS 22 p. 59)',
+        quote: 'Et de .lxxii. s. 7 .1. d. nuo . de Gedelega. ... [H*]oĩes de Giddeleia redđt Comp̃ de .II. m̃. [20 Hen II p. 89 itemizes Gidleigh\'s 72s. 1d. inside £91 0s. 1d. county firma maneriorum.]',
+        url: 'https://archive.org/details/greatrollofpipef1218grea/page/132/mode/1up'
+      },
+      {
+        id: 'r05b', year: 1176, stream: 'giddelega', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Reginaldus de Giddelega (2m., Dartmoor Eyre), Ricardus de Geddelega (½m., 1 of only 2 personal vills out of 17), & Cornwall Rogero de Piro',
+        place: 'Gidleigh, Devon & Cornwall (22–24 Hen II)',
+        source: 'PRS 25 pp. 141, 147; PRS 26 p. 8; PRS 27 pp. 13-14, 17',
+        quote: '22 Hen II p. 147: Reginaldus de Giddelega (2m., 2 lines below Antonius de Brueria [Teign Bruer] & above Helion/Pomeroy; same eyre as Gillebertus de Ferrariis). 23 Hen II p. 8: Out of 17 Devon royal vills, only Nicholaus Rugga de Fenotri & Ricardus de Geddelega are charged personally. 24 Hen II p. 17: Cornwall Et de dim. m. de Rogero de Piro.',
+        url: 'https://archive.org/details/piperollsociety26pipeuoft/page/8/mode/1up'
+      },
+      {
+        id: 'r06', year: 1184, stream: 'giddelega', corridor: 'brewer', status: 'verified',
+        from: 'n_mortain', via: 'c_brewer', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Sheriff Willelmus Briewerre (1179–1190) accounting for £91 0s. 1d. farm & Osbertus de Giddelega (beside Herueus de Helyon)',
+        place: 'Gidleigh, Devon (26 Hen II – 1 Ric I & 6 John)',
+        source: 'Pipe Rolls 26–33 Hen II (PRS 29–37, incl. 32 p. 116, 34 pp. 158-159, 36 p. 153); 1 Ric I p. 130; Rot. Obl. p. 236',
+        quote: 'Willelmus Briewerre served continuously as Sheriff of Devon (1179–1190), auditing Gidleigh\'s £91 0s. 1d. farm & Osbertus de Giddelega (dim. m. pro nammis injuste excussis, immediately below Herueus de Helyon) without ever holding private title to Gidleigh. Sister Englesia m. William de Bruera (son of Antonius) → Holbeton & Wolborough.',
+        url: 'https://archive.org/details/piperollsociety34pipeuoft/page/159/mode/1up'
+      },
+      {
+        id: 'r07', year: 1194, stream: 'pirou', corridor: 'mortain', status: 'verified',
+        from: 'n_pirou', via: 'c_mortain', to: 'e_chedzoy', edgeType: 'solid',
+        orthography: 'Count John of Mortain (1189–1194) Appanage Forfeiture: Chedesia Willelmi de Pirou (100s. escheat farm)',
+        place: 'Chedzoy, Somerset (Marlborough court & 1194 Roll of Escheats)',
+        source: 'Pipe Roll 6 Ric I (1194); PR 7 Ric I (1195, pp. 39, 234); Rot. Obl. p. 8 (1199); VCH Somerset VI:246-247',
+        quote: 'Prince John (Johannes Comes Moretonie, holding Cornwall, Devon, Somerset & Dorset — NOT "Duke of Cornwall") adjudged Chedzoy to half-uncle William de Montagu at Marlborough; his 1194 forfeiture produced Chedesia Willelmi de Pirou while removing Devon/Gidleigh from Crown Pipe Rolls 1190–94.',
+        url: 'https://www.british-history.ac.uk/vch/som/vol6/pp246-247'
+      },
+      {
+        id: 'r08', year: 1194, stream: 'pruz', corridor: 'roumois', status: 'verified',
+        from: 'n_mortain', via: 'c_roumois', to: 'e_pomeroy', edgeType: 'orbit',
+        orthography: 'Amiot le Proz (Hartland, Nov. 1194) & Ric\' Pruz\' (Suffolk, 9 May 1199)',
+        place: 'Hartland, West Devon & Suffolk',
+        source: 'Palgrave, Rotuli Curiae Regis Vol. 1, pp. 108 (Nov. 1194) & 277 (May 1199)',
+        quote: 'Earliest dated West Devon le Proz record (Amiot le Proz acting for Alanus clericus de Hertilande in Michaelmas 6 Ric I, concurrent with Somerset Chedesia Willelmi de Pirou).',
+        url: 'https://archive.org/stream/rotulicuriregis00commgoog/rotulicuriregis00commgoog_djvu.txt'
+      },
+      {
+        id: 'r_adam1205', year: 1204, stream: 'pruz', corridor: 'redvers', status: 'verified',
+        from: 'n_nehou', via: 'c_redvers', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Adā Ꝑb⁹ (Adam Probus, 5m.) — 1 of 13 Devon sureties for Earl William de Vernon (500m. fine taken by co-sheriffs William de Montagu & Baron William Brewer)',
+        place: 'Devon & Somerset (11 Dec. 1204 Southampton fine for Plympton Castle & Crewkerne — NOT a marriage)',
+        source: 'Rotuli de Oblatis et Finibus (6 John), pp. 235–236 (main fine) & p. 274 (42 sureties: 29 Som. + 13 Devon)',
+        quote: 'NOT a marriage fine: Earl William fined 500m. for Plympton Castle, Moreis/Ridlestone, Crewkerne, Norman lands, & Isle of Wight jurisdiction. Taken jointly by Sheriff William de Montagu (Som.: Mandeville, Meriet, Malet, Horsi) & Sheriff Baron William Brewer (Devon: Aubemarle, Guido de Brettevill [Ferrers/Brewer], Bastard, Sansoñ de Plimtoñ [40m.], Adā Ꝑb⁹ [5m.], Roğ de Langeford).',
+        url: 'https://archive.org/details/india.history.resource.90775/page/274/mode/1up'
+      },
+      {
+        id: 'r_rb559', year: 1211, stream: 'pruz', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Walterus Probus, Giddelegam, per lxxij solidos ad Scaccarium (1210–12)',
+        place: 'Gidleigh, Devon (Fee of Mortain)',
+        source: 'Red Book of the Exchequer, Vol. II, p. 559 (ocularly verified verbatim)',
+        quote: 'DEVONESIRA — TERRAE NORMANNORUM ET ALIORUM QUORUM SERVITIA IGNORANTUR: Walterus Probus, Giddelegam, per lxxij solidos ad Scaccarium.',
+        url: 'https://archive.org/details/redbookofexchequ0000hube/page/559/mode/1up'
+      },
+      {
+        id: 'r09', year: 1212, stream: 'pruz', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Willelmus Probus de Giddelegh (Devon jury: "ancestors held since Conquest") & Devon Furneaux/Avenel (p. 96)',
+        place: 'Gidleigh & Chilton/Sheepwash, Devon',
+        source: 'Liber Feodorum (Book of Fees), Part I, pp. 96 & 98 (1212)',
+        quote: 'p. 98: Willelmus Probus de Giddelegh tenet terram de Giddelegh... et antecessores sui tenuerunt semper illam terram post conquestum. Two pages earlier (p. 96), Kilve Pirou co-heirs Henry de Furneaux & Nicholas Avenel hold Chilton & Sheepwash.',
+        url: 'https://archive.org/details/liberfeodorumboo01grea/page/98/mode/2up'
+      },
+      {
+        id: 'r10', year: 1259, stream: 'pruz', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'Willelmo Probo de Giddeleghe → Sir William le Pruz → Walter Prus (1284 Rector)',
+        place: 'Gidleigh & Clyst William, Devon',
+        source: 'Registers of Walter Bronescombe (pp. 93, 142) & Peter Quivil (p. 345)',
+        quote: '26 Nov 1259: Willelmo Probo, de Giddeleghe, de dono terre de Clist-Wilme; 1259/1276: Willelmi Probi Patroni; 26 Dec 1284: Walter Prus inst. to Gidleigh.',
+        url: 'https://archive.org/details/registerswalter01hinggoog/page/93/mode/1up'
+      },
+      {
+        id: 'r11', year: 1270, stream: 'pruz', corridor: 'mortain', status: 'verified',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'solid',
+        orthography: 'William le Pruz, knight (72s. 1d. Exeter Castle) → 1316 William le Prouz alias Prutz',
+        place: 'Gidleigh, Widworthy, Lustleigh, Aveton Giffard',
+        source: 'CIPM Vol. 1 No. 740 (1270) & Vol. 5 No. 572 (1316)',
+        quote: 'Gyddelegh held of the king in chief by service of 72s. 1d. yearly at Exeter Castle. Heir 1270: William aged 25; Heir 1316: Alice wife of Roger de Moeles (d. 1335).',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol5/pp361-372'
+      },
+
+      // MANDEVILLE OF MARSHWOOD CORRIDOR
+      {
+        id: 'r12', year: 1130, stream: 'pirou', corridor: 'mandeville', status: 'verified',
+        from: 'n_magneville', via: 'c_mandeville', to: 'e_chedzoy', edgeType: 'solid',
+        orthography: 'Henricus Rex vetus → Roger de Mandeville (d. 1130) → Alfred, Alexander & William de Pirou',
+        place: 'Chedzoy & Andersey, Somerset',
+        source: 'Book of Fees I:84; SRS Vol. 25 p. 105; Bruton No. 105; Athelney No. 33',
+        quote: 'Book of Fees I:84 confirms Henry I gave Chedesie to Roger de Mandeville; held 1140s by Alfred de Pirou → Alexander de Pirou (m. Alice, widow of Richard de Montagu) → dominus Willelmus filius mei (half-brother of William de Montagu).',
+        url: 'https://archive.org/details/twocartulariesof00mulcrich/page/135/mode/1up'
+      },
+      {
+        id: 'r13', year: 1242, stream: 'pruz', corridor: 'mandeville', status: 'verified',
+        from: 'n_magneville', via: 'c_mandeville', to: 'e_lustleigh', edgeType: 'orbit',
+        orthography: 'Willelmus de Wydeworth\' in Leuestelegh\' (beside Reginald de Mohun on BoF II:793) → Alice de Widworthy → William le Prouz',
+        place: 'Lustleigh, Devon',
+        source: 'Book of Fees Part II, p. 793 (1242-43); Devon FoF I No. 554 (1261/2); Bronescombe p. 151 (1262); CIPM V:572 (1316)',
+        quote: 'Feoda Galfridi de Mandevil\' de Honore de Merswod\': Reginald de Mohun (5 fees) & Willelmus de Wydeworth\' (Leuestelegh\' ½ fee) share folio II:793; Fine 554 proves William le Pruz m. Alice [de Widworthy] by Jan 1262.',
+        url: 'https://archive.org/details/liberfeodorumboo00grea/page/793/mode/1up'
+      },
+      {
+        id: 'r14', year: 1275, stream: 'pruz', corridor: 'mandeville', status: 'verified',
+        from: 'n_magneville', via: 'c_mandeville', to: 'e_westraddon', edgeType: 'solid',
+        orthography: 'Walter le Pruz & Hugh de Locoumb (under John de Maundevill)',
+        place: 'Westraddon (Shobrooke), Devon',
+        source: 'CIPM Vol. 2, 3-4 Edw I, File 12 (John de Maundevill IPM)',
+        quote: 'Westraddon: 1 knight\'s fee held jointly by Walter le Pruz and Hugh de Locoumb of John de Maundevill (Honour of Marshwood / East Coker).',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol2/pp97-104'
+      },
+      {
+        id: 'r15', year: 1284, stream: 'pruz', corridor: 'mandeville', status: 'verified',
+        from: 'n_magneville', via: 'c_mandeville', to: 'e_stokepero', edgeType: 'orbit',
+        orthography: 'Wynemerham (Wilmotsham in Stoke Pero): Richard de Plessi → John de Maundevile; 1303 Galfridus de Loccomb',
+        place: 'Wilmotsham in Stoke Pero, Somerset',
+        source: 'Feudal Aids Vol. IV (Somerset), pp. 295, 302, 341',
+        quote: '1284-85: Galfridus tenet di. f. in Wynemerham de Ricardo de Plessi, et idem Ricardus tenet de Johanne de Maundevile.',
+        url: 'https://archive.org/details/inquisitionsasse04grea'
+      },
+
+      // MOHUN / LUCCOMBE CORRIDOR
+      {
+        id: 'r16', year: 1150, stream: 'pirou', corridor: 'mohun', status: 'verified',
+        from: 'n_moyon', via: 'c_mohun', to: 'e_stokepero', edgeType: 'orbit',
+        orthography: 'Radulfo Piro, juveni / Radulfo de Pirou (7 Bruton Mohun charters) & Willelmus de Piro (Luccombe, SRS 25 No. 102)',
+        place: 'Bruton, Dunster & Luccombe orbit, Somerset',
+        source: 'Bruton Cartulary, SRS Vol. 8, Nos. 5, 66-75, 395, 402; Round CDF No. 500; Buckland Cartulary SRS 25 No. 102',
+        quote: 'Radulfo Piro attests 7 charters of William de Moyun & William de Chevrei alongside Iwanus de Moyon; Willelmus de Piro attests a Luccombe charter. [1166 Mohun Carta Red Book I:226-227 has 0 Piro/Stoke entries.]',
+        url: 'https://archive.org/details/twocartulariesa00priogoog/page/n81/mode/1up'
+      },
+      {
+        id: 'r_sp1238', year: 1238, stream: 'pirou', corridor: 'mohun', status: 'verified',
+        from: 'n_moyon', via: 'c_mohun', to: 'e_stokepero', edgeType: 'solid',
+        orthography: 'Willelmus de Pyro (1238 Stoke [Pero]), William Pyrou (1269-79 Dunster), & Gilbertus Piro (22 Mar 1298 Exmoor)',
+        place: 'Stoke Pero, Exmoor, Somerset',
+        source: 'CCR Henry III Vol. 4, p. 126 (Apr. 1238); Maxwell-Lyte Dunster I:281; Exmoor Perambulation (Rawle pp. 45-46)',
+        quote: 'Proves de Pyro/Piro persisted intact at Stoke Pero from 1238 through 1298 ("Villa de Stoke... quam Gilbertus Piro tenet"), passing by 1410 to Forster/Durborough.',
+        url: 'https://archive.org/details/closerollsofreig04grea'
+      },
+      {
+        id: 'r17', year: 1284, stream: 'pruz', corridor: 'mohun', status: 'verified',
+        from: 'n_moyon', via: 'c_mohun', to: 'e_aisholt', edgeType: 'solid',
+        orthography: 'Willelmus le Pruz & Alicia (Reigny) alongside Hugo de Loccombe & Johanna',
+        place: 'Aisholt (Esholte), Somerset',
+        source: 'Feudal Aids Vol. IV (Somerset), pp. 281-282; CIPM II:151-152',
+        quote: 'Robertus Crubbe et Johanna, Willelmus le Pruz et Alicia, Hugo de Loccombe et Johanna... tenent villam de Esholte pro un. f. et di. m.',
+        url: 'https://archive.org/details/inquisitionsasse04grea'
+      },
+      {
+        id: 'r19', year: 1299, stream: 'pruz', corridor: 'mohun', status: 'verified',
+        from: 'n_moyon', via: 'c_mohun', to: 'e_holbeton', edgeType: 'solid',
+        orthography: 'William le Pruz & dau. Alice holding Holboweton of John de Mohun (ex 1233 Brewer partition)',
+        place: 'Holbeton (Holbogheton), Devon',
+        source: 'Devon FoF No. 506 (1256); CIPM Vol. 3 (1299, John de Mohun); CIPM Vol. 7 No. 297 p. 219 (1331, Alice dau. of William le Proutz)',
+        quote: 'Holbeton passed via Englesia Brewer & William de Bruera → 1233 Alice de Mohun (Close Rolls II:228) → held by William le Prouz (1299) & dau. Alice (1331, 1/3 fee) of John de Mohun.',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol7/pp209-222'
+      },
+
+      // REDVERS / PLYMPTON CORRIDOR
+      {
+        id: 'r20', year: 1200, stream: 'pratellis', corridor: 'redvers', status: 'verified',
+        from: 'n_preaux', via: 'c_redvers', to: 'e_alton', edgeType: 'solid',
+        orthography: 'Petrus de Pratellis m. Maria de Vernon (dau. of 5th Earl of Devon)',
+        place: 'Channel Islands / Rouen / Devon (Mary de Vernon)',
+        source: 'Rotuli Chartarum 1 John m. 25 (14 Jan 1200); MRSN II:ccxxxi-ccxxxii',
+        quote: 'Peter de Préaux (son of Osbert de Pratellis, d. 1212) married Mary de Vernon (de Redvers); left an only daughter Aelida/Alice named March 1233.',
+        url: 'https://archive.org/details/MagniRotuliScaccariiNormanniaeSubRegibusAngliae.Volume2.1844/page/n235/mode/2up'
+      },
+      {
+        id: 'r21', year: 1254, stream: 'pruz', corridor: 'redvers', status: 'verified',
+        from: 'n_nehou', via: 'c_redvers', to: 'e_holbeton', edgeType: 'solid',
+        orthography: 'William le Pruz of Gideleghe buys Throwleigh & advowson from Fulk de Ferrariis & Lucy [Foliot] for 50 marks',
+        place: 'Throwleigh, Devon (Honour of Plympton / Redvers)',
+        source: 'Devon FoF I No. (543.) 475 (10 May 1254, p. 275); CIPM I #564 (1263); Feudal Aids I:313, 345, 376, 386',
+        quote: 'VERBATIM FINE 475: Fulk de Ferrariis & Lucy [Foliot] convey ½ fee in Throwleigh & advowson to William le Pruz of Gideleghe for 50m. & 20s./yr rent (held 1284-86 of Fulk → Countess of Devon). Refutes Pole\'s "Alice Ferrers" marriage myth.',
+        url: 'https://archive.org/details/publications61devo/page/n589/mode/2up'
+      },
+      {
+        id: 'r22', year: 1292, stream: 'pruz', corridor: 'redvers', status: 'verified',
+        from: 'n_nehou', via: 'c_redvers', to: 'e_aisholt', edgeType: 'solid',
+        orthography: 'William le Prouz at Vokklonde (Faulkland in Hemington, Honour of Plympton)',
+        place: 'Hemington / Faulkland, Somerset',
+        source: 'CIPM Vol. 3 File 62 No. 31 (April 1292, Honour of Plympton)',
+        quote: 'William le Prouz held 8 virgates at Vokklonde in Hemington, Somerset (Honour of Plympton / Redvers).',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol3'
+      },
+
+      // BERRY POMEROY CORRIDOR (DEVON PROUZ)
+      {
+        id: 'r_pom1242', year: 1242, stream: 'pruz', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pomeroy', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'Book of Fees II:791 Berry Pomeroy Folio: Cridie (Peytevin), Gatecumb\' (Helihun), & Willelmus Probus (Dunneworth\', 1/20 fee)',
+        place: 'Dunworthy in Bradworthy (1198-99 Bradworthy → Brewer; Dunneworth\' stayed in Berry Pomeroy)',
+        source: 'Exon Domesday fol. 335b; Devon FoF I Nos. 8, 26-27 (1198-99); Book of Fees II:791 (1242-43); Feudal Aids I:356, 407',
+        quote: '1198-99 Henry de la Pomerai sold Bradworthy to Baron William Brewer, while Dunneworth\' (1/20 fee) remained under Berry Pomeroy, held 1242 by Willelmus Probus (100% [3/3] of Probus entries in Red Book & Book of Fees are in Devon).',
+        url: 'https://archive.org/details/liberfeodorumboo00grea/page/791/mode/1up'
+      },
+      {
+        id: 'r_pom1306', year: 1306, stream: 'pruz', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pomeroy', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'Hugo de Prus / Sir Hugh le Prouz holding Gatecoumbe (½ fee) of Henry de la Pomeray (same IPM roll as Sir Hugh de Ferrers!)',
+        place: 'Gatcombe in Colyton, Devon',
+        source: 'Red Book I:260 (1166 Joslinus de Helyun); Book of Fees II:791; Pole pp. 139, 317; Feudal Aids I:330, 365; CIPM IV #296 pp. 201-202',
+        quote: 'Gatecoumbe passed via Helion marriage to Sir Hugh le Prouz (holding of Henry de la Pomeray on the exact same 1305-06 CIPM IV #296 folio as Sir Hugh de Ferrers\'s Churston Ferrers).',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol4/pp200-211'
+      },
+      {
+        id: 'r_chag1333', year: 1333, stream: 'pruz', corridor: 'pomeroy', status: 'verified',
+        from: 'n_pomeroy', via: 'c_pomeroy', to: 'e_pomeroy', edgeType: 'solid',
+        orthography: 'John Prouz & William Prouz of Chaggeford + Robert atte Waye (1333) & 1355 10l. (Severally) Co-Debt w/ Nicholas de la Pomeray',
+        place: 'Chagford / Waye / Buckfast & Westminster (Devon)',
+        source: 'CPR Edw III Vol. II pp. 504-505 (7 Edw III Pt II m. 9d & m. 6d); CCR Edw III Vol. X, 29 Edw III m. 24d, p. 199 (4 July 1355)',
+        quote: '1333 Buckfast commission names brothers John & William Prouz of Chaggeford alongside Robert atte Waye; 4 July 1355 CCR X:199 records John Prouz & Nicholas de la Pomeray jointly bound as 10l. severally co-debtors in Devon.',
+        url: 'https://archive.org/details/abd4709.0010.001.umich.edu/page/199/mode/1up'
+      },
+
+      // BREWER CORRIDOR (TNA DL 25/199-202, ODCOMBE, 1233-34 PARTITION)
+      {
+        id: 'r_br1200', year: 1200, stream: 'pirou', corridor: 'brewer', status: 'verified',
+        from: 'n_mortain', via: 'c_brewer', to: 'e_brewer', edgeType: 'solid',
+        orthography: 'Baron William Brewer Consolidations: Bradworthy & Dunkeswell (ex Pomeroy), Bridgwater, Parva Cadeleya (1200) & Odcombe Mortain Barony (1201-02)',
+        place: 'Bridgwater, Odcombe, Isle Brewers (Som.) & Bradworthy, Dunkeswell, Parva Cadeleya (Devon)',
+        source: 'Rot. Chart. pp. 42, 45, 70, 73 (28 Mar-26 Jun 1200); Rot. Obl. pp. 10, 23, 184 (500m., 1201-02); Book of Fees I:80, 84, 86',
+        quote: 'King John confirmed Bradworthy & Dunkeswell (ex Henry de la Pomeray), Bridgwater (3 mi W of Chedzoy), and Parva Cadeleya (Little Cadleigh, ex Hugh de Courtenay) to William Briwerr\', who then paid 500m. for half of Walter Brito\'s Mortain barony of Odcombe/Isle Brewers.',
+        url: 'https://archive.org/details/rotulichartarumi00grea/page/42/mode/1up'
+      },
+      {
+        id: 'r23', year: 1205, stream: 'pirou', corridor: 'brewer', status: 'verified',
+        from: 'n_pirou', via: 'c_brewer', to: 'e_chedzoy', edgeType: 'solid',
+        orthography: 'TNA DL 25/199–202 & Armorial Seals 158–161: William de Pirou & Richard de Pyro Alienate Chedzoy & Release 100s. Rent to William Briwer',
+        place: 'Chedzoy, Somerset (Duchy of Lancaster Archive via Margery Brewer → Chaworth → Lancaster)',
+        source: 'TNA Discovery DL 25/199–202 (C5685289–C5685292) & Seals 158–161; RLC I:252b, II:160 (1226); SRS VI No. 207 (1289-90 Furneaux quitclaim)',
+        quote: 'DL 25/199 styles Richard "eldest son and heir"; DL 25/200-202 confirm grant & release 100s. rent to William Briwer under seals *[.]LEL[.]I§DE·PIROV & *SIGILL\'·RICARDI·DEPIROIO: (shield: bordure of annulets & label of 5 points). Restored 1226 to half-uncle William de Montagu\'s heir; quitclaimed 1289-90 by Kilve heir Matthew de Furneaux.',
+        url: 'https://discovery.nationalarchives.gov.uk/details/r/C5685289'
+      },
+      {
+        id: 'r24', year: 1207, stream: 'pruz', corridor: 'brewer', status: 'verified',
+        from: 'n_pirou', via: 'c_brewer', to: 'e_essex', edgeType: 'orbit',
+        orthography: 'Ricardum le Pruz (attorney for Prior of Holy Trinity Aldgate; Brewer on Westminster Bench)',
+        place: 'Braughing & Bordesden, Herts',
+        source: 'TNA CP 25/1, 12 Nov 1207 (DEEDS #05420293)',
+        quote: 'Inter Petrum Priorem Sancti Trinitatis Lond petentes per Ricardum le Pruz positum loco ipsius Prioris et Willelmum de Audebir... [Strictly legal attorney, NOT landowner; zero Pruz in Aldgate Cartulary.]',
+        url: 'https://deeds.utsc.utoronto.ca/charters/05420293'
+      },
+      {
+        id: 'r_br1233', year: 1233, stream: 'pruz', corridor: 'brewer', status: 'verified',
+        from: 'n_mortain', via: 'c_brewer', to: 'e_brewer', edgeType: 'orbit',
+        orthography: '1233–34 Brewer Partition (Close Rolls II:228-230 & BoF I:395-401): Mohun (Holbeton/Bradworthy/Torre), Chaworth (Colyton/Odcombe/DL 25), Percy (Parva Kidel)',
+        place: 'Devon & Somerset (exact same Close Rolls Vol. 2 as July 1234 Avenel/le Pruz Inquest)',
+        source: 'Close Rolls Vol. 2 (1231-34), pp. 228-230, 576, 578; Excerpta I:238, 242-243; Book of Fees I:395-401 (30 Oct 1234)',
+        quote: 'Alice de Mohun took Torre, Wolborough, Holbeton (held 1299 by William le Prouz!), Bradworthy, Axminster, & Cadeleigh; Margaret/Chaworth → Duchy of Lancaster took Colyton, Odcombe Mortain fees, & Brewer\'s DL 25 deed chest; Percy took Parva Kidel (¼ fee, Little Cadleigh) & Aulescumbe Tremettes.',
+        url: 'https://archive.org/details/closerollsofreig02grea/page/228/mode/1up'
+      },
+      {
+        id: 'r25', year: 1242, stream: 'pruz', corridor: 'brewer', status: 'verified',
+        from: 'n_mortain', via: 'c_brewer', to: 'e_gidleigh', edgeType: 'orbit',
+        orthography: 'Willelmo le Pruz, juniore (witness to Bishop William Briwere, nephew of Baron William)',
+        place: 'Crediton, Devon (3 Dec. 1242)',
+        source: 'Oliver Monasticon p. 89; Register of Bishop William Briwere (in Bronescombe p. 5)',
+        quote: 'Datum apud Criditon iii° nonas Decembris Mccxl secundo — witnessed by Willelmo le Pruz, juniore, proving both Sir William I & Sir William II were living in late 1242.',
+        url: 'https://archive.org/details/registerswalter01hinggoog/page/5/mode/1up'
+      },
+
+      // ROUMOIS / PRATELLIS / CROWN / ESSEX / NORMANDY / AVENEL
+      {
+        id: 'r26', year: 1180, stream: 'pratellis', corridor: 'roumois', status: 'verified',
+        from: 'n_preaux', via: 'c_roumois', to: 'e_alton', edgeType: 'solid',
+        orthography: 'Osbertus de Pratellis (49 lib. 17 sol. 2 den. Roumois issue)',
+        place: 'Préaux / Roumois, Upper Normandy',
+        source: '1180 Norman Exchequer Roll (Mém. Soc. Ant. Norm. 1845 p. 25; MRSN II:ccxxxi-ccxxxii)',
+        quote: 'Idem [Willelmus de Malapalude] redd. compot. de 49 lib. 17 sol. 2 den. de exitu terre Osberti de Pratellis cum pasnagio.',
+        url: 'https://archive.org/details/mmoires11normgoog/page/n46/mode/1up'
+      },
+      {
+        id: 'r27', year: 1199, stream: 'pratellis', corridor: 'mortain', status: 'verified',
+        from: 'n_preaux', via: 'c_mortain', to: 'e_montacute', edgeType: 'orbit',
+        orthography: 'Ingelram de Pratellis (Montacute No. 13 & 1199 Dartmoor Forest charter)',
+        place: 'Ilchester / Dartmoor / Hants, Wilts & Salop',
+        source: 'Montacute Cartulary No. 13 (p. 128); DNQ IV:231; Book of Fees I:144, 541; II:707, 735, 743',
+        quote: 'Ingelram de Pratellis co-witnessed Count John\'s Ilchester confirmation of Robert de Piro\'s Melecumb and Count John\'s 1199 Forest of Devon charter.',
+        url: 'https://archive.org/details/twocartulariesa00priogoog/page/n209/mode/1up'
+      },
+      {
+        id: 'r28', year: 1203, stream: 'pratellis', corridor: 'roumois', status: 'verified',
+        from: 'n_preaux', via: 'c_roumois', to: 'e_alton', edgeType: 'solid',
+        orthography: 'Willelmus de Pratellis (Alton, Hants & brief 1203-04 Okehampton/Hemington)',
+        place: 'Alton, Hants; Okehampton, Devon & Hemington, Som.',
+        source: 'MRSN Vol. II pp. cxlv-cxlvi; Book of Fees Part I p. 257',
+        quote: '27 Nov 1203: King John granted William des Préaux Sap & Honour of Okehampton (incl. Hemington, Som.); revoked 23 July 1204.',
+        url: 'https://archive.org/details/MagniRotuliScaccariiNormanniaeSubRegibusAngliae.Volume2.1844'
+      },
+      {
+        id: 'r29', year: 1200, stream: 'pirou', corridor: 'roumois', status: 'verified',
+        from: 'n_pirou', via: 'c_roumois', to: 'e_essex', edgeType: 'solid',
+        orthography: 'Witts de Pirou / Guillelmus de Pirou → terra Willelmi de Traceio (Normandy)',
+        place: 'Tracy-Bocage / Coutances & Vire, Normandy',
+        source: 'MRSN Vol. II, pp. 529, 536 & ccxxxviii (1200 & 1203 Roll); Red Book II:628 fn. 11',
+        quote: 'p. 529: Witts de Pirou 430 li. 3s. 6d. de rem. finis sui p hnda tra Witt de Traceio (1,200 li. Anjou); continental Pirou stayed French through Luce de Pirou (1319).',
+        url: 'https://archive.org/details/MagniRotuliScaccariiNormanniaeSubRegibusAngliae.Volume2.1844/page/n576/mode/1up'
+      },
+      {
+        id: 'r30', year: 1218, stream: 'pirou', corridor: 'roumois', status: 'verified',
+        from: 'n_pirou', via: 'c_roumois', to: 'e_essex', edgeType: 'solid',
+        orthography: 'Richard de Piro (1218), William de Pyro (1220), William de Pyrho (1227), Walter de Piro (1285), & Barnstaple Robertus de Piro (1308–10)',
+        place: 'Tillingham, Ramsden (Essex), Bromley, London & Barnstaple (North Devon)',
+        source: 'Essex FoF I:51 No. 21 & p. 55 No. 54; Aldgate Cart. Nos. 1004, 1020; Letter-Book A fo. 41b; Reg. Stapeldon p. 454',
+        quote: 'Proves de Piro/Pyro persisted independently across both Essex/London (1218–1285) and Barnstaple, North Devon (c. 1308–10 Robertus de Piro) alongside 65+ Devon le Prouz entries.',
+        url: 'https://archive.org/details/pt1to10feetoffin01greauoft/page/51/mode/1up'
+      },
+      {
+        id: 'r31', year: 1234, stream: 'pruz', corridor: 'roumois', status: 'verified',
+        from: 'n_pirou', via: 'c_roumois', to: 'e_gidleigh', edgeType: 'orbit',
+        orthography: 'Avenel Kinship Hypothesis: Willelmus le Pruz (Devon) paired beside Nicholaus Avenel (Wilts, Kilve/Warminster de Pirou co-heir)',
+        place: 'Devon & Wiltshire (20 & 24 July 1234 Royal Forest Commission)',
+        source: 'Close Rolls 18 Hen III, Vol. 2 (1231-34), [m. 14d.], pp. 576 & 578; VCH Som. V:96-103; VCH Wilts. VIII:96-103',
+        quote: '...in comitatu Wiltes\' Nicholaus Avenel, in comitatu Devonie Willelmus le Pruz... [Avenel held Kilve & Warminster via Robert de Pirou\'s co-heiress; in 1217 Oliver Avenel pledged for William de Montagu of Chedzoy.]',
+        url: 'https://archive.org/details/closerollsofreig02grea/page/576/mode/2up'
+      },
+
+      // WALLINGFORD & CHESTER PIRON CLUSTER (CORRECTED 25 MARKS & CHESTER/HALTON)
+      {
+        id: 'r32', year: 1115, stream: 'piron', corridor: 'wallingford', status: 'verified',
+        from: 'n_pirou', via: 'c_wallingford', to: 'e_saunderton', edgeType: 'orbit',
+        orthography: 'Hugh Pyron (Pyrton, Oxon. — Earls of Chester/Halton) & Hamo Piron I (Saunderton, Bucks — Wallingford)',
+        place: 'Pyrton (Oxon.) & Saunderton (Bucks)',
+        source: 'VCH Oxon. VIII:138-178 (Chester/Halton Constables); VCH Bucks III:92-95; PRS Vol. 14 p. 9',
+        quote: 'Hugh Pyron held Pyrton/Goldor/Clare under the Earls of Chester / Halton Constables (NOT Wallingford); Hamo Piron I received Restold\'s Saunderton fee from Empress Matilda & Brian fitz Count.',
+        url: 'https://www.british-history.ac.uk/vch/oxon/vol8/pp138-178'
+      },
+      {
+        id: 'r33', year: 1194, stream: 'piron', corridor: 'wallingford', status: 'verified',
+        from: 'n_pirou', via: 'c_wallingford', to: 'e_saunderton', edgeType: 'solid',
+        orthography: 'Hamo Piron II (son of Henry Piron & Isabel fitz Restold) vs. Cecilia; 1199–1200 Peter Pirun (25 marks)',
+        place: 'Saunderton (Sandredon), Buckinghamshire',
+        source: 'Pipe Roll Soc. Vol. 14 p. 9 (1194); Rotuli de Oblatis pp. 9 (25 marks, correcting £25) & 48 (24 marks)',
+        quote: 'Zero maternal, marital, or tenurial links between Piron/Pirun and de Pirou, de la Haye, or le Pruz; sole Saunderton maternal line is Isabel dau. of William fitz Restold; surname strictly Piron/Pirun without de.',
+        url: 'https://archive.org/details/india.history.resource.90775/page/9/mode/1up'
+      },
+
+      // DISPROVEN / QUARANTINED CLAIMS (8 TOTAL)
+      {
+        id: 'd01', year: 1166, stream: 'pirou', corridor: 'roumois', status: 'disproven',
+        from: 'n_pirou', via: 'c_roumois', to: 'e_essex', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "Piro, j militem" under William de Tracy in Devon (Red Book I:255)',
+        place: 'Devon (false) — actually Essex p. 350 & Norfolk p. 396',
+        source: 'Red Book of the Exchequer Vol. I, pp. 254-255 (ocularly verified)',
+        quote: 'NOT on pp. 254-255 in either Carta Willelmi de Traci or Carta Oliveri de Tracy. Spliced from Essex p. 350 (Montefichet: Willelmus de Piro) & Norfolk p. 396 (Bigod: Willelmus de Pirou).',
+        url: 'https://archive.org/details/redbookofexchequ9911grea/page/254/mode/2up'
+      },
+      {
+        id: 'd02', year: 1166, stream: 'pirou', corridor: 'mohun', status: 'disproven',
+        from: 'n_moyon', via: 'c_mohun', to: 'e_stokepero', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "Ralph de Pirou at Stoke Pero in Mohun 1166 Carta" (Red Book I:226)',
+        place: 'Dunster / Stoke Pero, Somerset',
+        source: 'Red Book of the Exchequer Vol. I, pp. 226-227 (verbatim verified); VCH Som. I fn. 79',
+        quote: 'ZERO Piro, Pirou, or Stoke entries in Carta Willelmi de Moiun (pp. 226-227). In 1086 Stoke Pero (Esthoca) belonged to Roger de Corcelle (Savage 1830 misread Mohun\'s Stocklinch Magdalen [Estochet] as Stoke Pero).',
+        url: 'https://archive.org/details/redbookofexchequ9911grea/page/226/mode/2up'
+      },
+      {
+        id: 'd03', year: 1207, stream: 'pruz', corridor: 'brewer', status: 'disproven',
+        from: 'n_pirou', via: 'c_brewer', to: 'e_essex', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "1207 Onomastic Watershed: Richard de Pirou becomes Ricardum le Pruz"',
+        place: 'Braughing, Herts / Essex / Chedzoy',
+        source: 'TNA DL 25/199-202; DEEDS #05420293; Aldgate Cart. Vol. 7; Essex FoF Vol. 1 pp. 51, 55',
+        quote: 'Ricardum le Pruz was strictly court attorney; meanwhile Richard de Pyro sealed Chedzoy as *SIGILL\'·RICARDI·DEPIROIO: (DL 25/200-202), Essex held de Piro/Pyro in 1218-20, and Amiot le Proz was already in Devon in 1194.',
+        url: 'https://discovery.nationalarchives.gov.uk/details/r/C5685290'
+      },
+      {
+        id: 'd04', year: 1228, stream: 'pruz', corridor: 'mortain', status: 'disproven',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "1228 Kideleg Fine proves Gidleigh ut de feodo Moritonii"',
+        place: 'Kideleg (Parva Kidel / Little Cadleigh, Brewer orbit)',
+        source: 'Devon Feet of Fines Vol. 1, No. (147.) 78, pp. 76-77 & Index p. 426; Book of Fees I:398 (1234 Parva Kidel)',
+        quote: 'Fine 147 omits ut de feodo Moritonii and Reichel identifies Kideleg as "Possibly Little Cadleigh" (Brewer\'s Parva Cadeleya [1200] / Parva Kidel [1234 Percy partition]), not Gidleigh.',
+        url: 'https://archive.org/details/publications61devo/page/n193/mode/2up'
+      },
+      {
+        id: 'd05', year: 1261, stream: 'pruz', corridor: 'mandeville', status: 'disproven',
+        from: 'n_magneville', via: 'c_mandeville', to: 'e_lustleigh', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "1261 Lustleigh Fine between William le Pruz & Henry de Tracy"',
+        place: 'Lustleigh, Devon (secondary ghost)',
+        source: 'Devon FoF Vol. 1 (pp. 314-317, Index p. 432); Bronescombe p. 151',
+        quote: 'Zero 45 Hen III fines involve Pruz, Tracy, or Lustleigh. Fine 554 (Jan 1262) is Payhembury advowson with William de Wyddewurthe; 1262 Lustleigh patron was Sir William de Widewrthe under Marshwood.',
+        url: 'https://archive.org/details/publications61devo/page/432/mode/1up'
+      },
+      {
+        id: 'd06', year: 1205, stream: 'pratellis', corridor: 'roumois', status: 'disproven',
+        from: 'n_preaux', via: 'c_roumois', to: 'e_brewer', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "Enguerrand (Ingelram) de Préaux held Colyton, Devon"',
+        place: 'Colyton (Culinton), Devon',
+        source: 'Devon FoF I Nos. 259, 263, 540; Book of Fees I:96, 541 & II:782',
+        quote: 'Zero Pratellis holdings in Colyton or Devon. Colyton passed from Richard I to Thomas Basset via Walter de Dunstanvill → Valletort/Suward/Biset → Courtenay (and Brewer\'s Colyton fee went to Chaworth in 1234).',
+        url: 'https://archive.org/details/liberfeodorumboo01grea/page/96/mode/2up'
+      },
+      {
+        id: 'd07', year: 1254, stream: 'ferrers', corridor: 'ferrers', status: 'disproven',
+        from: 'n_ferrieres', via: 'c_ferrers', to: 'e_holbeton', edgeType: 'disproven',
+        orthography: '[DISPROVEN] "Sir William le Prouz married Alice, daughter of Fulk de Ferrers" (Pole p. 245)',
+        place: 'Throwleigh, Devon',
+        source: 'Devon FoF I Nos. 277 (1238), 475 (1254), & 554 (1261/2)',
+        quote: 'Pole conflated the 10 May 1254 50-mark purchase of Throwleigh from Fulk de Ferrariis & his wife Lucy Foliot (No. 277 & 475) with Sir William le Prouz\'s actual wife Alice [de Widworthy] (No. 554). Zero primary record of an "Alice Ferrers."',
+        url: 'https://archive.org/details/publications61devo/page/n589/mode/2up'
+      },
+      {
+        id: 'd08', year: 1185, stream: 'giddelega', corridor: 'mortain', status: 'disproven',
+        from: 'n_mortain', via: 'c_mortain', to: 'e_gidleigh', edgeType: 'disproven',
+        orthography: '[EXPOSED FORGERY] "Giles de Gidlegh, nephew of Martin, Duke & Earl of Cornwall" (Westcote 1630)',
+        place: 'Gidleigh, Devon (BL Add. MS. 5485, fol. 101)',
+        source: 'BL Add. MS. 5485 fol. 101 (1516); John Anstis endorsement; Bibliotheca Cornubiensis I:202; 1620 Visitation',
+        quote: 'Endorsed by Garter King of Arms John Anstis as "certainly an infamous forgery" (no Duke of Cornwall existed until 17 March 1337), omitted from the official 1620 Visitation of Devon, and refuted by 1212 Book of Fees I:98.',
+        url: 'https://archive.org/details/bibliothecacorn01boasgoog'
+      }
+    ];
+
+    // Map Node Coordinates (3 columns: Normandy x=112, Corridors x=462, England x=816)
+    const NODES = [
+      // Col 1: Normandy / Manche Origins
+      { id: 'n_pirou',      col: 0, x: 112, y: 70,  label: 'Château de Pirou',      sub: 'Manche (Cotentin)' },
+      { id: 'n_mortain',    col: 0, x: 112, y: 152, label: 'County of Mortain',     sub: 'Manche · Ranulf Seneschal' },
+      { id: 'n_magneville', col: 0, x: 112, y: 234, label: 'Magneville',            sub: 'Manche · Mandeville' },
+      { id: 'n_moyon',      col: 0, x: 112, y: 316, label: 'Moyon',                 sub: 'Manche · Mohun' },
+      { id: 'n_ferrieres',  col: 0, x: 112, y: 398, label: 'Ferrières (Passais)',   sub: 'Mortain border (≠ Eure*)' },
+      { id: 'n_nehou',      col: 0, x: 112, y: 480, label: 'Néhou / Réviers',       sub: 'Manche · Redvers' },
+      { id: 'n_pomeroy',    col: 0, x: 112, y: 562, label: 'La Pommeraye',          sub: 'Calvados · Berry Pomeroy' },
+      { id: 'n_preaux',     col: 0, x: 112, y: 650, label: 'Préaux / Roumois',      sub: 'Upper Normandy · Osbert' },
+
+      // Col 2: 7 Core Baronial Corridors + 2 Controls
+      { id: 'c_mortain',    col: 1, x: 462, y: 66,  label: '1. Mortain Corridor',    sub: 'Gidleigh · Chedzoy · Odcombe', corridor: 'mortain' },
+      { id: 'c_mandeville', col: 1, x: 462, y: 142, label: '2. Mandeville Corridor', sub: 'Honour of Marshwood', corridor: 'mandeville' },
+      { id: 'c_mohun',      col: 1, x: 462, y: 218, label: '3. Mohun / Luccombe',    sub: 'Dunster · Stoke Pero · Holbeton', corridor: 'mohun' },
+      { id: 'c_ferrers',    col: 1, x: 462, y: 294, label: '4. Ferrers Corridor',    sub: 'Trematon (Mortain) · Throwleigh · Churston', corridor: 'ferrers' },
+      { id: 'c_redvers',    col: 1, x: 462, y: 370, label: '5. Redvers / Plympton',  sub: 'Earls of Devon · Vernon', corridor: 'redvers' },
+      { id: 'c_pomeroy',    col: 1, x: 462, y: 446, label: '6. Berry Pomeroy',       sub: 'Dunneworth · Gatcombe · Churston', corridor: 'pomeroy' },
+      { id: 'c_brewer',     col: 1, x: 462, y: 522, label: '7. Brewer Corridor',     sub: 'Briwerre (1179–1234) + de Brueria', corridor: 'brewer' },
+      { id: 'c_wallingford',col: 1, x: 462, y: 598, label: '8. Wallingford / Chester*', sub: 'Saunderton & Pyrton Piron (0 links)', corridor: 'wallingford' },
+      { id: 'c_roumois',    col: 1, x: 462, y: 674, label: '9. Roumois / Crown / Essex*', sub: 'Préaux · Avenel · Pirnho/Piro', corridor: 'roumois' },
+
+      // Col 3: English Estates / Targets
+      { id: 'e_gidleigh',   col: 2, x: 816, y: 52,  label: 'Gidleigh (72s. 1d.)',     sub: 'Devon · Giddelega → Probus' },
+      { id: 'e_chedzoy',    col: 2, x: 816, y: 102, label: 'Chedzoy (DL 25/199–202)', sub: 'Som. · Pirou → Brewer → Montagu' },
+      { id: 'e_montacute',  col: 2, x: 816, y: 152, label: 'Montacute / Lessay',      sub: '1080 Pancarte · Cantoc · Melecumb' },
+      { id: 'e_lustleigh',  col: 2, x: 816, y: 202, label: 'Lustleigh (Widworthy)',   sub: 'Devon · Marshwood → Prouz' },
+      { id: 'e_westraddon', col: 2, x: 816, y: 252, label: 'Westraddon',              sub: 'Devon · Walter le Pruz' },
+      { id: 'e_stokepero',  col: 2, x: 816, y: 302, label: 'Stoke Pero & Wilmotsham', sub: 'Som. · 1238/98 Piro + Luccombe' },
+      { id: 'e_ferrers',    col: 2, x: 816, y: 352, label: 'Bere / Newton / Churston',sub: 'Devon · 20 Mortain + Berry Pomeroy' },
+      { id: 'e_holbeton',   col: 2, x: 816, y: 402, label: 'Throwleigh & Holbeton',   sub: 'Devon · 1254 Ferrers / 1299 Mohun' },
+      { id: 'e_aisholt',    col: 2, x: 816, y: 452, label: 'Aisholt & Faulkland',     sub: 'Som. · Reigny / Plympton' },
+      { id: 'e_pomeroy',    col: 2, x: 816, y: 502, label: 'Berry Pomeroy / Daccombe',sub: 'Dunneworth · Gatcombe · Espeke · 1355' },
+      { id: 'e_brewer',     col: 2, x: 816, y: 552, label: 'Bridgwater / Odcombe / Kidel', sub: '1200–34 Brewer Barony & Partition' },
+      { id: 'e_saunderton', col: 2, x: 816, y: 602, label: 'Saunderton & Pyrton',     sub: 'Bucks/Oxon · Piron (25m.)' },
+      { id: 'e_alton',      col: 2, x: 816, y: 652, label: 'Alton / Okehampton*',     sub: 'Hants/Devon · de Pratellis' },
+      { id: 'e_essex',      col: 2, x: 816, y: 702, label: 'Essex / Barnstaple / Cornwall*', sub: 'Piro (1178–1309) · Braughing' }
+    ];
+
+    const DISJOINT_AUDIT = [
+      { estate: 'Chedzoy Manor, Som. (TNA DL 25/199–202)', from: 'Henry I → Roger de Mandeville → Alfred → Alexander → William → Richard de Pyro (seals DEPIROIO)', to: 'Buyout by William Brewer (100s. rent released) → restored 1226 to half-uncle William de Montagu\'s heir (quitclaimed 1289–90 by Kilve heir Matthew de Furneaux)', cross: '0' },
+      { estate: 'Stoke Pero, Som.', from: '1086 Roger de Corcelle → Willelmus de Pyro (1238 CCR IV:126) → Gilbertus Piro (1298)', to: 'Forster / Durborough (1410–11) → Dodisham → Pym (0 entries in 1166 Mohun Carta)', cross: '0' },
+      { estate: 'Kilve (Som.) & Warminster (Wilts)', from: 'Robert de Pirou → Robert FitzWilliam (d. 1185–86)', to: 'Henry de Furneaux (Kilve) & Nicholas Avenel (Warminster; 1234 Forest Inquest peer of William le Pruz)', cross: '0' },
+      { estate: 'Bere Ferrers, Newton Ferrers & Churston Ferrers', from: '1086 Count Robert of Mortain (Bere/Newton) & Juhel of Totnes (Churston) → Devon de Ferrariis (Passais)', to: '20 Mortain fees of Trematon (1306 CIPM IV #362) & Churston under Berry Pomeroy (1305–06 CIPM IV #296) → Champernowne / Poynings / Fleming / Yarde', cross: '0' },
+      { estate: 'Throwleigh (½ fee & advowson)', from: '1086 Ralf Paganel → Plympton (Redvers) → 1242 Fulk de Ferrariis & Lucy Foliot (1238 Fine 277)', to: '10 May 1254 purchased for 50m. by William le Pruz of Gideleghe (Fine 475 — NOT via "Alice Ferrers")', cross: '0' },
+      { estate: 'Gidleigh Manor & Church (72s. 1d.)', from: '1086 Mortain → 1158 Sim̃ (12 gold bezants) → 1175–78 Reginaldus & Ricardus → 1182–86 Osbertus (Sheriff Briewerre) → 1210–12 Walterus Probus', to: '1212 Willelmus Probus de Giddelegh → 1270/1316 le Prouz → Alice de Moeles (0 Brewer private ownership)', cross: '0' },
+      { estate: 'Holbeton, Bradworthy & Odcombe (Brewer Loop)', from: 'Englesia Brewer & William de Bruera (Holbeton); Henry de la Pomeray (1198–1200 Bradworthy); Walter Brito (1201–02 Odcombe Mortain)', to: '1233–34 Partition: Alice de Mohun (Holbeton → 1299 Prouz; Bradworthy; Torre) & Chaworth → Lancaster (Odcombe, Colyton, DL 25 deeds)', cross: '0' },
+      { estate: 'Berry Pomeroy Chain (Dunneworth\', Creedy, Gatcombe)', from: '1086 Ralph de Pomeroy → 1122–54 Pirou/La Haye co-attestations → 1242 BoF II:791 triad', to: '1242 Willelmus Probus (Dunneworth\') → 1305–06 Sir Hugh le Prouz (Gatecoumbe, via Helion, beside Sir Hugh de Ferrers) → 1355 John Prouz & Nicholas de la Pomeray', cross: '0' },
+      { estate: 'Daccombe & Coffinswell (Torre Cartulary fo. 96)', from: '1086 Tavistock (Grento) → 1166 William de Tribus Minetis → dau. Margaret m. Richard de Espeke (Red Book I:251) → Osberto Probo & Michael', to: '1239 Jordan de Daccombe → Torre Abbey (Devon FoF I No. 360; £30 bond of William le Espeke)', cross: '0' },
+      { estate: 'Lustleigh & Widworthy (+ Payhembury)', from: '1242/1262 Sir William de Widworthy (BoF II:793 beside Reginald de Mohun under Marshwood)', to: 'Inherited via marriage to Alice de Widworthy (1261/2 Fine 554) → Sir William II & III le Prouz', cross: '0' }
+    ];
+
+    // =========================================================================
+    // STATE & RENDERING
+    // =========================================================================
+    const state = {
+      tab: 'map',
+      maxYear: 1355,
+      corridor: 'all',
+      stream: 'all',
+      showDisproven: true,
+      selectedNode: null,
+      selectedRecord: null,
+      search: '',
+      mxPair: ['ferrers', 'pomeroy']
+    };
+
+    const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
+    const resolveNode = id => nodeById[id];
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function getFilteredRecords() {
+      return RECORDS.filter(r => {
+        if (r.year > state.maxYear) return false;
+        if (!state.showDisproven && r.status === 'disproven') return false;
+        if (state.corridor !== 'all' && r.corridor !== state.corridor) return false;
+        if (state.stream !== 'all' && r.stream !== state.stream) return false;
+        if (state.search) {
+          const q = state.search.toLowerCase();
+          const blob = `${r.year} ${r.orthography} ${r.place} ${r.source} ${r.quote} ${r.corridor} ${r.stream}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => a.year - b.year);
+    }
+
+    function buildFilterButtons() {
+      const cWrap = document.getElementById('corridor-filters');
+      cWrap.innerHTML = CORRIDORS.map(c =>
+        `<button class="pill-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-corridor="${c.id}" data-active="${state.corridor === c.id}">${c.label}</button>`
+      ).join('');
+      cWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.corridor = btn.dataset.corridor;
+          state.selectedNode = null;
+          state.selectedRecord = null;
+          renderAll();
+        });
+      });
+
+      const sWrap = document.getElementById('stream-filters');
+      const streamList = [{ id: 'all', label: 'All' }, ...Object.entries(STREAMS).map(([id, v]) => ({ id, label: v.label }))];
+      sWrap.innerHTML = streamList.map(s =>
+        `<button class="pill-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer" data-stream="${s.id}" data-active="${state.stream === s.id}">${s.label}</button>`
+      ).join('');
+      sWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.stream = btn.dataset.stream;
+          state.selectedNode = null;
+          state.selectedRecord = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderMap() {
+      const svg = document.getElementById('corridor-svg');
+      const recs = getFilteredRecords();
+      const fg = cssVar('--foreground') || '#e5e7eb';
+      const muted = cssVar('--muted-foreground') || '#9ca3af';
+      const card = cssVar('--card') || '#111827';
+      const bg = cssVar('--background') || '#0b0f19';
+      const border = cssVar('--border') || '#374151';
+      const errCol = cssVar('--error') || '#ef4444';
+      const primCol = cssVar('--primary') || '#3b82f6';
+
+      let html = `
+        <text x="112" y="20" text-anchor="middle" fill="${muted}" font-size="11" font-weight="700">NORMANDY / MANCHE</text>
+        <text x="462" y="20" text-anchor="middle" fill="${muted}" font-size="11" font-weight="700">7 BARONIAL CORRIDORS (+2)</text>
+        <text x="816" y="20" text-anchor="middle" fill="${muted}" font-size="11" font-weight="700">ENGLISH ESTATES &amp; ROLLS</text>
+        <line x1="252" y1="30" x2="252" y2="725" stroke="${border}" stroke-dasharray="3 4" opacity="0.5"/>
+        <line x1="668" y1="30" x2="668" y2="725" stroke="${border}" stroke-dasharray="3 4" opacity="0.5"/>
+      `;
+
+      const activeRecIds = new Set();
+      const activeNodeIds = new Set();
+      if (state.selectedNode) {
+        activeNodeIds.add(state.selectedNode);
+        recs.forEach(r => {
+          const nf = resolveNode(r.from), nv = resolveNode(r.via), nt = resolveNode(r.to);
+          if (nf && nv && nt && [nf.id, nv.id, nt.id].includes(state.selectedNode)) {
+            activeRecIds.add(r.id);
+            activeNodeIds.add(nf.id); activeNodeIds.add(nv.id); activeNodeIds.add(nt.id);
+          }
+        });
+      } else if (state.selectedRecord) {
+        const r = recs.find(x => x.id === state.selectedRecord);
+        if (r) {
+          activeRecIds.add(r.id);
+          activeNodeIds.add(resolveNode(r.from).id);
+          activeNodeIds.add(resolveNode(r.via).id);
+          activeNodeIds.add(resolveNode(r.to).id);
+        }
+      }
+      const hasSelection = Boolean(state.selectedNode || state.selectedRecord);
+
+      recs.forEach((r, idx) => {
+        const nf = resolveNode(r.from);
+        const nv = resolveNode(r.via);
+        const nt = resolveNode(r.to);
+        if (!nf || !nv || !nt) return;
+        const col = r.status === 'disproven' ? errCol : (cssVar(STREAMS[r.stream].colorVar) || primCol);
+        const dash = r.edgeType === 'disproven' ? '2 4' : (r.edgeType === 'orbit' ? '6 4' : '');
+        const offset = ((idx % 5) - 2) * 3.0;
+        const p1 = `M ${nf.x + 92} ${nf.y + offset} C ${nf.x + 175} ${nf.y + offset}, ${nv.x - 175} ${nv.y + offset}, ${nv.x - 102} ${nv.y + offset}`;
+        const p2 = `M ${nv.x + 102} ${nv.y + offset} C ${nv.x + 180} ${nv.y + offset}, ${nt.x - 175} ${nt.y + offset}, ${nt.x - 104} ${nt.y + offset}`;
+        const isHit = activeRecIds.has(r.id);
+        const cls = `edge-path ${hasSelection ? (isHit ? 'highlighted-edge' : 'dimmed') : ''}`;
+        const op = hasSelection ? (isHit ? 1 : 0.12) : (r.status === 'disproven' ? 0.65 : 0.72);
+        html += `<path class="${cls}" data-rec="${r.id}" d="${p1}" fill="none" stroke="${col}" stroke-width="${isHit ? 3 : 1.7}" ${dash ? `stroke-dasharray="${dash}"` : ''} opacity="${op}"><title>${r.year}: ${r.orthography}</title></path>`;
+        html += `<path class="${cls}" data-rec="${r.id}" d="${p2}" fill="none" stroke="${col}" stroke-width="${isHit ? 3 : 1.7}" ${dash ? `stroke-dasharray="${dash}"` : ''} opacity="${op}"><title>${r.year}: ${r.orthography}</title></path>`;
+      });
+
+      NODES.forEach(n => {
+        const w = n.col === 0 ? 184 : (n.col === 1 ? 204 : 208);
+        const h = n.col === 2 ? 40 : 42;
+        const x0 = n.x - w / 2;
+        const y0 = n.y - h / 2;
+        const count = recs.filter(r => [r.from, r.via, r.to].includes(n.id)).length;
+        const isSel = state.selectedNode === n.id;
+        const dimmed = hasSelection && !activeNodeIds.has(n.id);
+        const strokeCol = isSel ? primCol : border;
+        const fillCol = isSel ? bg : (n.col === 1 ? bg : card);
+        html += `
+          <g class="node-group ${dimmed ? 'dimmed' : ''}" data-node="${n.id}" opacity="${count === 0 && !isSel ? 0.42 : 1}">
+            <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="7" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isSel ? 2.4 : 1.2}" />
+            <text x="${x0 + 9}" y="${y0 + 16}" fill="${fg}" font-size="11" font-weight="700">${n.label}</text>
+            <text x="${x0 + 9}" y="${y0 + 30}" fill="${muted}" font-size="9.5">${n.sub}</text>
+            <rect x="${x0 + w - 25}" y="${y0 + 5}" width="20" height="15" rx="7" fill="${card}" stroke="${border}" stroke-width="0.8"/>
+            <text x="${x0 + w - 15}" y="${y0 + 16}" text-anchor="middle" fill="${fg}" font-size="9.5" font-weight="700">${count}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.node-group').forEach(g => {
+        g.addEventListener('click', () => {
+          const nid = g.dataset.node;
+          state.selectedRecord = null;
+          state.selectedNode = state.selectedNode === nid ? null : nid;
+          renderMap();
+          renderInspector();
+        });
+      });
+
+      svg.querySelectorAll('.edge-path').forEach(p => {
+        p.addEventListener('click', () => {
+          state.selectedNode = null;
+          state.selectedRecord = p.dataset.rec;
+          renderMap();
+          renderInspector();
+        });
+      });
+    }
+
+    function renderInspector() {
+      const titleEl = document.getElementById('inspector-title');
+      const subEl = document.getElementById('inspector-subtitle');
+      const bodyEl = document.getElementById('inspector-body');
+      let recs = getFilteredRecords();
+
+      if (state.selectedRecord) {
+        recs = recs.filter(r => r.id === state.selectedRecord);
+        const r = recs[0];
+        titleEl.textContent = r ? `${r.year} · ${r.place}` : 'Record filtered out';
+        subEl.textContent = r ? r.source : 'Adjust filters to view.';
+      } else if (state.selectedNode) {
+        const node = nodeById[state.selectedNode];
+        recs = recs.filter(r => [r.from, r.via, r.to].includes(state.selectedNode));
+        titleEl.textContent = `${node.label} (${recs.length} records)`;
+        subEl.textContent = node.sub;
+      } else {
+        titleEl.textContent = `Active View (${recs.length} records)`;
+        subEl.textContent = 'Click any node or line on the map to isolate a specific corridor, estate, or Pipe Roll entry.';
+      }
+
+      if (!recs.length) {
+        bodyEl.innerHTML = `<div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">No primary records match the current filter combination.</div>`;
+        return;
+      }
+
+      bodyEl.innerHTML = recs.map(r => {
+        const badgeCol = r.status === 'disproven'
+          ? 'border-[var(--error)] text-[var(--error)]'
+          : (r.edgeType === 'orbit' ? 'border-[var(--warning)] text-[var(--warning)]' : 'border-[var(--success)] text-[var(--success)]');
+        const badgeText = r.status === 'disproven' ? 'DISPROVEN' : (r.edgeType === 'orbit' ? 'ORBIT / AFFINITY' : 'VERIFIED TENURE');
+        return `
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-[var(--foreground)]">${r.year} · ${STREAMS[r.stream].label}</span>
+              <span class="px-1.5 py-0.5 rounded border text-[11px] font-semibold ${badgeCol}">${badgeText}</span>
+            </div>
+            <div class="font-semibold text-[var(--foreground)]">${r.orthography}</div>
+            <div class="text-[var(--muted-foreground)]">${r.place} — <em>${r.source}</em></div>
+            <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-[11px] text-[var(--code-foreground)] leading-snug">${r.quote}</div>
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[11px] text-[var(--muted-foreground)] uppercase">Corridor: ${r.corridor}</span>
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline font-medium">Primary Source &rarr;</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pairKey(a, b) {
+      return [a, b].sort().join('|');
+    }
+
+    function renderMatrix() {
+      const table = document.getElementById('rel-matrix-table');
+      const [selA, selB] = state.mxPair;
+      const selKey = pairKey(selA, selB);
+
+      let head = `<thead><tr class="border-b border-[var(--border)]"><th class="p-2 text-left text-[var(--muted-foreground)] font-semibold">Corridor</th>`;
+      MATRIX_CORRIDORS.forEach(c => {
+        head += `<th class="p-2 font-bold text-[var(--foreground)] whitespace-nowrap">${c.short}</th>`;
+      });
+      head += `</tr></thead>`;
+
+      let body = `<tbody class="divide-y divide-[var(--border)]">`;
+      MATRIX_CORRIDORS.forEach(row => {
+        body += `<tr><th class="p-2 text-left font-bold text-[var(--foreground)] whitespace-nowrap bg-[var(--background)] border-r border-[var(--border)]">${row.short}</th>`;
+        MATRIX_CORRIDORS.forEach(col => {
+          const key = pairKey(row.id, col.id);
+          const rel = PAIR_RELATIONS[key] || { level: 'NONE', summary: 'Not mapped', facts: [] };
+          const isDiag = row.id === col.id;
+          const isSel = key === selKey;
+          let chipCls = 'border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--background)]';
+          let lbl = 'NONE';
+          if (isDiag) {
+            chipCls = 'border-[var(--primary)] text-[var(--primary)] bg-[var(--secondary)] font-bold';
+            lbl = 'CORE';
+          } else if (rel.level === 'DIRECT') {
+            chipCls = 'border-[var(--success)] text-[var(--success)] bg-[var(--background)] font-semibold';
+            lbl = 'DIRECT';
+          } else if (rel.level === 'ORBIT') {
+            chipCls = 'border-[var(--warning)] text-[var(--warning)] bg-[var(--background)] font-semibold';
+            lbl = 'ORBIT';
+          }
+          body += `
+            <td class="p-1.5 border-r border-[var(--border)] mx-cell" data-a="${row.id}" data-b="${col.id}" data-selected="${isSel}">
+              <div class="px-1.5 py-1.5 rounded border text-[11px] ${chipCls}" title="${rel.summary}">${lbl}</div>
+            </td>
+          `;
+        });
+        body += `</tr>`;
+      });
+      body += `</tbody>`;
+      table.innerHTML = head + body;
+
+      table.querySelectorAll('.mx-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          state.mxPair = [cell.dataset.a, cell.dataset.b];
+          renderMatrix();
+        });
+      });
+
+      // Populate right-hand pairwise dossier
+      const rel = PAIR_RELATIONS[selKey] || { level: 'NONE', summary: '', facts: [] };
+      const cA = MATRIX_CORRIDORS.find(x => x.id === selA);
+      const cB = MATRIX_CORRIDORS.find(x => x.id === selB);
+      document.getElementById('mx-title').textContent = selA === selB
+        ? cA.full
+        : `${cA.short} ↔ ${cB.short}`;
+
+      const lvlCls = rel.level === 'DIRECT'
+        ? 'border-[var(--success)] text-[var(--success)]'
+        : (rel.level === 'ORBIT' ? 'border-[var(--warning)] text-[var(--warning)]' : 'border-[var(--border)] text-[var(--muted-foreground)]');
+
+      document.getElementById('mx-badge-row').innerHTML = `
+        <span class="px-2 py-0.5 rounded border font-semibold ${lvlCls}">${selA === selB ? 'CORRIDOR PROFILE' : rel.level}</span>
+        <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--foreground)] font-medium">${rel.summary}</span>
+      `;
+
+      document.getElementById('mx-detail').innerHTML = `
+        <ul class="list-disc pl-4 space-y-2">
+          ${rel.facts.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function renderTimeline() {
+      const tbody = document.getElementById('timeline-tbody');
+      const recs = getFilteredRecords();
+      tbody.innerHTML = recs.map(r => {
+        const statusCls = r.status === 'disproven' ? 'text-[var(--error)] font-bold' : (r.edgeType === 'orbit' ? 'text-[var(--warning)] font-semibold' : 'text-[var(--success)] font-semibold');
+        const statusLbl = r.status === 'disproven' ? 'Disproven' : (r.edgeType === 'orbit' ? 'Orbit' : 'Verified');
+        return `
+          <tr class="hover:bg-[var(--background)] transition-colors">
+            <td class="py-2 px-2 font-mono font-bold whitespace-nowrap">${r.year}</td>
+            <td class="py-2 px-2 whitespace-nowrap">${STREAMS[r.stream].label}</td>
+            <td class="py-2 px-2 whitespace-nowrap capitalize">${r.corridor}</td>
+            <td class="py-2 px-2">
+              <div class="font-semibold text-[var(--foreground)]">${r.orthography}</div>
+              <div class="text-[var(--muted-foreground)]">${r.place}</div>
+            </td>
+            <td class="py-2 px-2">
+              <div class="font-medium"><a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">${r.source}</a></div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${r.quote}</div>
+            </td>
+            <td class="py-2 px-2 whitespace-nowrap ${statusCls}">${statusLbl}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAudit() {
+      document.getElementById('audit-transfers').innerHTML = DISJOINT_AUDIT.map(d => `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--foreground)]">${d.estate}</span>
+            <span class="px-1.5 py-0.5 rounded border border-[var(--error)] text-[var(--error)] font-mono text-[11px] shrink-0">Pirou→Pruz: ${d.cross}</span>
+          </div>
+          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Holder / Predecessor:</strong> ${d.from}</div>
+          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Verified Successor:</strong> ${d.to}</div>
+        </div>
+      `).join('');
+
+      const disp = RECORDS.filter(r => r.status === 'disproven');
+      document.getElementById('audit-disproven').innerHTML = disp.map(r => `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-[var(--foreground)]">${r.year} · ${r.orthography}</div>
+          <div class="text-[var(--muted-foreground)]">${r.quote}</div>
+          <div><a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] underline">${r.source} &rarr;</a></div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      buildFilterButtons();
+      const recs = getFilteredRecords();
+      document.getElementById('kpi-records').textContent = recs.filter(r => r.status === 'verified').length;
+      document.getElementById('kpi-disproven').textContent = RECORDS.filter(r => r.status === 'disproven').length;
+      document.getElementById('year-label').textContent = `1080 – ${state.maxYear}`;
+      renderMap();
+      renderInspector();
+      renderMatrix();
+      renderTimeline();
+      renderAudit();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
+        ['map', 'matrix', 'timeline', 'osberts', 'audit'].forEach(t => {
+          document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== state.tab);
+        });
+      });
+    });
+
+    document.getElementById('year-slider').addEventListener('input', e => {
+      state.maxYear = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById('toggle-disproven').addEventListener('change', e => {
+      state.showDisproven = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById('search-box').addEventListener('input', e => {
+      state.search = e.target.value.trim();
+      renderAll();
+    });
+
+    document.getElementById('btn-reset-map').addEventListener('click', () => {
+      state.selectedNode = null;
+      state.selectedRecord = null;
+      state.corridor = 'all';
+      state.stream = 'all';
+      state.maxYear = 1355;
+      document.getElementById('year-slider').value = '1355';
+      renderAll();
+    });
+
+    window.addEventListener('themechange', renderAll);
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Holographic Kinship Fan Viewer — West Devon vs. East England Scribal Variants & MRCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="portal-theme-vars">
+  :root, :root[data-theme="dark"] {
+    --background: #0a0f1a;
+    --foreground: #f3ede2;
+    --card: #111827;
+    --card-border: #293548;
+    --border: #293548;
+    --primary: #d4a34a;
+    --primary-foreground: #090d16;
+    --secondary: #1b2436;
+    --secondary-foreground: #e6dcc8;
+    --muted: #161f30;
+    --muted-foreground: #9aa7bc;
+    --code-foreground: #f3d285;
+    --link: #f3d285;
+    --chart-1: #38bdf8;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --chart-4: #fbbf24;
+    --chart-5: #fb923c;
+    --chart-6: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f1e6;
+    --foreground: #1b1712;
+    --card: #fffdf8;
+    --card-border: #d8ccb4;
+    --border: #d8ccb4;
+    --primary: #9a6618;
+    --primary-foreground: #fffdf8;
+    --secondary: #ede3cf;
+    --secondary-foreground: #2b2318;
+    --muted: #f0e8d8;
+    --muted-foreground: #5c5142;
+    --code-foreground: #7c4a0d;
+    --link: #9a6618;
+    --chart-1: #0369a1;
+    --chart-2: #047857;
+    --chart-3: #7e22ce;
+    --chart-4: #b45309;
+    --chart-5: #c2410c;
+    --chart-6: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+</style>
+<script id="portal-theme-sync">
+  (function () {
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    }
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      const saved = localStorage.getItem('portal-theme');
+      applyTheme(urlTheme || saved || 'dark');
+    } catch (e) { applyTheme('dark'); }
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'PORTAL_THEME') {
+        applyTheme(ev.data.theme);
+      }
+    });
+  })();
+</script>
+
+  <style>
+    * { box-sizing: border-box; }
+    canvas { display: block; touch-action: none; }
+    .holo-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .tab-pill { transition: all 0.16s ease; }
+    .tab-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .sector-pill { transition: all 0.15s ease; }
+    .sector-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1440px] mx-auto px-4 py-4 space-y-4">
+
+    <!-- HEADER BAR -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)]">
+            3D HOLOGRAPHIC KINSHIP FAN
+          </span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            Primary Archival Rolls · 1086–1428 · Zero Crowd-Sourced Trees
+          </span>
+        </div>
+        <h1 class="text-lg font-bold tracking-tight text-[var(--foreground)]">
+          West Devon vs. East England Clerk Scribing Tendencies &amp; MRCA Horizon Viewer
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] max-w-4xl">
+          Interactive 3D radial kinship fan projecting <strong class="text-[var(--foreground)]">38 primary-source nodes</strong> across
+          <strong class="text-[var(--foreground)]">6 concentric chronological rings</strong> (c. 850 CE–1428),
+          featuring <strong class="text-[var(--foreground)]">6 3D Cartulary Inheritance Triangulation polygons</strong>
+          (Lessay · Berry Pomeroy · Torre Abbey · Montacute/Athelney · Aldgate/Bigod · Widworthy/Marshwood),
+          the <strong class="text-[var(--foreground)]">14 July 1080 Lessay Pancarte (CDF 919)</strong>,
+          the <strong class="text-[var(--foreground)]">1086–1355 Berry Pomeroy &amp; Chagford chain</strong>,
+          and <strong class="text-[var(--foreground)]">3 nested MRCA rings</strong>.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnView3D" class="tab-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold" aria-pressed="true">3D Holo Fan</button>
+        <button id="btnViewTriang" class="tab-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold" aria-pressed="false">Cartulary Triangles</button>
+        <button id="btnViewPancarte" class="tab-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold" aria-pressed="false">1080 Pancarte</button>
+        <button id="btnViewTop" class="tab-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold" aria-pressed="false">Top-Down Radar</button>
+        <button id="btnViewDrift" class="tab-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold" aria-pressed="false">Scribal Drift Focus</button>
+        <button id="btnReset" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90">Reset View</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3D STAGE + INSPECTOR -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- LEFT/CENTER: 3D HOLOGRAPHIC FAN CANVAS -->
+      <section class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+        <!-- Toolbar -->
+        <div class="px-3 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5" id="sectorFilters">
+            <button data-sector="all" class="sector-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold" aria-pressed="true">All 5 Sectors</button>
+            <button data-sector="devon_pruz" class="sector-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]" aria-pressed="false">West/Mid Devon (Probus/Pruz)</button>
+            <button data-sector="sw_pirou" class="sector-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]" aria-pressed="false">SW &amp; Manche (de Pirou)</button>
+            <button data-sector="pratellis_piron" class="sector-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]" aria-pressed="false">Pratellis / Piron</button>
+            <button data-sector="east_england" class="sector-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]" aria-pressed="false">East England (Pirho/Pirar')</button>
+            <button data-sector="continental" class="sector-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]" aria-pressed="false">Foreign Homonyms</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkAutoOrbit" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Orbit</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkMrca" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>MRCA Rings</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkTriang" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Triangles</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkDrift" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Drift Beams</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkLabels" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Labels</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3D Viewport -->
+        <div class="relative holo-grid" style="height: 540px;">
+          <canvas id="holoCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Floating HUD Top-Left -->
+          <div class="pointer-events-none absolute top-3 left-3 bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-lg px-3 py-2 text-xs space-y-1 max-w-[260px]">
+            <div class="font-bold text-[var(--foreground)] flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+              <span>Holographic Projection HUD</span>
+            </div>
+            <div class="text-[var(--muted-foreground)] font-mono tabular-nums" id="hudTelemetry">
+              Yaw: -28° · Pitch: 34° · Zoom: 1.00×
+            </div>
+            <div class="text-[var(--muted-foreground)]">
+              Drag to orbit 3D fan · Scroll to zoom · Click any node to inspect primary call number
+            </div>
+          </div>
+
+          <!-- Floating Legend Bottom-Left -->
+          <div class="pointer-events-none absolute bottom-3 left-3 bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] rounded-lg px-3 py-2 text-xs flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" id="leg1"></span><span>Devon Probus/Pruz</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" id="leg2"></span><span>SW/Manche de Pirou</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" id="leg3"></span><span>Pratellis/Piron</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" id="leg4"></span><span>East England Pirho/Pirar'</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" id="leg5"></span><span>Foreign Homonyms</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block border-t-2 border-dashed border-[var(--warning)]"></span><span>Unproved / Drift Beam</span></span>
+          </div>
+        </div>
+
+        <!-- Time Horizon Slider Footer -->
+        <div class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--background)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-3 flex-1">
+            <span class="font-semibold text-[var(--foreground)] whitespace-nowrap">Chronological Stratum Filter:</span>
+            <input id="yearSlider" type="range" min="1086" max="1428" step="2" value="1428" class="flex-1 accent-[var(--primary)]" />
+            <span id="yearReadout" class="font-mono tabular-nums font-bold text-[var(--primary)] whitespace-nowrap">≤ 1428 AD</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[var(--muted-foreground)]">Visible Nodes:</span>
+            <span id="nodeCountBadge" class="font-mono font-bold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">32 / 32</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: SELECTED NODE INSPECTOR + 3 NESTED MRCA HORIZONS -->
+      <aside class="xl:col-span-4 space-y-4 flex flex-col">
+
+        <!-- Inspector Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex-1">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">Primary Manuscript Inspector</h2>
+            <span id="insBadge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">VERIFIED</span>
+          </div>
+          <div id="inspectorBody" class="space-y-2.5 text-xs leading-relaxed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 3 Nested MRCA Horizons Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs">
+          <h2 class="text-sm font-bold text-[var(--foreground)] border-b border-[var(--border)] pb-2">
+            Three Nested MRCA Horizons (Most Recent Common Ancestor)
+          </h2>
+          <div class="space-y-2">
+            <button data-focus="mrca_doc" class="mrca-jump w-full text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[var(--foreground)]">1. Proved Documentary Devon MRCA</span>
+                <span class="font-mono text-[var(--success)] font-semibold">c. 1180–1212</span>
+              </div>
+              <p class="text-[var(--muted-foreground)] mt-1">
+                <code>Walterus Probus</code> (1210–12, <em>Red Book</em> II:559) &amp; <code>Willelmus Probus de Giddelegh</code> (1212, <em>BoF</em> I:98), preceded at Gidleigh by <code>Sim̃</code> (1158) &amp; <code>Osbertus</code> (1183–86). Anchors Devon <code>le Pruz → Prouz → Prowse → Sprouse</code>.
+              </p>
+            </button>
+            <button data-focus="mrca_cotentin" class="mrca-jump w-full text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[var(--foreground)]">2. Hypothetical Cotentin–Devon Conduit MRCA</span>
+                <span class="font-mono text-[var(--warning)] font-semibold">c. 1050–1116</span>
+              </div>
+              <p class="text-[var(--muted-foreground)] mt-1">
+                <code>Ranulf the Seneschal</code> (steward to Count Robert of Mortain, Gidleigh's 1086 lord) or <code>Richard de Pirou</code>. Because <code>Amiot le Proz</code> (1194 Hartland) &amp; <code>de Piro</code> (1160–1310) coexist concurrently, any shared bloodline must pre-date <strong>1158</strong> — not 1207–1285.
+              </p>
+            </button>
+            <button data-focus="mrca_ydna" class="mrca-jump w-full text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[var(--foreground)]">3. Pre-Conquest Cotentin Baronial Horizon</span>
+                <span class="font-mono text-[var(--primary)] font-semibold">c. 942–1080 CE</span>
+              </div>
+              <p class="text-[var(--muted-foreground)] mt-1">
+                <code>Anslech (942)</code> → <code>Turstinus Haldup</code> (founder of Abbaye Sainte-Trinité de Lessay c. 1056 (rib-vaulted choir c. 1064–1098, PA00110438); <em>RADN</em> Nos. 99 &amp; 167; <code>1398</code> <em>Arrêt</em>) → <strong>14 July 1080 Lessay Pancarte</strong> royal assembly (<em>CDF</em> 919) anchoring the Cotentin–Mortain apex.
+              </p>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- LOWER ANALYTICS GRID: EAST VS WEST QUANTITATIVE COMPARISON + 4 SCRIBAL DRIFT PROOFS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Quantitative Regional Comparison Bars -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <h2 class="text-sm font-bold text-[var(--foreground)]">
+            Quantitative Clerk Scribing Tendencies: West Devon/SW vs. East England (Primary Rolls, 1158–1428)
+          </h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Count of distinct primary records audited</span>
+        </div>
+        <div id="regionalBars" class="space-y-3 text-xs">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">Forensic Verdict on Regional Scribing:</strong>
+          Central Westminster clerks did <em>not</em> spell one single surname as <code>de Piro</code> in East England and <code>le Pruz</code> in Devon. Instead, East England's <code>de Piro / Pirho / Pirrowe</code> collapses <strong>three distinct non-Devon sources</strong>: (1) native <strong>Pirnhow</strong> (Ditchingham, Norfolk), (2) <strong>de Pirariis</strong> (Périers/Perers, e.g., 1274–79 Norfolk sub-escheator <code>Rob de Piro ↔ Rob de Pirar'</code>), and (3) <strong>Gascon/Continental</strong> records (1285 London clerk <code>Walter de Piro</code> with Bordeaux merchants; 1276 Flemish <code>Willelmo de Prus</code>; 1297 Prussian <code>Gerard de Pruz</code>). Meanwhile, Devon's <code>Probus / le Pruz / le Prouz</code> is already native to West/Mid Devon by <strong>1189–1194</strong> while <code>de Piro</code> persists independently inside the Southwest through <strong>1238</strong> (Stoke Pero), <strong>1298</strong> (Stoke Pero), and <strong>c. 1308–10</strong> (Barnstaple, North/West Devon).
+        </div>
+      </section>
+
+      <!-- 4 Proven Clerk-Drift Bridges + Montacute No. 13 Spotlight -->
+      <section class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[var(--foreground)] border-b border-[var(--border)] pb-2">
+          Proven Distant-Clerk Drift Channels &amp; Montacute No. 13 Link
+        </h2>
+        <div class="space-y-2.5 text-xs scroll-thin max-h-[360px] overflow-y-auto pr-1" id="driftList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- CARTULARY & FEUDAL INHERITANCE TRIANGULATION MATRIX (6 VERIFIED TRIANGLES) -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <h2 class="text-sm font-bold text-[var(--foreground)]">
+          Cartulary &amp; Feudal Inheritance Triangulation (6 Verified 3D Polygons · Overlord ↔ Mesne/Cartulary ↔ Heir)
+        </h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Click any triangulation card to illuminate its 3D holographic polygon on the fan</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 text-xs" id="triangCards">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 1080 LESSAY PANCARTE ROYAL ASSEMBLY & ITINERANT ROYAL COURT / CRUSADE AUDIT -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <h2 class="text-sm font-bold text-[var(--foreground)]">
+          14 July 1080 Lessay Royal Assembly (CDF 919) &amp; Itinerant Royal Ship / Crusade Co-Occurrence Audit
+        </h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Click any assembly or expedition card to orbit the 3D fan directly to that stratum</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 text-xs" id="itineraryCards">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRIMARY-SOURCE DATASET (100% ARCHIVAL ROLLS — ZERO USER TREES)
+    // =========================================================================
+    // Sectors span 0..2PI in radial holographic space:
+    //   devon_pruz:       angle -135° to -55°  (West/Mid/South/East Devon Probus/Pruz)
+    //   sw_pirou:         angle -50°  to +15°  (Cotentin Pirou & SW England de Pirou)
+    //   pratellis_piron:  angle +20°  to +85°  (Upper Normandy Pratellis & Wallingford Piron)
+    //   east_england:     angle +90°  to +175° (Norfolk/Suffolk/Essex/Herts/London de Pirho/Pirar')
+    //   continental:      angle +180° to +220° (Gascon/Flemish/Prussian homonyms)
+
+    const SECTORS = {
+      core:            { label: 'Pre-Conquest / MRCA Apex', colorToken: '--primary', angleRange: [0, 360] },
+      devon_pruz:      { label: 'West/Mid Devon (Probus / le Pruz)', colorToken: '--chart-1', angleRange: [-142, -52] },
+      sw_pirou:        { label: 'SW & Manche (de Pirou / Piro)', colorToken: '--chart-2', angleRange: [-46, 18] },
+      pratellis_piron: { label: 'Pratellis (Préaux) & Bucks Piron', colorToken: '--chart-3', angleRange: [24, 88] },
+      east_england:    { label: 'East England (Pirnho / Pirar\' / Piro)', colorToken: '--chart-4', angleRange: [94, 174] },
+      continental:     { label: 'Gascon / Flemish / Prussian Homonyms', colorToken: '--chart-5', angleRange: [180, 212] }
+    };
+
+    // Ring radii (0 = apex core, 5 = outer 14th-c. / modern archival ring)
+    const RING_RADII = [0, 74, 142, 210, 278, 342];
+    const RING_Z     = [76, 46, 18, -8, -32, -58]; // Holographic Z-elevation (older higher)
+
+    const NODES = [
+      // RING 0 — COTENTIN APEX CORE
+      {
+        id: 'ydna_mrca', ring: 0, angle: 0, sector: 'core', year: 1056,
+        short: 'Turstinus Haldup (Lessay Apex)',
+        orthography: 'Anslech (942) → Turstinus Haldup (c. 1040–1080) · Founder of Lessay Abbey',
+        particle: 'baronial allod', region: 'Norman Cotentin Horizon (Manche)',
+        source: 'RADN Nos. 99 & 167; Round CDF No. 919 (14 July 1080 Lessay Pancarte); 1398 Arrêt',
+        quote: 'Foundational Cotentin baronial apex uniting La Haye-du-Puits, Château de Pirou, and Lessay Abbey, father of Eudo au Capel (Vicomte of the Cotentin) and Ranulf the Seneschal of Count Robert of Mortain.',
+        url: 'https://archive.org/details/calendardocumen00roungoog',
+        status: 'VERIFIED APEX'
+      },
+
+      // RING 1 — 1080 LESSAY ROYAL ASSEMBLY, DAPIFERS & MORTAIN CONDUIT (1080–1130)
+      {
+        id: 'lessay_1080', ring: 1, angle: -170, sector: 'core', year: 1080,
+        short: '1080 Lessay Pancarte (CDF 919)',
+        orthography: 'Willelmi regis · Mathildis · Robertus · Willelmus · Henricus · Lanfranc · Anselm · Rob. Mortain · Huberti de Portu · Eudonis de Ria · Roberti & Radulfi de Haia',
+        particle: 'royal pancarte', region: 'Lessay Abbey (Manche) — Full Royal Dynasty',
+        source: 'Round CDF No. 919 (14 July 1080, Archives de la Manche H. 2) & Nos. 921, 923; Gallia Christiana XI ("confirmavit ipse rex hanc chartam, cum uxore sua & filiis")',
+        quote: 'The ENTIRE royal family of William I (king, queen & all 3 sons) personally co-confirmed Turstin Haldup\'s Cotentin abbey alongside Count Robert of Mortain, Eudo de Ria (filius Huberti), Hubert de Portu, and the cumulative de Haia witness strata (Roberti de Haia, uxoris ejus, Radulfi de Haia).',
+        url: 'https://archive.org/details/cu31924028043663',
+        status: 'ROYAL ASSEMBLY'
+      },
+      {
+        id: 'mortain_1086', ring: 1, angle: -112, sector: 'devon_pruz', year: 1086,
+        short: '1086 Mortain: Ghiderleia',
+        orthography: 'Ghiderleia / Chiderleia (Count Robert of Mortain; tenant Godwinus presbiter, 5s.)',
+        particle: 'toponym', region: 'Mid/West Devon (Dartmoor)',
+        source: 'Exon & Exchequer Domesday Book, Devon 15,7; 1130 Pipe Roll pp. 152–158 (absent under Stephen of Blois)',
+        quote: 'Count Robert of Mortain holds Ghiderleia in chief; forfeited 1106 (Tinchebrai), held c. 1113–1135 by Stephen of Blois, resumed by Henry II at 72s. 1d. fee-farm.',
+        url: 'https://opendomesday.org/',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'pomeroy_1122', ring: 1, angle: -64, sector: 'devon_pruz', year: 1123,
+        short: '1122–23 Berry Pomeroy & Devon Barons',
+        orthography: '1086 Ralph de Pomeroy (Cridia/Bravordina; Gatecumb = Ansger cook, added pre-1166) · 1122 Henry de la Pommeraye + Wm. de Pirou · 1123 Jocelyn de Pomeroy, Redvers, Johel of Barnstaple & Guy of Totnes · 1131/1151 La Haye + Pomeroy',
+        particle: '5th corridor', region: 'Berry Pomeroy / Barnstaple / Totnes / Exeter',
+        source: 'Exon Domesday fols. 335b, 340b, 478; RRAN II Nos. 1339, 1391; Round CDF Nos. 373, 616, 1455–56; Red Book I:260–261 (1166: 0 Pirou/Probus)',
+        quote: 'Fifth Norman-Devon baronial corridor! William de Pirou I & Henry de la Pommeraye co-attested Dunstable (1122, Northumberland warren) & Easter 1123 Exeter Cathedral, plus 1131/1151 La Haye×Pomeroy. Explicit negative audit: 0 Pirou×Pomeroy marriages in CDF/Red Book/Devon FoF/Oliver/Pole.',
+        url: 'https://archive.org/details/redbookofexchequ9911grea/page/260/mode/1up',
+        status: '5TH CORRIDOR'
+      },
+      {
+        id: 'ranulf_sen', ring: 1, angle: -24, sector: 'sw_pirou', year: 1123,
+        short: 'Ranulf & Wm. de Pirou I (1108–23!)',
+        orthography: 'Ranulfus senescallus Roberti comitis Moritonii → Willelmus de Pirou (dapifer; SURVIVED 1120 White Ship; 15 RRAN II charters 1108–23)',
+        particle: 'de (100% uniform)', region: 'Manche ↔ England (Westminster / Exeter / Portsmouth)',
+        source: 'RRAN II Nos. 885–1395; Farrer Itin. pp. 89–90; Haskins pp. 89–90 n. 41; Round A.C. No. 10 (June 1123 Portsmouth "in transfretatione mea")',
+        quote: 'MAJOR CORRECTION: William de Pirou disembarked from La Blanche Nef (25 Nov 1120) WITH Count Stephen of Mortain, attested 1123 Exeter Cathedral\'s Devon charter alongside Baldwin de Redvers, Pomeroy, Valletort & Barnstaple, and was spelled 100% uniformly "de Pirou" in both England and Normandy!',
+        url: 'https://archive.org/details/regestaregumangl02grea',
+        status: 'NEW CORRECTION'
+      },
+      {
+        id: 'eudo_rie', ring: 1, angle: 50, sector: 'pratellis_piron', year: 1120,
+        short: 'Eudo Dapifer (de Rie / Préaux)',
+        orthography: 'Eudo Dapifer (fitz Hubert de Rie, d. Feb 1120) — Honour of Pratellis & Colchester',
+        particle: 'de', region: 'Upper Normandy → Essex/Kent/Beds (1130)',
+        source: '1130 Pipe Roll pp. 60, 66, 103, 138–139 (terra Eudonis Dapiferi); distinct from Cotentin Eudo au Capel (d. 1098)',
+        quote: 'Disambiguated from Cotentin Eudo au Capel. In 1130, Eudo Dapifer\'s lands lay strictly in Essex, Kent, and Beds (0 in Devon); Pratellis appears in 1130 only as monastic houses.',
+        url: 'https://archive.org/details/magnumrotulumsc00huntgoog',
+        status: 'DISAMBIGUATED'
+      },
+      {
+        id: 'hamo_dap', ring: 1, angle: 122, sector: 'east_england', year: 1114,
+        short: 'Hamo Dapifer & Brian fitz Count',
+        orthography: 'Hamo Dapifer (Kent) & Brian fitz Count (co-attesting with Willelmus de Pirou, 1114)',
+        particle: 'office', region: 'Kent / Curia Regis / Wallingford',
+        source: 'RRAN II No. 1062 (1114 Burnam); 1130 Pipe Roll pp. 63–67 (Kent); Hugh Bigod pp. 91–99 (East Anglia)',
+        quote: 'Royal household peers of William de Pirou I in Henry I\'s Curia Regis; 1130 Pipe Roll places Hamo\'s lands strictly in Kent and Bigod strictly in East Anglia (0 in Devon).',
+        url: 'https://archive.org/details/magnumrotulumsc00huntgoog',
+        status: 'VERIFIED'
+      },
+
+      // RING 2 — EARLY REGIONAL BRANCHES (1140–1199)
+      {
+        id: 'amiot_1194', ring: 2, angle: -134, sector: 'devon_pruz', year: 1194,
+        short: '1194 Amiot le Proz (Hartland)',
+        orthography: 'Amiot le Proz (for Alanus clericus de Hertilande)',
+        particle: 'le', region: 'Hartland, West Devon',
+        source: 'Palgrave, Rotuli Curiae Regis Vol. 1, p. 108 (Mich. 6 Ric I, Oct–Dec 1194)',
+        quote: 'Devon. Alanus clericus de Hertilande ess. se de m. ve. versus Johannem de Gerton & Anneis uxorem ejus, de plac. cart. per Amiot le Proz. Earliest dated West Devon le Proz record (Hartland).',
+        url: 'https://archive.org/stream/rotulicuriregis00commgoog/rotulicuriregis00commgoog_djvu.txt',
+        status: 'KEY PROOF'
+      },
+      {
+        id: 'osbert_gid', ring: 2, angle: -102, sector: 'devon_pruz', year: 1184,
+        short: '1158 Sim̃ & 1184 Osbertus de Giddelega',
+        orthography: 'Sim̃ de Gedelega (1158–59) → [H]oies de Giddeleia (1168) → Osbertus de Giddelega / Geddelega (1183–86)',
+        particle: 'de (local)', region: 'Gidleigh, Mid/West Devon',
+        source: 'Pipe Rolls 5 Hen II pp. 41–42; 14 Hen II pp. 125, 132; 30–32 Hen II pp. 77, 159, 153',
+        quote: 'Unbroken local Gidleigh tenantry on the 72s. 1d. Mortain farm immediately before Walterus/Willelmus Probus (1210–12). Zero de Pirou entries ever appear on Gidleigh\'s farm line.',
+        url: 'https://archive.org/details/piperollsociety33pipeuoft/page/76/mode/2up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'osbert_probus', ring: 2, angle: -66, sector: 'devon_pruz', year: 1192,
+        short: 'c. 1189–99 Osberto Probo & Creedy',
+        orthography: 'Osberto Probo & Michael (pater eor. unnamed; bro. William to Jerusalem); Osbert Probi de Credia (St. Mary of Upton w/ William Helion)',
+        particle: 'none (Probus)', region: 'Daccombe/Coffinswell & Creedy/Upton Helions, Devon',
+        source: 'Torre Abbey Cartulary fo. 96 (Pole 1791 pp. 221, 235–236); Risdon p. 136; Reichel TDA 27:180 (Wm. le Espeke £30 bond); 31 Hen II p. 159 (Osbertus de Giddelega next to Herueus de Helyon)',
+        quote: 'NO printed primary source names Michael\'s father (strictly "pater eor."; TCD fo. 45 reads "Robert & Michael Yber"). Osbert Probus of Creedy sits in the exact Pomeroy/Helion complex echoed by Osbertus de Giddelega standing right beside Herueus de Helyon in 1184–85!',
+        url: 'https://archive.org/details/bim_eighteenth-century_collections-towards-a-de_pole-william-sir_1791/page/236/mode/1up',
+        status: 'CARTULARY KEY'
+      },
+      {
+        id: 'torre_daccombe_1164', ring: 2, angle: -86, sector: 'devon_pruz', year: 1164,
+        short: '1159–1239 Torre Cartulary (Willa/Daccombe)',
+        orthography: '1086 Grento (Tavistock) → 1159/64 William lord of Willa (bro. Osbert Clerk) & Nicholas lord of Daccombe → Speke (m. heiress of Wm. de Tribus Minetis) → 1239 Jordan de Daccombe → Torre Abbey',
+        particle: 'cartulary chain', region: 'Coffinswell & Daccombe (Haytor Hd., Devon)',
+        source: 'Exon Domesday fol. 180 (Devon 5,13); Brownlow TDA 18:151–158 (Bp. Bartholomew 1164); VCH Devon I:556 n. 4; Devon FoF I No. 360 (25 June 1239); BoF II:770, 781',
+        quote: 'Full cartulary inheritance triangulation for Daccombe & Coffinswell (Tavistock Abbey barony fee, distinct from Paganel\'s Edginswell). Note 1159/64 William lord of Willa & brother Osbert Clerk immediately preceding Osberto Probo & Michael!',
+        url: 'https://archive.org/details/papersonsubjecto00brow',
+        status: 'CARTULARY KEY'
+      },
+      {
+        id: 'rob_piro_1161', ring: 2, angle: -34, sector: 'sw_pirou', year: 1161,
+        short: '1161–83 SW de Piro (Devon/Cornw/Som)',
+        orthography: 'Rob̃ de Piro (1160–61 Devon); Rogero de Piro (1177–78 Cornwall); Radulfo de Piro (1182–83 Dorset/Som.)',
+        particle: 'de', region: 'Devon / Cornwall / Somerset-Dorset',
+        source: 'Pipe Roll 7 Hen II p. 29 & Red Book II:698; PRS 27 p. 17 (Cornubia); PRS 32 p. 124 (Dorset/Som.); Montacute No. 11',
+        quote: 'Genuine 12th-c. de Piro foothold across the Southwest (including Montacute & Bruton). Rob̃ de Piro paid 2m. once in 1161 Devon then vanished permanently from Devon Pipe Rolls.',
+        url: 'https://archive.org/details/redbookofexchequ0000hube/page/698/mode/1up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'chedzoy_1194', ring: 2, angle: -4, sector: 'sw_pirou', year: 1194,
+        short: '1194–99 Chedzoy de Pirou',
+        orthography: 'Chedesia Willelmi de Pirou → Richard de Pirou (lease to William Brewer)',
+        particle: 'de', region: 'Chedzoy, Somerset (Mortain/Mandeville)',
+        source: 'Pipe Roll 6–7 Ric I (PRS NS V & VI pp. 39, 234); TNA DL 25/200–201 (via VCH Som. VI pp. 246–247)',
+        quote: 'Litigated vs. William de Montagu in Count John of Mortain\'s court; passed to Montagu Earls of Salisbury. TNA DL 25/200–201 remains the sole unexamined archival residual.',
+        url: 'https://www.british-history.ac.uk/vch/som/vol6/pp246-247',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'osbert_prat', ring: 2, angle: 36, sector: 'pratellis_piron', year: 1180,
+        short: '1180 Osbertus de Pratellis & Ingelram',
+        orthography: 'Osbertus de Pratellis (d. c. 1180) → sons Peter, William, Ingelram (Montacute No. 13), Roger',
+        particle: 'de', region: 'Roumois (Normandy) → Count John / Dartmoor',
+        source: '1180 Roll (Mém. Soc. Ant. Norm. 1845 p. 25); Montacute Cartulary No. 13 (SRS 8 p. 128); DNQ IV:229–232',
+        quote: 'Montacute No. 13: Count John of Mortain (1189–99) at Ilchester confirmed Robert de Piro\'s earlier gift of Melecumb, witnessed by Ingelram de Pratellis (same circle as 1199 Dartmoor charter).',
+        url: 'https://archive.org/details/twocartulariesa00priogoog/page/n209/mode/1up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'hamo_piron', ring: 2, angle: 70, sector: 'pratellis_piron', year: 1194,
+        short: '1139–1200 Hamo & Peter Piron',
+        orthography: 'Hugh Pyron (c. 1115) · Hamo Piron I → Henry → Hamo Piron II & Peter Pirun (Saunderton)',
+        particle: 'none (Piron)', region: 'Saunderton, Bucks / Pyrton, Oxon (Wallingford)',
+        source: 'PRS Vol. 14 p. 9 (1194); Rotuli de Oblatis pp. 9, 48 (1199–1200); VCH Bucks III; VCH Oxon',
+        quote: 'Granted Saunderton by Empress Matilda & Brian fitz Count (William de Pirou I\'s 1114 co-witness). Bare Piron/Pirun/Pyron lineage continuing in 1279 Oxon Hundred Rolls (pp. 710–822).',
+        url: 'https://archive.org/details/threerollsofkings00grea',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'east_1166', ring: 2, angle: 108, sector: 'east_england', year: 1166,
+        short: '1166 Essex & Norfolk de Piro/Pirou',
+        orthography: 'Willelmus de Piro (Essex, Montefichet); Willelmus de Pirou / Pirrou (Norfolk, Bigod); Willelmi de Pirnho (1189–90)',
+        particle: 'de', region: 'Essex / Norfolk / Suffolk',
+        source: 'Red Book I:350 (Essex), I:396 (Norfolk); Pipe Roll 1 Ric I pp. 16, 55 (Pirnho = Pirnhow, Ditchingham, Norfolk)',
+        quote: '1 Ric I p. 55 ("de Exitu de Pirnho que fuit Willelmi de Pirnho") proves East Anglian de Pirho/Pirou/Pirrowe anchors to the native Norfolk manor of Pirnhow!',
+        url: 'https://archive.org/details/redbookofexchequ9911grea/page/396/mode/1up',
+        status: 'KEY PROOF'
+      },
+      {
+        id: 'east_1198_1207', ring: 2, angle: 146, sector: 'east_england', year: 1207,
+        short: '1198–1207 Pirho vs. Ricardus Pruz',
+        orthography: 'Roger/William de Pirho (1198 Ramsden); Ricardus Pruz (1199 Suffolk essoiner); Ricardum le Pruz (1207 Herts attorney)',
+        particle: 'de vs. le', region: 'Essex / Suffolk / Herts (Aldgate)',
+        source: 'Palgrave I:191–192, 234, 277, 386; TNA CP 25/1 12 Nov 1207 (DEEDS #05420293)',
+        quote: '1207 Ricardum le Pruz was strictly legal attorney (positum loco ipsius Prioris) with 0 title; 1199 Suffolk Ricardus Pruz was an essoiner. Zero Pruz fines exist across all East England (1182–1485).',
+        url: 'https://deeds.utsc.utoronto.ca/charters/05420293',
+        status: 'VERIFIED'
+      },
+
+      // RING 3 — 1200–1255 CONSOLIDATION & FIRST CLERK DRIFT
+      {
+        id: 'dunneworth_1242', ring: 3, angle: -130, sector: 'devon_pruz', year: 1242,
+        short: '1242 Willelmus Probus (West Devon)',
+        orthography: 'Willelmus Probus (Dunneworth\' = Dunworthy in Bradworthy, Black Torrington Hd.)',
+        particle: 'none (Probus)', region: 'Bradworthy, West Devon (near Hartland)',
+        source: 'Book of Fees Vol. II, p. 791 (1242–43, Honour of Berry Pomeroy)',
+        quote: 'Right next to 1194 Hartland (Amiot le Proz)! All 3 Red Book / Book of Fees Probus entries in England (1210–12, 1212, 1242–43) lie exclusively in Devon.',
+        url: 'https://archive.org/details/liberfeodorumboo00grea/page/791/mode/1up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'walter_willem_1212', ring: 3, angle: -96, sector: 'devon_pruz', year: 1212,
+        short: '1210–12 Walterus & Willelmus Probus',
+        orthography: 'Walterus Probus, Giddelegam (1210–12 Red Book II:559) ↔ Willelmus Probus de Giddelegh (1212 BoF I:98)',
+        particle: 'none (Probus)', region: 'Gidleigh, Mid/West Devon (Fee of Mortain)',
+        source: 'Red Book Vol. II p. 559 (ocularly verified, Terra Normannorum et aliorum quorum servitia ignorantur); Book of Fees I:98; Reg. Briwere (1242) p. 5',
+        quote: 'BLOCKBUSTER FIND: Red Book II:559 names "Walterus Probus, Giddelegam, per lxxij solidos ad Scaccarium" (1210–12) — either an earlier Walter before William I or Exchequer misexpansion of W. Probus!',
+        url: 'https://archive.org/details/redbookofexchequ0000hube/page/559/mode/1up',
+        status: 'NEW FIND'
+      },
+      {
+        id: 'kideleg_1228', ring: 3, angle: -66, sector: 'devon_pruz', year: 1234,
+        short: '1228–40 Sir William I le Pruz',
+        orthography: 'William le Pruz (1228 Kideleg; 1234 Forest Inquest; 1240 Dartmoor); Willelmo le Pruz, juniore (3 Dec 1242)',
+        particle: 'le', region: 'Devon (Exeter / Dartmoor / Crediton)',
+        source: 'Devon FoF I No. 78 pp. 76–77 (?Little Cadleigh); CCR 18 Hen III pp. 576, 578; CCR 24 Hen III p. 153; Bronescombe p. 5',
+        quote: 'Same individual called Willelmus Probus in Exchequer rolls (1212, 1242) and Willelmus le Pruz in Chancery Close Rolls (1234, 1240) and episcopal charters (1242).',
+        url: 'https://archive.org/details/closerollsofreig02grea/page/576/mode/2up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'stoke_1238', ring: 3, angle: -24, sector: 'sw_pirou', year: 1238,
+        short: '1238 Willelmus de Pyro (Stoke Pero)',
+        orthography: 'Willelmus de Pyro (assize of darrein presentment, Stoke [Pero])',
+        particle: 'de', region: 'Stoke Pero, Exmoor, Somerset',
+        source: 'CCR Henry III Vol. 4, p. 126 (April 1238)',
+        quote: 'NEW FIND: Bridges the 130-year gap at Stoke Pero between Radulfus Piro (Bruton c. 1140–66) and Gilbertus Piro (1298) — proving de Pyro stayed strictly de Pyro in the Southwest!',
+        url: 'https://archive.org/details/closerollsofreig04grea',
+        status: 'NEW FIND'
+      },
+      {
+        id: 'tracy_norm_1203', ring: 3, angle: 6, sector: 'sw_pirou', year: 1204,
+        short: '1200–12 Normandy Pirou → Tracy',
+        orthography: 'Witts de Pirou (1,200 li. Anjou for terra Willelmi de Traceio); "Guillelmus de Pirou habet"',
+        particle: 'de', region: 'Tracy-Bocage / Coutances, Normandy',
+        source: 'MRSN Vol. II pp. 529, 536, ccxxxviii; Red Book Vol. II p. 628 fn. 11 (Turgillus de Traceio)',
+        quote: 'Ocularly verified on Red Book II:628: footnote 11 attaches "Guillelmus de Pirou habet" directly to Turgillus de Traceio\'s 8 knights\' fees. 0 Probus/Pruz in MRSN II.',
+        url: 'https://archive.org/details/redbookofexchequ0000hube/page/628/mode/1up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'preus_1242', ring: 3, angle: 44, sector: 'pratellis_piron', year: 1242,
+        short: '1235–43 de Preus / de Praus',
+        orthography: 'Johannes de Preus (Great Tew, Oxon); Radulfus de Preaus; Ingeram de Preus / de Praus (Wilts)',
+        particle: 'de', region: 'Oxfordshire / Wiltshire / Kent',
+        source: 'Book of Fees I:447, 618; II:735, 742, 820, 835; Red Book II:471, 726 (Prewes)',
+        quote: 'Anglo-Norman vernacularization of Latin de Pratellis (Préaux). Visually resembles Pruz, yet always preceded by de until 1279 Great Tew clerk flips it to le Preus!',
+        url: 'https://archive.org/details/liberfeodorumboo00grea',
+        status: 'SCRIBAL DRIFT'
+      },
+      {
+        id: 'crusade_1191', ring: 3, angle: 66, sector: 'pratellis_piron', year: 1191,
+        short: '1189–92 Third Crusade (Pratellis)',
+        orthography: 'Roger de Pratellis (dapifer, Messina 1191) · John, Peter & William de Pratellis (Acre, Arsuf, Joppa; "milites de Praols")',
+        particle: 'de (uniform)', region: 'England → Normandy → Messina → Acre → Joppa',
+        source: 'Itinerarium Peregrinorum (Stubbs) pp. 217, 242, 286–288, 405–440; Howden III pp. 63, 129, 133; Round A.C. No. 59; CDF Nos. 56, 307, 309, 1253',
+        quote: 'Four Pratellis brothers sailed 2,000+ miles in Richard I\'s Third Crusade fleet across 6 principalities — ALWAYS spelled de Pratellis/Praols, with ZERO co-occurrences with de Pirou, Piron, or Probus/le Pruz!',
+        url: 'https://archive.org/details/chroniclesmemori01rica',
+        status: 'CRUSADE AUDIT'
+      },
+      {
+        id: 'essex_1218_1235', ring: 3, angle: 120, sector: 'east_england', year: 1235,
+        short: '1216–35 Bigod–Pirho / Essex Piro',
+        orthography: 'Reginaldus de Porho / de Pirho (1216 Framlingham w/ Simon Bigod); herede Willi de Pyro (1221 Earl Roger Bigod); Richard de Piro (1218); 3 gens Willelmus de Pyrho (1227–35)',
+        particle: 'de', region: 'Norfolk / Suffolk (Bigod Fee) / Essex / Aldgate',
+        source: 'Rot. Litt. Claus. I pp. 254b–255 (21 Mar 1216), p. 454 (23 Apr 1221); Essex FoF I pp. 51, 55; CPR Hen III II:155; CCR Hen III III:214',
+        quote: 'SMOKING GUN: RLC I:254b–255 & I:454 link 1166 Norfolk de Pirou (Bigod) → 1189–90 Pirnho → 1216 Framlingham de Porho/Pirho → 1221 Bigod de Pyro → 1227–35 de Pyrho into ONE continuous Bigod/Pirnhow fee!',
+        url: 'https://archive.org/details/rotuli-litterarum-clausarum-vol-1',
+        status: 'KEY PROOF'
+      },
+      {
+        id: 'rob_gascony_1254', ring: 3, angle: 194, sector: 'continental', year: 1253,
+        short: '11 Dec 1253 Bazas: Rob. de Pyrou/Peyrou',
+        orthography: 'Robert de Pyrou (CPR IV:262) / Roberto de Pyron (RG I:2295) / Roberto de Peyrou (Supp. p. xlvi) — witnessing for William de Mohun!',
+        particle: 'de (4 readings)', region: 'Bazas & Bayonne, Gascony (Laurencius/Barnabe/Bernardus de Piru 1293–1304)',
+        source: 'CPR Hen III IV:262 (11 Dec 1253, Bazas); Rôles Gascons I No. 2295 p. 298 & Supp. p. xlvi; Rôles Gascons III Nos. 2132, 4562, 4662; CPR Edw I III:235 (Geoffrey Seguini)',
+        quote: 'Witnessed Henry III\'s Gascon charter for William de Mohun alongside Roger le Bigod & Peter of Savoy! Shows genuine Gascon spelling drift (Pyrou/Pyron/Peyrou) + native Bayonne de Piru family; 0 Devon le Pruz in all Gascon Rolls (1242–1307).',
+        url: 'https://archive.org/details/patentrollsreig00unkngoog/page/262/mode/1up',
+        status: 'GASCONY AUDIT'
+      },
+
+      // RING 4 — 1256–1316 HIGH MEDIEVAL PEAK & PARTICLE CROSSINGS
+      {
+        id: 'w2p_1261', ring: 4, angle: -120, sector: 'devon_pruz', year: 1270,
+        short: '1254–70 Sir William II le/de Pruz',
+        orthography: 'Willelmo Probo de Giddeleghe (1259) · William le Pruz (1254–70) · William de Pruz (1261–2 Payhembury)',
+        particle: 'le / de / Probus', region: 'Gidleigh / Throwleigh / Holbeton / Payhembury',
+        source: 'CIPM I #740 (1270); Devon FoF I Nos. 475, 506, 554; Reg. Bronescombe pp. 93, 142 (1261 Tracy Lustleigh disproven)',
+        quote: 'High Sheriff of Devon (1269). Within 7 years the exact same knight is written Probo (Exeter), le Pruz (Exeter/Westminster), and de Pruz (Payhembury fine)!',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol1/pp231-242',
+        status: 'SCRIBAL DRIFT'
+      },
+      {
+        id: 'walter_devon_1284', ring: 4, angle: -92, sector: 'devon_pruz', year: 1284,
+        short: '1275–84 Walter le Pruz / Prus',
+        orthography: 'Walter le Pruz (1255–56 Chilthorne; 1275–76 Westraddon) · Walter Prus (26 Dec 1284 Rector of Gidleigh)',
+        particle: 'le / none', region: 'Westraddon & Gidleigh, Devon / Som.',
+        source: 'CIPM II #154 p. 99 (Mandeville of Marshwood); Reg. Quivil p. 345; Som. FoF I p. 171; EHR 44 (1233 Magister Walter le Pruz)',
+        quote: 'Direct Devon contemporary of 1285 London Walter de Piro — yet rooted in Devon/Somerset Mandeville-Luccombe-Gidleigh network, with zero overlap in London rolls.',
+        url: 'https://archive.org/details/registerswalter01hinggoog/page/345/mode/1up',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'w3p_de_pruz_1291', ring: 4, angle: -58, sector: 'devon_pruz', year: 1316,
+        short: '1284–1316 W. III & Hugh (de↔le Prus)',
+        orthography: 'William de (sic) Prouz / de Pruz (1291–95 Hemington); Hugo de Prus ↔ le Pruz (1284–86 Colyton); le Prouz alias Prutz (1316)',
+        particle: 'le ↔ de', region: 'Gidleigh / Lustleigh / Colyton / Hemington',
+        source: 'CIPM III #31 pp. 26–27; CCR Edw I III:237; Feudal Aids I:330 (Colyton); CIPM V #572 (1316, Robert son of Payn)',
+        quote: 'SMOKING GUN: Westminster Chancery clerks repeatedly wrote "de Prouz" / "de Pruz" / "de Prus" for the Devon le Prouz knights — proving distant-clerk particle drift!',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol3/pp15-30',
+        status: 'SCRIBAL DRIFT'
+      },
+      {
+        id: 'gatcombe_1305', ring: 4, angle: -76, sector: 'devon_pruz', year: 1306,
+        short: '1284–1306 Gatcombe (of Pomeroy)',
+        orthography: '1242 BoF II:791 (Cridie + Gatecumb\' + Dunneworth\' on SAME Berry Pomeroy folio) → 1284–1306 Hugo de Prus / Hugh Prouz holding Gatecoumbe (½ fee) of Henry de la Pomeray',
+        particle: 'de / bare', region: 'Gatcombe (Colyton), Devon — Honour of Berry Pomeroy',
+        source: 'Book of Fees Vol. II p. 791 (1242–43); Feudal Aids I:330, 364; CIPM Vol. IV #296 p. 201 (34 Edw I, 1305–06, Pomeroy IPM)',
+        quote: 'Direct Berry Pomeroy feudal triangulation: the exact Gatecumb\' ½ fee held by Robertus de Helihun in 1242 on the same Pomeroy folio as Willelmus Probus\'s Dunneworth\' passed to Hugh Prouz under Henry de la Pomeray!',
+        url: 'https://www.british-history.ac.uk/inquis-post-mortem/vol4/pp200-211',
+        status: '5TH CORRIDOR'
+      },
+      {
+        id: 'barnstaple_1309', ring: 4, angle: -34, sector: 'sw_pirou', year: 1309,
+        short: 'c. 1308–10 Robertus de Piro (Devon!)',
+        orthography: 'Robertus de Piro (acolyte, Archdeaconry of Barnstaple); 1298 Gilbertus Piro (Stoke Pero)',
+        particle: 'de / none', region: 'North/West Devon (Barnstaple) & Stoke Pero',
+        source: 'Register of Bishop Stapeldon fol. 219, p. 454 (c. 1308–10); 22 Mar 1298 Exmoor Perambulation (Rawle pp. 45–46); 1274–79 Dorset Ad de Pyro (RH I:102)',
+        quote: 'CRITICAL DISPROOF OF SIMPLE REGIONAL RULE: Even inside West/North Devon in 1308–10, an Exeter bishop\'s clerk STILL wrote "Robertus de Piro" right alongside 65+ "le Prouz" entries!',
+        url: 'https://archive.org/stream/registerofwalter00exetrich/registerofwalter00exetrich_djvu.txt',
+        status: 'KEY PROOF'
+      },
+      {
+        id: 'le_preus_1279', ring: 4, angle: 44, sector: 'pratellis_piron', year: 1279,
+        short: '1279 Johs le Preus (Great Tew!)',
+        orthography: 'Johs le Preus (Great Tew, Oxon) + Oxon Pirun/Pyron/Piron cluster alongside Petr\' Prus & Wills Prous',
+        particle: 'de → le!', region: 'Oxfordshire (Great Tew / Pyrton / Ewelme)',
+        source: 'Rotuli Hundredorum Vol. II, pp. 710, 756, 775, 811–822, 839, 861 (1279)',
+        quote: 'SMOKING GUN: The exact Great Tew manor held by Johannes de Preus (1235) & Radulfus de Preaus (1242) is scribed "Johs le Preus" in 1279 — proving a clerk flipped de→le on Préaux!',
+        url: 'https://archive.org/details/india.history.resource.74668/page/1058/mode/1up',
+        status: 'SCRIBAL DRIFT'
+      },
+      {
+        id: 'norfolk_pirar_1275', ring: 4, angle: 118, sector: 'east_england', year: 1276,
+        short: '1274–79 Rob de Piro ↔ Pirar\'',
+        orthography: 'Rob de Piro (Diss/Humbleyard) ↔ Rob de Pirar\' / Pyrar\' (Launditch/Greenhoe/Babergh); Wm. son of Sarah de Pirrowe (1289–91)',
+        particle: 'de', region: 'Norfolk / Suffolk / Essex (Ovington)',
+        source: 'Rotuli Hundredorum Vol. I pp. 435, 466, 482, 503, 518; Vol. II pp. 144, 146; Essex FoF II:67; Suffolk FoF p. 94',
+        quote: 'SMOKING GUN: The EXACT SAME Norfolk/Suffolk sub-escheator is scribed "Rob de Piro" in 2 hundreds and "Rob de Pirar\' / Pyrar\'" in 3 adjacent hundreds — proving de Pirariis → de Piro drift!',
+        url: 'https://archive.org/details/india.history.resource.74536/page/670/mode/1up',
+        status: 'SCRIBAL DRIFT'
+      },
+      {
+        id: 'walter_piro_1285', ring: 4, angle: 196, sector: 'continental', year: 1285,
+        short: '1285 Walter de Piro (London / Bordeaux)',
+        orthography: 'Walter de Piro (clerk to Queen Mother Eleanor of Provence); 1276 Willelmo de Prus (Flanders); 1297 Gerard de Pruz (Lynn)',
+        particle: 'de', region: 'London (Bordeaux/Gascon & Flemish/Prussian circles)',
+        source: 'London Letter-Book A fo. 41b (4 Aug 1285); London Eyre 1276 (LRS 12 No. 665: de Flandr\'); CPR Edw I III:300 (1297)',
+        quote: 'Appears ONLY ONCE in all English rolls (0 hits in CPR/CCR 1216–1307, Letter-Books B–E, Mayor\'s/Coroners Rolls), receiving 100 marks from Bordeaux merchants Godsalin Bonet & Geoffrey Segin.',
+        url: 'https://www.british-history.ac.uk/london-letter-books/vola/pp88-116',
+        status: 'DISAMBIGUATED'
+      },
+
+      // RING 5 — 1320–1428+ DOWNSTREAM CONSOLIDATION
+      {
+        id: 'devon_1346_1428', ring: 5, angle: -116, sector: 'devon_pruz', year: 1428,
+        short: '1332–1428 Devon Prous/Proutz → Sprouse',
+        orthography: 'Willelmus Prous (1346 Black Torrington); Hugh le Proutz (Colyton); John Prous of Chageford (1440) → Prowse → Sprouse',
+        particle: 'dropped → bare', region: 'West Devon / Chagford / Exeter → MD/TN',
+        source: 'Feudal Aids Vol. I pp. 313–488 (51 Devon hits, 0 Piro); Reg. Grandisson III; TNA CP 40/717 (1440); MSA Liber 1 f. 46 (1653)',
+        quote: 'Complete transition from le Pruz/le Prouz → Proutz/Prous/Prowes → Prowse → Sprouse. 51 Devon Feudal Aids entries vs. 0 in Essex, Herts, Suffolk, Cambs, Kent, and Norfolk.',
+        url: 'https://archive.org/details/inquisitionsasse01grea',
+        status: 'VERIFIED'
+      },
+      {
+        id: 'chagford_1333_1355', ring: 5, angle: -76, sector: 'devon_pruz', year: 1355,
+        short: '1333 Chagford & 1355 Pomeray Co-Debt',
+        orthography: '1333 John & William Prouz of Chaggeford + Robert atte Waye (CPR Pt II m. 6d p. 505); 4 July 1355 John Prouz & Nicholas de la Pomeray (10l. severally co-debtors, CCR 29 Edw III m. 24d p. 199)',
+        particle: 'bare (Prouz)', region: 'Chagford / Waye / Berry Pomeroy, Devon',
+        source: 'CPR Edw III Vol. II pp. 504–505 (m. 9d & m. 6d, correcting m. 30d); CPR Vol. V pp. 366, 439–440; CCR Edw III Vol. X p. 199 (m. 24d, correcting m. 12)',
+        quote: 'OCULARLY RESCUED: 1333 proves adult Chagford brothers John & William Prouz acting alongside Robert atte Waye; 4 July 1355 proves John Prouz & Nicholas de la Pomeray jointly bound as 10l. severally co-debtors at Westminster (NOT a loan from Pomeray)!',
+        url: 'https://archive.org/details/abd4709.0010.001.umich.edu/page/199/mode/1up',
+        status: 'NEWLY RESCUED'
+      },
+      {
+        id: 'norfolk_1428', ring: 5, angle: 136, sector: 'east_england', year: 1428,
+        short: '1428 Thome Piron (Diss, Norfolk)',
+        orthography: 'Thome Piron (juror, Diss Hundred, Norfolk); 0 Pruz/Prouz/Probus in East England Feudal Aids',
+        particle: 'none (Piron)', region: 'Diss Hundred, Norfolk',
+        source: 'Feudal Aids Vol. III p. 560 (12 June 1428); Vol. II (Essex/Herts: 0); Vol. V (Suffolk: 0)',
+        quote: 'Same Diss Hundred where 1274–79 RH recorded Rob de Piro. Confirms East England retained Piro/Pirho/Pirrowe/Piron with zero native le Pruz gentry lineage.',
+        url: 'https://archive.org/details/inquisitionsasse03grea',
+        status: 'VERIFIED'
+      }
+    ];
+
+    // Kinship / Lineage / Corridor edges
+    const EDGES = [
+      // Core MRCA -> Ring 1
+      { from: 'ydna_mrca', to: 'lessay_1080', type: 'solid', label: '14 July 1080 Lessay Pancarte Royal Assembly (CDF 919)' },
+      { from: 'lessay_1080', to: 'mortain_1086', type: 'corridor', label: 'Count Robert of Mortain co-signed 1080 Lessay Pancarte' },
+      { from: 'lessay_1080', to: 'ranulf_sen', type: 'solid', label: 'Roberti & Radulfi de Haia in CDF 919; CDF 921–923' },
+      { from: 'lessay_1080', to: 'eudo_rie', type: 'corridor', label: 'Eudonis de Ria filii Huberti & Huberti de Portu in CDF 919' },
+      { from: 'ydna_mrca', to: 'mortain_1086', type: 'dashed', label: 'Hypothetical pre-1158 Mortain conduit (unproved)' },
+      { from: 'ydna_mrca', to: 'ranulf_sen', type: 'solid', label: 'Turstin Haldup → Ranulf Seneschal' },
+      { from: 'ranulf_sen', to: 'mortain_1086', type: 'corridor', label: 'Seneschal to Count Robert of Mortain + 1120/1123 Count Stephen & Devon baronage' },
+      { from: 'ranulf_sen', to: 'pomeroy_1122', type: 'corridor', label: '1122 sole co-witness w/ Henry de la Pommeraye & 1123 Exeter Cathedral w/ Jocelyn de Pomeroy' },
+      { from: 'pomeroy_1122', to: 'dunneworth_1242', type: 'corridor', label: '1242 Book of Fees II:791 Berry Pomeroy folio (Dunneworth\', Cridie, Gatecumb\')' },
+      { from: 'pomeroy_1122', to: 'osbert_probus', type: 'corridor', label: 'Osbert Probus of Creedy inside Pomeroy/Helion complex' },
+      { from: 'torre_daccombe_1164', to: 'osbert_probus', type: 'solid', label: 'Torre Cartulary fo. 96 (Tavistock → Speke → Osberto Probo & Michael)' },
+      { from: 'dunneworth_1242', to: 'gatcombe_1305', type: 'corridor', label: 'Same 1242 Berry Pomeroy folio → 1305–06 Hugh Prouz at Gatecoumbe' },
+      { from: 'gatcombe_1305', to: 'chagford_1333_1355', type: 'corridor', label: 'Berry Pomeroy → 4 July 1355 John Prouz & Nicholas de la Pomeray (10l. severally co-debtors)' },
+      { from: 'w3p_de_pruz_1291', to: 'chagford_1333_1355', type: 'solid', label: 'Eastervale/Chagford branch → 1333 John & William Prouz of Chaggeford + Robert atte Waye' },
+      { from: 'osbert_prat', to: 'crusade_1191', type: 'solid', label: '4 Pratellis brothers on Richard I Third Crusade fleet (1189–92)' },
+      // Ring 1 -> Ring 2
+      { from: 'mortain_1086', to: 'osbert_gid', type: 'solid', label: '72s. 1d. Mortain fee-farm continuity' },
+      { from: 'osbert_gid', to: 'walter_willem_1212', type: 'dashed', label: 'Gidleigh local tenantry → Probus (1210–12)' },
+      { from: 'ranulf_sen', to: 'rob_piro_1161', type: 'solid', label: 'Pirou descendants in SW England' },
+      { from: 'ranulf_sen', to: 'chedzoy_1194', type: 'solid', label: 'Cotentin → Chedzoy (Mandeville/Mortain)' },
+      { from: 'eudo_rie', to: 'osbert_prat', type: 'dashed', label: 'Honour of Préaux (Upper Normandy)' },
+      { from: 'hamo_dap', to: 'hamo_piron', type: 'corridor', label: '1114 Curia Regis & Brian fitz Count → Saunderton' },
+      { from: 'ranulf_sen', to: 'east_1166', type: 'dashed', label: 'Disputed Pirou vs. Pirnhow (Norfolk) split' },
+      // Ring 2 -> Ring 3
+      { from: 'amiot_1194', to: 'dunneworth_1242', type: 'corridor', label: 'West Devon (Hartland ↔ Bradworthy)' },
+      { from: 'osbert_probus', to: 'walter_willem_1212', type: 'dashed', label: 'Early Devon Probus cluster' },
+      { from: 'walter_willem_1212', to: 'kideleg_1228', type: 'solid', label: 'Gidleigh Mortain succession' },
+      { from: 'walter_willem_1212', to: 'dunneworth_1242', type: 'solid', label: 'Same 1242 Willelmus Probus' },
+      { from: 'rob_piro_1161', to: 'stoke_1238', type: 'solid', label: 'Mohun/Bruton → Stoke Pero (1238)' },
+      { from: 'chedzoy_1194', to: 'tracy_norm_1203', type: 'solid', label: 'Cross-Channel Pirou kin' },
+      { from: 'chedzoy_1194', to: 'east_1198_1207', type: 'dashed', label: '0 title transfers; Brewer bench co-presence' },
+      { from: 'osbert_prat', to: 'preus_1242', type: 'solid', label: 'Osbert de Pratellis → sons (de Preus)' },
+      { from: 'east_1166', to: 'east_1198_1207', type: 'solid', label: 'Pirnhow / Ramsden continuity' },
+      { from: 'east_1198_1207', to: 'essex_1218_1235', type: 'solid', label: '3 gens de Pyrho / Essex de Piro' },
+      // Ring 3 -> Ring 4
+      { from: 'kideleg_1228', to: 'w2p_1261', type: 'solid', label: 'Father & son (1242 juniore)' },
+      { from: 'w2p_1261', to: 'w3p_de_pruz_1291', type: 'solid', label: '1270 IPM #740 (heir aged 25)' },
+      { from: 'kideleg_1228', to: 'walter_devon_1284', type: 'dashed', label: 'Collateral Devon/Somerset Walter' },
+      { from: 'stoke_1238', to: 'barnstaple_1309', type: 'corridor', label: 'SW de Pyro → 1298 Stoke Pero & 1309 Barnstaple' },
+      { from: 'preus_1242', to: 'le_preus_1279', type: 'solid', label: 'Great Tew manor (de Preus → le Preus)' },
+      { from: 'essex_1218_1235', to: 'norfolk_pirar_1275', type: 'corridor', label: 'East Anglian Pirrowe / Pirar\' pool' },
+      { from: 'rob_gascony_1254', to: 'walter_piro_1285', type: 'dashed', label: 'Gascon / Bordeaux Queen Eleanor orbit' },
+      // Ring 4 -> Ring 5
+      { from: 'w3p_de_pruz_1291', to: 'devon_1346_1428', type: 'solid', label: 'Devon Prouz → Prous → Prowse → Sprouse' },
+      { from: 'norfolk_pirar_1275', to: 'norfolk_1428', type: 'corridor', label: 'Diss Hundred Piro → Piron (1428)' }
+    ];
+
+    // Glowing 3D Scribal Drift & Cross-Charter Beams
+    const DRIFT_BEAMS = [
+      {
+        id: 'd1', from: 'osbert_prat', to: 'rob_piro_1161',
+        title: 'Montacute Cartulary No. 13 (SRS Vol. 8, p. 128, 1189–1199)',
+        tag: 'WITNESS CORRIDOR',
+        detail: 'Ingelram de Pratellis (son of Osbertus de Pratellis) did NOT witness a charter executed by Robert de Pirou himself; he witnessed Count John of Mortain\'s 1189–99 Ilchester confirmation charter confirming Robert de Piro\'s earlier gift of Melecumb to Montacute Priory.'
+      },
+      {
+        id: 'd2', from: 'walter_willem_1212', to: 'w3p_de_pruz_1291',
+        title: 'Devon Scribal Flip: Probus ↔ le Pruz ↔ de Pruz / de Prouz (1210–1295)',
+        tag: 'PARTICLE FLIP (le ↔ de)',
+        detail: 'Exchequer clerks wrote Walterus/Willelmus Probus (1210–12, Red Book II:559; BoF I:98), while Chancery clerks wrote William de Pruz (1261–2 Payhembury; 1294–95 Hautmoster CCR III:237), William de [sic] Prouz (1291–92 CIPM III:31), and Hugo de Prus alongside Hugo le Pruz (1284–86 Colyton FA I:330).'
+      },
+      {
+        id: 'd3', from: 'preus_1242', to: 'le_preus_1279',
+        title: 'Great Tew (Oxon.) Flip: de Pratellis → de Preus (1235) → Johs le Preus (1279)',
+        tag: 'PARTICLE FLIP (de → le)',
+        detail: 'On the exact same Oxfordshire manor of Great Tew (Magna Tiwa), Osbertus de Pratellis\'s heirs shifted from de Preus (BoF I:447) & de Preaus (BoF II:820) to "Johs le Preus" in 1279 (Rotuli Hundredorum II:861) — proving clerks could switch de to le on a Norman toponym!'
+      },
+      {
+        id: 'd4', from: 'east_1166', to: 'norfolk_pirar_1275',
+        title: 'East Anglian Convergence: Pirnho → Pirho → Pirou & de Pirariis → de Piro',
+        tag: 'TOPONYM COLLAPSE',
+        detail: 'In 1189–90 (1 Ric I p. 55) Willelmi de Pirnho anchors East Anglian de Pirho/Pirou/Pirrowe to Pirnhow (Norfolk), while in 1274–79 (RH I:435–518, II:144–146) the exact same Norfolk/Suffolk sub-escheator is scribed "Rob de Piro" in Diss/Humbleyard and "Rob de Pirar\' / Pyrar\'" in Launditch, Greenhoe & Babergh.'
+      },
+      {
+        id: 'd5', from: 'walter_devon_1284', to: 'walter_piro_1285',
+        title: '1275–85 Comparison: Devon Walter le Pruz / Prus vs. London Walter de Piro',
+        tag: 'FALSE HOMONYM BRIDGE',
+        detail: 'Zero shared tenure or court overlap: Devon Walter le Pruz (Westraddon 1275) & Walter Prus (Gidleigh Rector 1284) belong to the Devon Mandeville/Gidleigh circle, whereas 1285 Walter de Piro appears once in England receiving 100 marks for Queen Eleanor of Provence from Bordeaux merchants.'
+      }
+    ];
+
+    const REGIONAL_STATS = [
+      {
+        corpus: 'Red Book (1166–1212) & Book of Fees (1198–1255)',
+        westPruz: 3, westPiro: 3, eastPruz: 0, eastPiro: 3,
+        note: '100% of Probus entries (3/3) are in Devon (incl. 1210–12 Walterus Probus, Red Book II:559); East England has 0 Probus/Pruz.'
+      },
+      {
+        corpus: 'County Feet of Fines (Devon I vs. Norfolk/Suffolk/Essex/Cambs)',
+        westPruz: 6, westPiro: 0, eastPruz: 0, eastPiro: 9,
+        note: 'Devon/Som. fines are 100% Pruz/Prouz/de Pruz (1228–62); East England fines (1182–1485) are 100% de Pirho/Piro/Pyro/Pirrowe.'
+      },
+      {
+        corpus: 'Rotuli Hundredorum (1274–79) & CIPM Vols. I–VII (1236–1336)',
+        westPruz: 18, westPiro: 1, eastPruz: 0, eastPiro: 11,
+        note: '0 secular Pruz/Probus across all 7 CIPM vols. in East England; Norfolk/Suffolk RH collapses Rob de Pirar\' into Rob de Piro.'
+      },
+      {
+        corpus: 'Feudal Aids (1284–1428: Devon vs. Essex/Herts/Norfolk/Suffolk/Kent/Cambs)',
+        westPruz: 51, westPiro: 0, eastPruz: 0, eastPiro: 1,
+        note: '51 Devon entries (le Prouz, de Prus, Proutz, Prous, Prowes) vs. 0 across all six East England counties (only 1428 Norfolk Thome Piron).'
+      },
+      {
+        corpus: 'Exeter Registers (1257–1369) vs. London Letter-Books/Mayor/Coroners (1275–1378)',
+        westPruz: 65, westPiro: 1, eastPruz: 0, eastPiro: 1,
+        note: 'Devon has 65+ Probus/le Prouz PLUS 1 late North/West Devon Robertus de Piro (c. 1309); London has 0 native English Pruz & 1 Bordeaux-linked Walter de Piro (1285).'
+      }
+    ];
+
+    // =========================================================================
+    // 2. THEME-AWARE COLOR PALETTE (LIVE SYNC WITH THEMECHANGE)
+    // =========================================================================
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (name, fb) => (cs.getPropertyValue(name) || '').trim() || fb;
+      const isLight = document.documentElement.classList.contains('light');
+      return {
+        isLight,
+        bg: v('--background', isLight ? '#f8fafc' : '#0b1120'),
+        card: v('--card', isLight ? '#ffffff' : '#111827'),
+        fg: v('--foreground', isLight ? '#0f172a' : '#e2e8f0'),
+        muted: v('--muted-foreground', isLight ? '#475569' : '#94a3b8'),
+        border: v('--border', isLight ? '#cbd5e1' : '#334155'),
+        primary: v('--primary', '#38bdf8'),
+        success: v('--success', '#22c55e'),
+        warning: v('--warning', '#f59e0b'),
+        error: v('--error', '#ef4444'),
+        chart1: v('--chart-1', '#06b6d4'),
+        chart2: v('--chart-2', '#3b82f6'),
+        chart3: v('--chart-3', '#a855f7'),
+        chart4: v('--chart-4', '#f59e0b'),
+        chart5: v('--chart-5', '#f43f5e')
+      };
+    }
+
+    function sectorColor(sector, pal) {
+      if (sector === 'core') return pal.primary;
+      if (sector === 'devon_pruz') return pal.chart1;
+      if (sector === 'sw_pirou') return pal.chart2;
+      if (sector === 'pratellis_piron') return pal.chart3;
+      if (sector === 'east_england') return pal.chart4;
+      if (sector === 'continental') return pal.chart5;
+      return pal.primary;
+    }
+
+    // =========================================================================
+    // 3. 3D HOLOGRAPHIC PERSPECTIVE PROJECTION ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('holoCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let state = {
+      yaw: -0.48,
+      pitch: 0.62,
+      targetYaw: -0.48,
+      targetPitch: 0.62,
+      zoom: 1.0,
+      targetZoom: 1.0,
+      autoOrbit: true,
+      showMrca: true,
+      showTriang: true,
+      activeTriangle: 't2',
+      showDrift: true,
+      showLabels: true,
+      activeSector: 'all',
+      maxYear: 1428,
+      selectedId: 'walter_willem_1212',
+      hoverId: null,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      time: 0,
+      projected: []
+    };
+
+    const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+    function getNode3D(node) {
+      const r = RING_RADII[node.ring];
+      const rad = (node.angle * Math.PI) / 180;
+      return {
+        x: Math.cos(rad) * r,
+        y: Math.sin(rad) * r,
+        z: RING_Z[node.ring]
+      };
+    }
+
+    function project3D(pt, w, h) {
+      const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+      const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+
+      // Rotate around Z (orbit yaw on fan plane)
+      const x1 = pt.x * cosY - pt.y * sinY;
+      const y1 = pt.x * sinY + pt.y * cosY;
+      const z1 = pt.z;
+
+      // Tilt around X (pitch)
+      const y2 = y1 * cosP - z1 * sinP;
+      const z2 = y1 * sinP + z1 * cosP;
+
+      const fov = 780;
+      const dist = 760 / state.zoom;
+      const scale = fov / Math.max(140, dist - z2);
+      return {
+        sx: w * 0.5 + x1 * scale,
+        sy: h * 0.52 + y2 * scale,
+        depth: z2,
+        scale
+      };
+    }
+
+    function isNodeVisible(n) {
+      if (n.year > state.maxYear) return false;
+      if (state.activeSector === 'all') return true;
+      return n.sector === 'core' || n.sector === state.activeSector;
+    }
+
+    function drawHexOrArc(cx, cy, r, a1, a2, z, w, h, strokeStyle, fillStyle, lineWidth, dashed) {
+      const steps = 40;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const a = a1 + ((a2 - a1) * i) / steps;
+        const p = project3D({ x: Math.cos(a) * r, y: Math.sin(a) * r, z }, w, h);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (strokeStyle) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth || 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawSectorWedge(rIn, rOut, aDeg1, aDeg2, zIn, zOut, w, h, color, alpha) {
+      const a1 = (aDeg1 * Math.PI) / 180;
+      const a2 = (aDeg2 * Math.PI) / 180;
+      const steps = 18;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const a = a1 + ((a2 - a1) * i) / steps;
+        const p = project3D({ x: Math.cos(a) * rOut, y: Math.sin(a) * rOut, z: zOut }, w, h);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const a = a1 + ((a2 - a1) * i) / steps;
+        const p = project3D({ x: Math.cos(a) * rIn, y: Math.sin(a) * rIn, z: zIn }, w, h);
+        ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.closePath();
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = Math.min(0.65, alpha * 2.8);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width;
+      const h = rect.height;
+      const pal = getThemeColors();
+
+      // Update legend dots
+      document.getElementById('leg1').style.background = pal.chart1;
+      document.getElementById('leg2').style.background = pal.chart2;
+      document.getElementById('leg3').style.background = pal.chart3;
+      document.getElementById('leg4').style.background = pal.chart4;
+      document.getElementById('leg5').style.background = pal.chart5;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle holographic base radial aura
+      const aura = ctx.createRadialGradient(w * 0.5, h * 0.52, 16, w * 0.5, h * 0.52, Math.min(w, h) * 0.54);
+      aura.addColorStop(0, pal.isLight ? 'rgba(56,189,248,0.10)' : 'rgba(56,189,248,0.16)');
+      aura.addColorStop(0.55, pal.isLight ? 'rgba(99,102,241,0.04)' : 'rgba(59,130,246,0.06)');
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. Draw Holographic Fan Wedges (5 Regional Sectors across Rings 1..5)
+      const sectorKeys = ['devon_pruz', 'sw_pirou', 'pratellis_piron', 'east_england', 'continental'];
+      for (const sk of sectorKeys) {
+        const sDef = SECTORS[sk];
+        const col = sectorColor(sk, pal);
+        const emphasized = state.activeSector === 'all' || state.activeSector === sk;
+        const baseAlpha = emphasized ? (pal.isLight ? 0.08 : 0.11) : 0.025;
+        drawSectorWedge(RING_RADII[1] - 18, RING_RADII[5] + 20, sDef.angleRange[0], sDef.angleRange[1], RING_Z[1], RING_Z[5], w, h, col, baseAlpha);
+
+        // Sector rim label
+        const midAng = (((sDef.angleRange[0] + sDef.angleRange[1]) / 2) * Math.PI) / 180;
+        const lp = project3D({ x: Math.cos(midAng) * (RING_RADII[5] + 34), y: Math.sin(midAng) * (RING_RADII[5] + 34), z: RING_Z[5] }, w, h);
+        ctx.save();
+        ctx.globalAlpha = emphasized ? 0.92 : 0.25;
+        ctx.font = '700 11px system-ui, sans-serif';
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.fillText(sDef.label, lp.sx, lp.sy);
+        ctx.restore();
+      }
+
+      // 2. Concentric Chronological Rings (Holographic Z-Strata)
+      const ringLabels = ['c. 850–1050', '1080–1130', '1140–1199', '1200–1255', '1256–1316', '1320–1428'];
+      for (let i = 1; i < RING_RADII.length; i++) {
+        ctx.save();
+        ctx.globalAlpha = pal.isLight ? 0.32 : 0.28;
+        drawHexOrArc(0, 0, RING_RADII[i], 0, Math.PI * 2, RING_Z[i], w, h, pal.border, null, 1, false);
+        ctx.restore();
+
+        // Ring year tick at angle -156°
+        const tp = project3D({ x: Math.cos(-2.72) * RING_RADII[i], y: Math.sin(-2.72) * RING_RADII[i], z: RING_Z[i] }, w, h);
+        ctx.save();
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillStyle = pal.muted;
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(ringLabels[i], tp.sx, tp.sy - 3);
+        ctx.restore();
+      }
+
+      // 3. Optional MRCA Horizon Rings (3 Pulsing Holographic Halos)
+      if (state.showMrca) {
+        const pulse = 0.55 + 0.35 * Math.sin(state.time * 2.2);
+        // Horizon 3: Pre-Conquest Cotentin Baronial Horizon (c. 942-1080) around Core
+        ctx.save();
+        ctx.globalAlpha = 0.45 + 0.3 * pulse;
+        drawHexOrArc(0, 0, 36, 0, Math.PI * 2, RING_Z[0], w, h, pal.primary, null, 2.2, false);
+        ctx.restore();
+
+        // Horizon 2: Cotentin Conduit MRCA (c. 1050-1116) around Ring 1
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        drawHexOrArc(0, 0, RING_RADII[1], 0, Math.PI * 2, RING_Z[1] + 6, w, h, pal.warning, null, 1.8, true);
+        ctx.restore();
+
+        // Horizon 1: Proved Documentary Devon MRCA (1210-1212) arc over Devon sector at Ring 3
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        drawHexOrArc(0, 0, RING_RADII[3], (-142 * Math.PI) / 180, (-52 * Math.PI) / 180, RING_Z[3] + 8, w, h, pal.success, null, 2.6, false);
+        ctx.restore();
+      }
+
+      // 4. Vertical Holographic Z-Axis Pillar from Apex Core
+      const topAxis = project3D({ x: 0, y: 0, z: RING_Z[0] + 44 }, w, h);
+      const botAxis = project3D({ x: 0, y: 0, z: RING_Z[5] - 28 }, w, h);
+      ctx.save();
+      const axisGrad = ctx.createLinearGradient(topAxis.sx, topAxis.sy, botAxis.sx, botAxis.sy);
+      axisGrad.addColorStop(0, pal.primary);
+      axisGrad.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.strokeStyle = axisGrad;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(topAxis.sx, topAxis.sy);
+      ctx.lineTo(botAxis.sx, botAxis.sy);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4b. 3D Holographic Cartulary Inheritance Triangulation Polygons
+      if (state.showTriang) {
+        for (const tri of CARTULARY_TRIANGLES) {
+          const verts = tri.verts.map(id => nodeById[id]);
+          if (verts.some(v => !v || !isNodeVisible(v))) continue;
+          const pts = verts.map(v => project3D(getNode3D(v), w, h));
+          const isAct = state.activeTriangle === tri.id;
+          const col = tri.colorKey === 'chart1' ? pal.chart1
+            : tri.colorKey === 'chart2' ? pal.chart2
+            : tri.colorKey === 'chart3' ? pal.chart3
+            : tri.colorKey === 'chart4' ? pal.chart4
+            : tri.colorKey === 'success' ? pal.success : pal.primary;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pts[0].sx, pts[0].sy);
+          ctx.lineTo(pts[1].sx, pts[1].sy);
+          ctx.lineTo(pts[2].sx, pts[2].sy);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.globalAlpha = isAct ? (pal.isLight ? 0.22 : 0.28) : (pal.isLight ? 0.06 : 0.09);
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = isAct ? 0.95 : 0.42;
+          ctx.lineWidth = isAct ? 2.4 : 1.2;
+          if (!isAct) ctx.setLineDash([4, 3]);
+          ctx.stroke();
+
+          if (isAct) {
+            const cx = (pts[0].sx + pts[1].sx + pts[2].sx) / 3;
+            const cy = (pts[0].sy + pts[1].sy + pts[2].sy) / 3;
+            ctx.setLineDash([]);
+            ctx.font = '700 10.5px ui-monospace, monospace';
+            const tag = `△ ${tri.shortLabel}`;
+            const tw = ctx.measureText(tag).width;
+            ctx.fillStyle = pal.card;
+            ctx.globalAlpha = 0.92;
+            ctx.fillRect(cx - tw / 2 - 5, cy - 9, tw + 10, 16);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx - tw / 2 - 5, cy - 9, tw + 10, 16);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 1;
+            ctx.textAlign = 'center';
+            ctx.fillText(tag, cx, cy + 3);
+          }
+          ctx.restore();
+        }
+      }
+
+      // 5. Lineage & Corridor Edges
+      for (const e of EDGES) {
+        const na = nodeById[e.from];
+        const nb = nodeById[e.to];
+        if (!na || !nb || !isNodeVisible(na) || !isNodeVisible(nb)) continue;
+        const pa3 = getNode3D(na);
+        const pb3 = getNode3D(nb);
+        const pa = project3D(pa3, w, h);
+        const pb = project3D(pb3, w, h);
+        const isFocus = state.selectedId === e.from || state.selectedId === e.to;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.lineTo(pb.sx, pb.sy);
+        if (e.type === 'dashed') {
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = pal.warning;
+          ctx.globalAlpha = isFocus ? 0.9 : 0.42;
+          ctx.lineWidth = isFocus ? 2 : 1.2;
+        } else if (e.type === 'corridor') {
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = pal.primary;
+          ctx.globalAlpha = isFocus ? 0.85 : 0.4;
+          ctx.lineWidth = isFocus ? 2 : 1.1;
+        } else {
+          ctx.strokeStyle = sectorColor(nb.sector, pal);
+          ctx.globalAlpha = isFocus ? 0.95 : 0.55;
+          ctx.lineWidth = isFocus ? 2.4 : 1.5;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Animated 3D Scribal Drift & Witness Beams (Curved Holographic Arcs)
+      if (state.showDrift) {
+        for (const b of DRIFT_BEAMS) {
+          const na = nodeById[b.from];
+          const nb = nodeById[b.to];
+          if (!na || !nb || !isNodeVisible(na) || !isNodeVisible(nb)) continue;
+          const pa3 = getNode3D(na);
+          const pb3 = getNode3D(nb);
+          const mid3 = {
+            x: (pa3.x + pb3.x) * 0.5,
+            y: (pa3.y + pb3.y) * 0.5,
+            z: Math.max(pa3.z, pb3.z) + 74
+          };
+          const pa = project3D(pa3, w, h);
+          const pb = project3D(pb3, w, h);
+          const pm = project3D(mid3, w, h);
+          const beamCol = b.id === 'd5' ? pal.error : pal.warning;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pa.sx, pa.sy);
+          ctx.quadraticCurveTo(pm.sx, pm.sy, pb.sx, pb.sy);
+          ctx.strokeStyle = beamCol;
+          ctx.globalAlpha = 0.72;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+
+          // Traveling holographic pulse bead along quadratic Bezier
+          const t = ((state.time * 0.28) + (b.id.charCodeAt(1) * 0.21)) % 1;
+          const bx = (1 - t) * (1 - t) * pa.sx + 2 * (1 - t) * t * pm.sx + t * t * pb.sx;
+          const by = (1 - t) * (1 - t) * pa.sy + 2 * (1 - t) * t * pm.sy + t * t * pb.sy;
+          ctx.setLineDash([]);
+          ctx.fillStyle = beamCol;
+          ctx.globalAlpha = 0.95;
+          ctx.beginPath();
+          ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 7. Project & Depth-Sort Visible Nodes (Painter's Algorithm)
+      const visible = NODES.filter(isNodeVisible);
+      document.getElementById('nodeCountBadge').textContent = `${visible.length} / ${NODES.length}`;
+
+      const projected = visible.map(node => {
+        const p3 = getNode3D(node);
+        const p2 = project3D(p3, w, h);
+        return { node, p3, ...p2 };
+      }).sort((a, b) => a.depth - b.depth);
+      state.projected = projected;
+
+      for (const item of projected) {
+        const { node, sx, sy, scale } = item;
+        const col = sectorColor(node.sector, pal);
+        const isSel = node.id === state.selectedId;
+        const isHov = node.id === state.hoverId;
+        const rBase = node.ring === 0 ? 11 : (node.status === 'NEW FIND' || node.status === 'KEY PROOF' ? 7.5 : 6);
+        const r = Math.max(4, rBase * scale * 0.96);
+
+        // Holographic drop-stem down to base Z-plane
+        const stemBase = project3D({ x: item.p3.x, y: item.p3.y, z: RING_Z[5] }, w, h);
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = isSel ? 0.55 : 0.16;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(stemBase.sx, stemBase.sy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Glow halo
+        ctx.save();
+        const glow = ctx.createRadialGradient(sx, sy, r * 0.2, sx, sy, r * (isSel ? 3.4 : 2.3));
+        glow.addColorStop(0, col);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = isSel ? 0.55 : (isHov ? 0.4 : 0.24);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * (isSel ? 3.4 : 2.3), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Core sphere
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = isSel ? 2.5 : 1.2;
+        ctx.strokeStyle = isSel ? pal.fg : pal.card;
+        ctx.stroke();
+
+        // Selection reticle
+        if (isSel) {
+          ctx.strokeStyle = pal.fg;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.arc(sx, sy, r + 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Node Label
+        if (state.showLabels || isSel || isHov) {
+          ctx.save();
+          ctx.font = `${isSel || isHov ? '700 11.5px' : '500 10.5px'} system-ui, sans-serif`;
+          const text = node.short;
+          const tw = ctx.measureText(text).width;
+          const lx = sx + r + 5;
+          const ly = sy + 3.5;
+
+          // Subtle pill backing for legibility in both light and dark modes
+          ctx.fillStyle = pal.card;
+          ctx.globalAlpha = isSel || isHov ? 0.92 : 0.72;
+          ctx.fillRect(lx - 3, ly - 10, tw + 6, 13);
+
+          ctx.globalAlpha = isSel || isHov ? 1 : 0.88;
+          ctx.fillStyle = isSel ? pal.primary : pal.fg;
+          ctx.fillText(text, lx, ly);
+          ctx.restore();
+        }
+      }
+
+      // HUD telemetry
+      const yawDeg = Math.round(((state.yaw * 180) / Math.PI) % 360);
+      const pitchDeg = Math.round((state.pitch * 180) / Math.PI);
+      document.getElementById('hudTelemetry').textContent =
+        `Yaw: ${yawDeg}° · Pitch: ${pitchDeg}° · Zoom: ${state.zoom.toFixed(2)}×`;
+    }
+
+    // Animation loop
+    let lastTs = 0;
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      state.time += dt;
+      if (state.autoOrbit && !state.dragging) {
+        state.targetYaw += dt * 0.14;
+      }
+      state.yaw += (state.targetYaw - state.yaw) * 0.12;
+      state.pitch += (state.targetPitch - state.pitch) * 0.12;
+      state.zoom += (state.targetZoom - state.zoom) * 0.14;
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 4. INSPECTOR & LOWER ANALYTICS RENDERING
+    // =========================================================================
+    function renderInspector(id) {
+      const n = nodeById[id] || NODES[0];
+      const pal = getThemeColors();
+      const s = SECTORS[n.sector];
+      const badge = document.getElementById('insBadge');
+      badge.textContent = n.status;
+
+      document.getElementById('inspectorBody').innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${sectorColor(n.sector, pal)}"></span>
+            <span class="font-semibold text-[var(--muted-foreground)]">${s.label}</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">${n.short}</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Date / Horizon</div>
+            <div class="font-mono font-bold text-[var(--foreground)]">${n.year} AD</div>
+          </div>
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Prefix / Particle</div>
+            <div class="font-mono font-bold text-[var(--primary)]">${n.particle}</div>
+          </div>
+        </div>
+        <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="text-[var(--muted-foreground)] font-semibold">Exact Manuscript Orthography</div>
+          <div class="font-mono text-[var(--code-foreground)] break-words">${n.orthography}</div>
+        </div>
+        <div>
+          <span class="font-semibold text-[var(--foreground)]">Geography:</span>
+          <span class="text-[var(--muted-foreground)]">${n.region}</span>
+        </div>
+        <div>
+          <span class="font-semibold text-[var(--foreground)]">Primary Source:</span>
+          <span class="text-[var(--muted-foreground)]">${n.source}</span>
+        </div>
+        <blockquote class="p-2.5 rounded bg-[var(--background)] border-l-2 border-[var(--primary)] text-[var(--muted-foreground)]">
+          ${n.quote}
+        </blockquote>
+        <div class="pt-1">
+          <a href="${n.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[var(--link)] hover:underline">
+            Open Primary Archival Record &rarr;
+          </a>
+        </div>
+      `;
+    }
+
+    function renderRegionalBars() {
+      const pal = getThemeColors();
+      const container = document.getElementById('regionalBars');
+      container.innerHTML = REGIONAL_STATS.map(row => {
+        const maxVal = Math.max(1, row.westPruz + row.westPiro, row.eastPruz + row.eastPiro);
+        const wPruzPct = Math.round((row.westPruz / Math.max(1, row.westPruz + row.westPiro)) * 100);
+        const wPiroPct = 100 - wPruzPct;
+        const eTotal = row.eastPruz + row.eastPiro;
+        const ePruzPct = eTotal ? Math.round((row.eastPruz / eTotal) * 100) : 0;
+        const ePiroPct = eTotal ? 100 - ePruzPct : 0;
+
+        return `
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-[var(--foreground)]">${row.corpus}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">
+                SW: <strong style="color:${pal.chart1}">${row.westPruz} Pruz</strong> / <strong style="color:${pal.chart2}">${row.westPiro} Piro</strong>
+                &nbsp;|&nbsp;
+                East: <strong style="color:${pal.chart1}">${row.eastPruz} Pruz</strong> / <strong style="color:${pal.chart4}">${row.eastPiro} Piro/Pirho</strong>
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-0.5">West Devon &amp; Southwest</div>
+                <div class="h-2.5 rounded-full overflow-hidden flex bg-[var(--secondary)]">
+                  <div style="width:${wPruzPct}%; background:${pal.chart1}" title="SW Probus/Pruz"></div>
+                  <div style="width:${wPiroPct}%; background:${pal.chart2}" title="SW de Piro/Pirou"></div>
+                </div>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-0.5">East England (Norfolk / Suffolk / Essex / Herts / Cambs / Kent / London)</div>
+                <div class="h-2.5 rounded-full overflow-hidden flex bg-[var(--secondary)]">
+                  <div style="width:${ePruzPct}%; background:${pal.chart1}" title="East Pruz"></div>
+                  <div style="width:${ePiroPct}%; background:${pal.chart4}" title="East Pirho/Piro/Pirar'"></div>
+                </div>
+              </div>
+            </div>
+            <div class="text-[var(--muted-foreground)]">${row.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDriftList() {
+      const container = document.getElementById('driftList');
+      container.innerHTML = DRIFT_BEAMS.map(b => `
+        <button data-node="${b.to}" class="drift-card w-full text-left p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--foreground)]">${b.title}</span>
+            <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${b.tag}</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${b.detail}</p>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.drift-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nid = btn.getAttribute('data-node');
+          selectNode(nid);
+        });
+      });
+    }
+
+    function selectNode(id) {
+      state.selectedId = id;
+      const n = nodeById[id];
+      if (n && n.ring > 0) {
+        state.autoOrbit = false;
+        document.getElementById('chkAutoOrbit').checked = false;
+        // Gently rotate fan to bring selected node toward front
+        state.targetYaw = ((-n.angle + 90) * Math.PI) / 180;
+      }
+      renderInspector(id);
+    }
+
+    // =========================================================================
+    // 5. POINTER / WHEEL / BUTTON CONTROLS
+    // =========================================================================
+    canvas.addEventListener('pointerdown', e => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      if (state.dragging) {
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.targetYaw += dx * 0.008;
+        state.targetPitch = Math.max(-0.2, Math.min(1.48, state.targetPitch + dy * 0.007));
+        if (Math.abs(dx) + Math.abs(dy) > 2) {
+          state.autoOrbit = false;
+          document.getElementById('chkAutoOrbit').checked = false;
+        }
+        return;
+      }
+
+      // Hover hit test
+      let hit = null;
+      for (let i = state.projected.length - 1; i >= 0; i--) {
+        const p = state.projected[i];
+        const dist = Math.hypot(p.sx - mx, p.sy - my);
+        if (dist <= 15) { hit = p.node.id; break; }
+      }
+      state.hoverId = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'grab';
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      if (!state.dragging) return;
+      state.dragging = false;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      for (let i = state.projected.length - 1; i >= 0; i--) {
+        const p = state.projected[i];
+        if (Math.hypot(p.sx - mx, p.sy - my) <= 16) {
+          selectNode(p.node.id);
+          break;
+        }
+      }
+    });
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      state.targetZoom = Math.max(0.55, Math.min(2.1, state.targetZoom * factor));
+    }, { passive: false });
+
+    // Sector filter pills
+    document.querySelectorAll('#sectorFilters .sector-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sectorFilters .sector-pill').forEach(b => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        state.activeSector = btn.getAttribute('data-sector');
+      });
+    });
+
+    // Checkboxes & slider
+    document.getElementById('chkAutoOrbit').addEventListener('change', e => { state.autoOrbit = e.target.checked; });
+    document.getElementById('chkMrca').addEventListener('change', e => { state.showMrca = e.target.checked; });
+    document.getElementById('chkTriang').addEventListener('change', e => { state.showTriang = e.target.checked; });
+    document.getElementById('chkDrift').addEventListener('change', e => { state.showDrift = e.target.checked; });
+    document.getElementById('chkLabels').addEventListener('change', e => { state.showLabels = e.target.checked; });
+    document.getElementById('yearSlider').addEventListener('input', e => {
+      state.maxYear = Number(e.target.value);
+      document.getElementById('yearReadout').textContent = `≤ ${state.maxYear} AD`;
+    });
+
+    const CARTULARY_TRIANGLES = [
+      {
+        id: 't1', shortLabel: 'Lessay Pancarte (1080–1126)', colorKey: 'primary',
+        verts: ['lessay_1080', 'ranulf_sen', 'mortain_1086'],
+        focusNode: 'lessay_1080',
+        cartulary: 'Lessay Abbey Cartulary & 1080 Pancarte (CDF 919, 921, 923; GC XI)',
+        verdict: 'PROVED COTENTIN SUCCESSION',
+        chain: 'Turstin Haldup → Eudo au Capel (d. 1098 s.p.) & Ranulf Seneschal of Count Robert of Mortain → Robert de la Haye (filius Ranulfi, nepos Eudonis) ratifying William & Richard de Pirou\'s Lessay gifts.'
+      },
+      {
+        id: 't2', shortLabel: 'Berry Pomeroy (1086–1355)', colorKey: 'success',
+        verts: ['pomeroy_1122', 'dunneworth_1242', 'chagford_1333_1355'],
+        focusNode: 'pomeroy_1122',
+        cartulary: '5th Corridor: Berry Pomeroy Honour (RRAN II:1339/1391 → BoF II:791 → CIPM IV #296 → CCR X:199)',
+        verdict: 'VERIFIED 270-YR CORRIDOR',
+        chain: '1086 Ralph de Pomeroy (Cridia/Bravordina; Gatecumb = Ansger cook, added pre-1166) → 1122–31 Pirou & La Haye co-attesting w/ Pomeroy (+ 1125 Buzun CDF 1455, 1185 Bardulf, 1235 Tregeny/Elerky) (0 Pirou×Pomeroy marriages; 1166 Carta has 0 Pirou/Probus) → 1198–99 Bradworthy→Brewer & 1242 BoF II:791 (Willelmus Probus at Dunneworth\' → 1303–46 Horton) → 1284–1306 Hugh Prouz at Gatecoumbe (via Helion marriage) → 4 July 1355 John Prouz & Nicholas de la Pomeray (10l. severally co-debtors).'
+      },
+      {
+        id: 't3', shortLabel: 'Torre Abbey fo. 96 (1159–1245)', colorKey: 'chart1',
+        verts: ['torre_daccombe_1164', 'osbert_probus', 'osbert_gid'],
+        focusNode: 'torre_daccombe_1164',
+        cartulary: 'Torre Abbey Cartulary fo. 96 (TNA E 164/19; Pole p. 236; TDA 18 & 27; Devon FoF I:360)',
+        verdict: 'FATHER UNNAMED (pater eor.)',
+        chain: 'Tavistock Abbey (1086 Grento) → 1159/64 William lord of Willa (bro. Osbert Clerk) & Nicholas of Daccombe → William de Tribus Minetis → Richard & William le Espeke (£30 bond) → Osberto Probo & Michael (pater eor. unnamed; bro. William to Jerusalem) → 1239 Jordan de Daccombe → Torre Abbey. Echoed by 1184–85 Osbertus de Giddelega beside Herueus de Helyon.'
+      },
+      {
+        id: 't4', shortLabel: 'Montacute / Athelney (1140–1200)', colorKey: 'chart2',
+        verts: ['rob_piro_1161', 'chedzoy_1194', 'osbert_prat'],
+        focusNode: 'chedzoy_1194',
+        cartulary: 'Montacute Nos. 11 & 13 · Bruton No. 105 · Athelney No. 33 (SRS 8 & 14; TNA DL 25/200–201)',
+        verdict: 'CHEDZOY → MONTAGU (NOT PRUZ)',
+        chain: 'Alexander de Pirou m. Alice (widow of Richard de Montagu) → William de Pirou of Chedzoy (1194–95) → Richard de Pirou leased Chedzoy to Baron William Brewer (title passed to Montagu). Ingelram de Pratellis witnessed Count John\'s Ilchester confirmation (Montacute No. 13) of Robert de Piro\'s Melecumb.'
+      },
+      {
+        id: 't5', shortLabel: 'Aldgate & Bigod–Pirnhow (1166–1325)', colorKey: 'chart4',
+        verts: ['east_1166', 'east_1198_1207', 'essex_1218_1235'],
+        focusNode: 'essex_1218_1235',
+        cartulary: 'Holy Trinity Aldgate (LRS 7 Nos. 1004, 1020) · Ancient Deeds A.1746–70, A.1029 · RLC I:254b, 454',
+        verdict: 'SEPARATE EAST ANGLIA POOL',
+        chain: 'Roger de Pyro/Pirou (1175) & Yda Triket → son & grandson William de Piro/Pyrho (1192–1227, Bromley/Braughing) → 1316–25 William de Piro & William de Bordesden (NEVER Richard), alongside Earl Bigod\'s Norfolk Pirnhow fee (1166 → 1189–90 Pirnho → 1216 Framlingham → 1221–35 de Pyro/Pyrho). Cleanly separated from 1207 attorney Ricardum le Pruz.'
+      },
+      {
+        id: 't6', shortLabel: 'Widworthy / Marshwood (1210–1316)', colorKey: 'chart3',
+        verts: ['walter_willem_1212', 'w2p_1261', 'gatcombe_1305'],
+        focusNode: 'w2p_1261',
+        cartulary: 'Red Book II:559 · BoF I:98, II:793 · Bronescombe p. 151 · JUST 1/1295 · CIPM I #740 & V #572',
+        verdict: 'PROVED DEVON INHERITANCE',
+        chain: '1210–12 Walterus Probus & 1212 Willelmus Probus (Gidleigh, Fee of Mortain) → Sir William II le Pruz m. Alice de Widworthy (bringing Widworthy & Lustleigh under Mandeville of Marshwood → Robert son of Payn, disproving 1261 Henry de Tracy) → Sir William III (1316 IPM) & Eastervale/Chagford cadet line.'
+      }
+    ];
+
+    function renderTriangCards() {
+      const el = document.getElementById('triangCards');
+      el.innerHTML = CARTULARY_TRIANGLES.map(t => {
+        const active = state.activeTriangle === t.id;
+        return `
+          <button data-tri="${t.id}" class="tri-card text-left p-3 rounded-lg bg-[var(--background)] border ${active ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)]'} hover:border-[var(--primary)] transition space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--foreground)]">△ ${t.shortLabel}</span>
+              <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${t.verdict}</span>
+            </div>
+            <div class="font-mono text-[10.5px] text-[var(--primary)]">${t.cartulary}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${t.chain}</p>
+          </button>
+        `;
+      }).join('');
+      el.querySelectorAll('.tri-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = btn.getAttribute('data-tri');
+          const tri = CARTULARY_TRIANGLES.find(x => x.id === tid);
+          state.activeTriangle = tid;
+          state.showTriang = true;
+          document.getElementById('chkTriang').checked = true;
+          if (tri) selectNode(tri.focusNode);
+          renderTriangCards();
+        });
+      });
+    }
+
+    // View presets
+    function setPreset(activeId) {
+      ['btnView3D', 'btnViewTriang', 'btnViewPancarte', 'btnViewTop', 'btnViewDrift'].forEach(id => {
+        document.getElementById(id).setAttribute('aria-pressed', id === activeId ? 'true' : 'false');
+      });
+    }
+    document.getElementById('btnView3D').addEventListener('click', () => {
+      setPreset('btnView3D');
+      state.targetPitch = 0.62;
+      state.targetZoom = 1.0;
+      state.showDrift = true;
+      document.getElementById('chkDrift').checked = true;
+    });
+    document.getElementById('btnViewTriang').addEventListener('click', () => {
+      setPreset('btnViewTriang');
+      state.targetPitch = 0.50;
+      state.targetZoom = 1.08;
+      state.showTriang = true;
+      state.activeTriangle = 't2';
+      document.getElementById('chkTriang').checked = true;
+      selectNode('pomeroy_1122');
+      renderTriangCards();
+    });
+    document.getElementById('btnViewPancarte').addEventListener('click', () => {
+      setPreset('btnViewPancarte');
+      state.targetPitch = 0.48;
+      state.targetZoom = 1.24;
+      state.showMrca = true;
+      document.getElementById('chkMrca').checked = true;
+      selectNode('lessay_1080');
+    });
+    document.getElementById('btnViewTop').addEventListener('click', () => {
+      setPreset('btnViewTop');
+      state.targetPitch = 0.02;
+      state.targetZoom = 0.92;
+      state.autoOrbit = false;
+      document.getElementById('chkAutoOrbit').checked = false;
+    });
+    document.getElementById('btnViewDrift').addEventListener('click', () => {
+      setPreset('btnViewDrift');
+      state.targetPitch = 0.78;
+      state.targetZoom = 1.08;
+      state.showDrift = true;
+      state.showMrca = true;
+      document.getElementById('chkDrift').checked = true;
+      document.getElementById('chkMrca').checked = true;
+      selectNode('w3p_de_pruz_1291');
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      setPreset('btnView3D');
+      state.targetYaw = -0.48;
+      state.targetPitch = 0.62;
+      state.targetZoom = 1.0;
+      state.activeSector = 'all';
+      state.maxYear = 1428;
+      state.autoOrbit = true;
+      document.getElementById('chkAutoOrbit').checked = true;
+      document.getElementById('yearSlider').value = 1428;
+      document.getElementById('yearReadout').textContent = '≤ 1428 AD';
+      document.querySelectorAll('#sectorFilters .sector-pill').forEach(b =>
+        b.setAttribute('aria-pressed', b.getAttribute('data-sector') === 'all' ? 'true' : 'false')
+      );
+      renderInspector('walter_willem_1212');
+    });
+
+    const ITINERARY_CARDS = [
+      {
+        nodeId: 'lessay_1080',
+        era: '14 July 1080 · Lessay (Manche)',
+        title: '1080 Lessay Royal Pancarte (CDF 919)',
+        badge: 'ROYAL FAMILY',
+        body: 'William I, Queen Matilda & ALL 3 royal sons (Robert, William Rufus, Henry) + Lanfranc, Anselm, Odo, Count Robert of Mortain, Eudo de Ria, Hubert de Portu, and cumulative de Haia witnesses — dynastic anchor.'
+      },
+      {
+        nodeId: 'ranulf_sen',
+        era: '1108–1123 · Cross-Channel Ships',
+        title: 'Henry I & William de Pirou I (Dapifer)',
+        badge: '100% de Pirou',
+        body: 'Survived 1120 White Ship WITH Count Stephen of Mortain; 15 RRAN II charters across England & Normandy (0 spelling drift!); attested 1123 Exeter Cathedral Devon charter w/ Redvers, Pomeroy & Valletort + Portsmouth crossing.'
+      },
+      {
+        nodeId: 'crusade_1191',
+        era: '1189–1192 · 2,000+ mi Crusade Fleet',
+        title: 'Richard I & de Pratellis Brothers',
+        badge: '0 Pirou/Pruz',
+        body: 'Roger (dapifer), John, Peter & William de Pratellis sailed from Normandy → Messina → Acre → Arsuf → Joppa; uniformly "de Pratellis / Praols". ZERO co-occurrences with de Pirou, Piron, or Probus/le Pruz.'
+      },
+      {
+        nodeId: 'preus_1242',
+        era: '1199–1216 · Normandy ↔ England',
+        title: 'King John\'s Itinerant Chancery Rolls',
+        badge: '0 Co-Attests',
+        body: 'Pratellis brothers co-attested repeatedly with William Brewer (1214 "Engelramu\' de Preus"). ZERO de Pirou/Piron/Probus in Rotuli Chartarum; RLC links Bigod Norfolk de Pyro (1221) & Framlingham de Porho/Pirho (1216).'
+      },
+      {
+        nodeId: 'rob_gascony_1254',
+        era: '1253–1304 · Bazas & Bayonne',
+        title: 'Henry III & Edward I Gascon Rolls',
+        badge: '4 Spellings',
+        body: '11 Dec 1253 Bazas: Robert de Pyrou / Pyron / Peyrou witnessed for William de Mohun alongside Roger le Bigod & Peter of Savoy; native Bayonne de Piru family (1293–1304); 0 Devon le Pruz in all Gascon Rolls.'
+      }
+    ];
+
+    function renderItineraryCards() {
+      const el = document.getElementById('itineraryCards');
+      el.innerHTML = ITINERARY_CARDS.map(c => `
+        <button data-node="${c.nodeId}" class="itin-card text-left p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition flex flex-col justify-between gap-1.5">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono text-[10px] text-[var(--muted-foreground)]">${c.era}</span>
+              <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${c.badge}</span>
+            </div>
+            <div class="font-bold text-[var(--foreground)]">${c.title}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${c.body}</p>
+          </div>
+          <span class="text-[var(--link)] font-semibold pt-1">Orbit 3D Fan to Stratum &rarr;</span>
+        </button>
+      `).join('');
+      el.querySelectorAll('.itin-card').forEach(btn => {
+        btn.addEventListener('click', () => selectNode(btn.getAttribute('data-node')));
+      });
+    }
+
+    // MRCA horizon quick-jump buttons
+    document.querySelectorAll('.mrca-jump').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-focus');
+        state.showMrca = true;
+        document.getElementById('chkMrca').checked = true;
+        if (f === 'mrca_doc') selectNode('walter_willem_1212');
+        else if (f === 'mrca_cotentin') selectNode('ranulf_sen');
+        else if (f === 'mrca_ydna') {
+          state.selectedId = 'ydna_mrca';
+          state.targetZoom = 1.25;
+          renderInspector('ydna_mrca');
+        }
+      });
+    });
+
+    // Live themechange sync
+    window.addEventListener('themechange', () => {
+      renderRegionalBars();
+      renderInspector(state.selectedId);
+      draw();
+    });
+
+    // Init
+    renderInspector(state.selectedId);
+    renderRegionalBars();
+    renderDriftList();
+    renderTriangCards();
+    renderItineraryCards();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

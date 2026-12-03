@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anglo-Norman Archival VR Atlas (1091–1355) — Spatial Primary Records & NPEs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--background, #090d16);
+      color: var(--foreground, #f1f5f9);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #vr-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #scene-canvas:active { cursor: grabbing; }
+    .glass-panel {
+      background: color-mix(in srgb, var(--card, #0f172a) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+      color: var(--foreground, #f1f5f9);
+    }
+    .house-pill {
+      transition: transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+    }
+    .house-pill:hover { transform: translateY(-1px); }
+    .house-pill.active {
+      box-shadow: 0 0 0 2px currentColor;
+      opacity: 1;
+    }
+    .house-pill:not(.active) { opacity: 0.62; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .vr-crosshair {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      margin-top: -7px;
+      margin-left: -7px;
+      border: 2px solid rgba(250, 204, 21, 0.9);
+      border-radius: 9999px;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+      display: none;
+    }
+    body.vr-stereo .vr-crosshair { display: block; }
+    #vr-divider {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(15, 23, 42, 0.92);
+      pointer-events: none;
+      z-index: 15;
+    }
+    body.vr-stereo #vr-divider { display: block; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="vr-stage">
+    <canvas id="scene-canvas"></canvas>
+    <div id="vr-divider"></div>
+    <div class="vr-crosshair" style="left: 25%;"></div>
+    <div class="vr-crosshair" style="left: 75%;"></div>
+
+    <!-- Top Floating HUD -->
+    <header class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3 shadow-lg max-w-full">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <h1 class="text-sm font-bold tracking-tight truncate">Anglo-Norman Archival VR Atlas (1056–1355)</h1>
+          </div>
+          <p id="header-stats" class="text-xs text-[var(--muted-foreground)] truncate">
+            21 Primary Sites · 42 Audited Records · Click any avatar or walk with <kbd class="px-1 py-0.5 rounded bg-black/20 font-mono text-[11px]">WASD</kbd>
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Controls -->
+      <div class="glass-panel rounded-xl p-1.5 pointer-events-auto flex flex-wrap items-center gap-1 shadow-lg text-xs">
+        <button id="btn-mode-orbit" class="px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] transition">
+          Orbit Fly
+        </button>
+        <button id="btn-mode-walk" class="px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition">
+          First-Person Walk
+        </button>
+        <button id="btn-mode-vr" class="px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition flex items-center gap-1" title="Stereoscopic Split-Screen VR & Gaze Reticle">
+          <span>VR Stereo</span>
+        </button>
+        <button id="btn-h1b-focus" class="px-2.5 py-1.5 rounded-lg font-medium bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-400/30 transition" title="Focus the 1113–1187 Totnes-Nonant / Fougères / Vieuxpont / Lessay 5-Bridge Network">
+          H1b Orbit
+        </button>
+        <button id="btn-lessay-jump" class="px-2.5 py-1.5 rounded-lg font-medium bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-400/30 transition" title="Walk directly to Abbaye Sainte-Trinité de Lessay (1056–1098)">
+          Lessay 1064
+        </button>
+        <button id="btn-arcs" class="px-2.5 py-1.5 rounded-lg font-medium bg-white/10 hover:bg-white/20 transition" title="Toggle Cross-Channel Co-Attestation Arcs">
+          Arcs: ON
+        </button>
+        <button id="btn-toggle-drawer" class="px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition sm:hidden">
+          Menu
+        </button>
+        <button id="btn-reset" class="px-2 py-1.5 rounded-lg font-medium hover:bg-white/10 transition" title="Reset Overview">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Sidebar: House Filters & Site Teleporter -->
+    <aside id="left-drawer" class="absolute top-20 left-3 bottom-24 z-20 w-72 max-w-[85vw] glass-panel rounded-xl p-3 flex flex-col gap-3 shadow-xl transition-transform duration-200 -translate-x-[115%] sm:translate-x-0">
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Filter by House / Affinity</span>
+          <button id="btn-house-all" class="text-xs text-[var(--link)] hover:underline">Show All</button>
+        </div>
+        <div id="house-filters" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <div class="border-t border-[var(--border)] pt-2.5 flex-1 min-h-0 flex flex-col">
+        <div class="flex items-center justify-between mb-1.5 gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Teleport to Record Site</span>
+          <span id="visible-count" class="text-xs font-mono text-[var(--muted-foreground)]">20/20</span>
+        </div>
+        <input id="site-search" type="text" placeholder="Search person, site, or roll..." class="w-full mb-2 px-2.5 py-1.5 rounded-lg text-xs bg-black/20 border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+        <div id="site-list" class="flex-1 overflow-y-auto custom-scroll space-y-1.5 pr-1"></div>
+      </div>
+    </aside>
+
+    <!-- Right Inspector Panel: Active Site & Standing NPEs -->
+    <aside id="right-panel" class="absolute top-20 right-3 bottom-24 z-20 w-80 max-w-[90vw] glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 shadow-xl transition-transform duration-200 translate-x-[115%]">
+      <div class="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <div class="min-w-0">
+          <div id="insp-region" class="text-xs font-semibold uppercase tracking-wider text-amber-400">Region</div>
+          <h2 id="insp-title" class="text-sm font-bold leading-snug">Select a Site or NPE</h2>
+          <div id="insp-era" class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-speak" class="px-2 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition" title="Hear NPE Testimony">
+            Speak
+          </button>
+          <button id="btn-close-insp" class="px-2 py-1 rounded-lg text-xs hover:bg-white/10 transition" title="Close Panel">✕</button>
+        </div>
+      </div>
+
+      <!-- Focused NPE Card (appears when an individual avatar is selected) -->
+      <div id="npe-focus-box" class="hidden rounded-lg p-2.5 bg-amber-500/10 border border-amber-400/40 text-xs space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span id="npe-focus-name" class="font-bold text-amber-300"></span>
+          <button id="btn-clear-npe" class="text-[11px] underline text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Clear focus</button>
+        </div>
+        <div id="npe-focus-role" class="text-[var(--foreground)]"></div>
+        <div id="npe-focus-sites" class="text-[var(--muted-foreground)] font-mono text-[11px]"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-1">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+            Standing NPEs Recorded Together Here (<span id="insp-npe-count">0</span>)
+          </div>
+          <div id="insp-npes" class="space-y-1.5"></div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">Primary Archival Records (Ocularly Audited)</div>
+          <div id="insp-records" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div id="insp-orbit-wrap" class="rounded-lg p-2.5 bg-white/5 border border-[var(--border)] text-xs">
+          <div class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider text-[11px] mb-1">Network & Orbit Synergy</div>
+          <p id="insp-orbit" class="leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+        <button id="btn-prev-site" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">← Prev Site</button>
+        <button id="btn-walk-here" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] font-semibold transition">Stand Among NPEs</button>
+        <button id="btn-next-site" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">Next Site →</button>
+      </div>
+    </aside>
+
+    <!-- Bottom Chronological Timeline & VR Walk Bar -->
+    <footer class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex flex-wrap items-center gap-3 shadow-lg flex-1 min-w-[260px]">
+        <button id="btn-play-timeline" class="px-2.5 py-1 rounded-lg bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] text-xs font-semibold shrink-0">
+          ▶ Play Era
+        </button>
+        <div class="flex-1 min-w-[140px] flex items-center gap-2.5">
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">1056</span>
+          <input id="year-slider" type="range" min="1056" max="1355" value="1355" step="1" class="flex-1 accent-amber-400 cursor-pointer" />
+          <span id="year-readout" class="text-xs font-mono font-bold text-amber-400 w-16 text-right">≤ 1355</span>
+        </div>
+        <div id="hover-status" class="text-xs text-[var(--muted-foreground)] hidden md:block truncate max-w-xs">
+          Drag to look 360° · Scroll to zoom · Click any 3D NPE avatar
+        </div>
+      </div>
+
+      <!-- Mobile / Quick VR Walk Pad -->
+      <div id="walk-pad" class="glass-panel rounded-xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-1 text-xs shadow-lg">
+        <button data-move="forward" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 font-mono">W ↑</button>
+        <button data-move="left" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 font-mono">A ←</button>
+        <button data-move="back" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 font-mono">S ↓</button>
+        <button data-move="right" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 font-mono">D →</button>
+      </div>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. PRIMARY-AUDITED HOUSE METADATA (100% Archive.org / TNA / Record Societies)
+  // =========================================================================
+  const HOUSES = {
+    lahaye:  { label: 'de la Haye',      color: '#f59e0b', glow: 'rgba(245,158,11,0.45)' },
+    pirou:   { label: 'de Pirou',        color: '#38bdf8', glow: 'rgba(56,189,248,0.45)' },
+    probus:  { label: 'Probus / Prouz',  color: '#10b981', glow: 'rgba(16,185,129,0.45)' },
+    pomeroy: { label: 'Berry Pomeroy',   color: '#ef4444', glow: 'rgba(239,68,68,0.45)' },
+    brewer:  { label: 'Brewer / Vieuxp.',color: '#a855f7', glow: 'rgba(168,85,247,0.45)' },
+    montagu: { label: 'Montagu',         color: '#f97316', glow: 'rgba(249,115,22,0.45)' },
+    bigod:   { label: 'Bigod',           color: '#ec4899', glow: 'rgba(236,72,153,0.45)' },
+    totnes:  { label: 'Totnes / Allies', color: '#94a3b8', glow: 'rgba(148,163,184,0.45)' }
+  };
+
+  // =========================================================================
+  // 2. TWENTY VERIFIED PRIMARY RECORD SITES + STANDING HISTORICAL NPEs
+  //    Lat/Lon accurately projected into 3D space (Normandy -> England)
+  // =========================================================================
+  const SITES = [
+    {
+      id: 'pirou',
+      name: 'Château de Pirou',
+      region: 'Manche, Normandy',
+      lat: 49.162, lon: -1.573,
+      yearStart: 1091, yearEnd: 1135,
+      monument: 'castle',
+      orbit: 'Coastal sub-fief of La Haye-du-Puits (sub honore de Haya). Rescued 7 Nov. 1091 charter anchors Robert Bigot & Emma directly on the sea at Pirou—connecting Manche Bigod, de la Haye, and William de Pirou I.',
+      records: [
+        { year: 1091, ref: 'CDF No. 659 (p. 234; AD Orne H 938, cxxxix, St. Martin of Sées)', text: 'Robert Bigot and Emma his wife grant a metearia on the sea at Pirou in the Cotentin with a vavassor and 10 acres for their son Robert, buried as a monk at Sées.' },
+        { year: 1126, ref: 'CDF Nos. 922–923 (Lessay Abbey)', text: 'Robert de Haia holds paramount suzerainty over Pirou (sub honore de Haya); William de Pirou I serves as Henry I royal dapifer.' }
+      ],
+      npes: [
+        { id: 'robert_bigot', name: 'Robert Bigot', house: 'bigod', role: 'Grantor of coastal metearia at Pirou (1091)', quote: 'On 7 November 1091, my wife Emma and I granted our metearia on the sea at Pirou to St. Martin of Sées for our son Robert.' },
+        { id: 'emma_bigot', name: 'Emma (uxor Bigot)', house: 'bigod', role: 'Co-grantor at Pirou (1091, CDF 659)', quote: 'Our grant at Pirou links our Cotentin coastal estate directly to the abbeys of Normandy.' },
+        { id: 'wm_pirou_1', name: 'Willielmus de Pirou, dapifer', house: 'pirou', role: 'Royal Steward to King Henry I (fl. 1108–1123)', quote: 'From Château de Pirou I served as King Henry I’s dapifer alongside Robert de la Haye and Hugh Bigod.' },
+        { id: 'rob_lahaye', name: 'Robert de la Haye, dapifer', house: 'lahaye', role: 'Suzerain of Pirou; son of Ranulf, Mortain Seneschal', quote: 'Pirou stands under my honor of La Haye-du-Puits, inherited from my father Ranulf, seneschal of Count Robert of Mortain.' }
+      ]
+    },
+    {
+      id: 'lessay',
+      name: 'Abbaye Sainte-Trinité de Lessay',
+      region: 'Cotentin, Manche (PA00110438)',
+      lat: 49.217, lon: -1.531,
+      yearStart: 1056, yearEnd: 1187,
+      monument: 'rib_abbey',
+      orbit: 'Monumental Norman Romanesque abbey founded c. 1056 by Turstin Haldup & Emma, confirmed 1080; construction began c. 1064–1080 with the eastern arm (choir & transept) and pioneering stone rib vaults (voûtes sur croisée d’ogives) completed by Eudo au Capel’s burial on 3 Feb. 1098 (nave early 12th c.). Directly houses the Haldup, Suhard (1074), St. John–Fougères (1174), and Brittevilla (1187) anchors.',
+      records: [
+        { year: 1056, ref: 'Gallia Christiana XI:917; CDF Nos. 919–923; Base Mérimée PA00110438', text: 'Founded c. 1056 by Turstin Haldup & wife Emma, endowed by son Eudo au Capel; foundation confirmed 1080. Choir & early stone rib vaults begun c. 1064–1080 and completed by Eudo’s burial (3 Feb. 1098).' },
+        { year: 1074, ref: 'CDF No. 1432 (p. 529, Bayeux Cartulary)', text: 'Eudo Haldub (founder of Lessay, uncle of Robert de la Haye) co-attests immediately next to Radulfus Suhard (sharing the Suhard name of 1133 Totnes Deed V #17).' },
+        { year: 1174, ref: 'CDF No. 849 (pp. 305–306) & No. 928 (pp. 331–332, 1187)', text: 'Olive of Brittany (widow of Totnes Deed XXII’s Henry de Fougères) acts with husband William de St. John (grandson of Robert de la Haye); in 1187 Sylvester de Brittevilla attests Lessay/Boxgrove confirmation.' }
+      ],
+      npes: [
+        { id: 'turstin_haldup', name: 'Turstin Haldup & Emma', house: 'lahaye', role: 'Founders of Abbaye Sainte-Trinité de Lessay (c. 1056)', quote: 'Around 1056 we founded the Benedictine abbey of Sainte-Trinité de Lessay in the Cotentin, confirmed in 1080.' },
+        { id: 'eudo_capel', name: 'Eudo au Capel (d. 1098)', house: 'lahaye', role: 'Duke’s Seneschal; buried in Lessay’s rib-vaulted choir (3 Feb. 1098)', quote: 'Our abbey’s choir—begun c. 1064–1080 with pioneering stone rib vaults—stood ready when I was laid to rest there in February 1098.' },
+        { id: 'rad_suhard', name: 'Radulfus Suhard', house: 'totnes', role: 'Co-witness beside Eudo Haldub (30 Nov. 1074, CDF 1432)', quote: 'In 1074 I stood right next to Eudo Haldub; sixty years later Osbertus son of Suhardus witnessed Totnes Deed V beside Richardus probo.' },
+        { id: 'wm_stjohn', name: 'William de St. John & Olive', house: 'lahaye', role: 'Grandson of Robert de la Haye; m. Olive (wid. Henry de Fougères, 1174)', quote: 'My wife Olive—widow of Henry de Fougères—and I directly united Robert de la Haye’s Lessay house with Totnes Deed XXII’s patron.' },
+        { id: 'sylv_brit', name: 'Sylvester de Brittevilla', house: 'totnes', role: 'Witness to 1187 Lessay/Boxgrove charter (CDF 928)', quote: 'Our Britavilla house served both Totnes Priory (1133) and Robert de la Haye’s St. John heirs here at Lessay (1187).' }
+      ]
+    },
+    {
+      id: 'lahaye',
+      name: 'La Haye-du-Puits Castle',
+      region: 'Cotentin, Manche',
+      lat: 49.288, lon: -1.544,
+      yearStart: 1066, yearEnd: 1188,
+      monument: 'castle',
+      orbit: 'Baronial caput of the de la Haye honor (1 Mortain fee, Red Book II:641), 8 km north of Lessay Abbey and Château de Pirou. In 1172 Normandy (p. 632), Radulfus de Haia sits directly next to Totnes baron Guido de Nonant (note CDF 927 [1188] mentions the mill of Montaign [toponymic only, no Montagu person]).',
+      records: [
+        { year: 1105, ref: 'CDF Nos. 921–923 (Boxgrove & Lessay)', text: 'Ranulf named senescallus Roberti comitis Moritonii; son Robert de la Haye holds La Haye-du-Puits and paramount lordship over Pirou.' },
+        { year: 1172, ref: 'Red Book II, pp. 632 & 641 (Infeudationes Militum)', text: 'Guido de Nonant appears immediately adjacent to Radulfus de Haia (1 fee of Mortain at Créances); Honor de Haia de Puteo owes 1 knight of Mortain.' }
+      ],
+      npes: [
+        { id: 'ranulf_sen', name: 'Ranulf, Seneschal of Mortain', house: 'lahaye', role: 'Senescallus Roberti comitis Moritonii (CDF 921)', quote: 'As chief steward to Count Robert of Mortain, I anchored our barony between La Haye-du-Puits, Lessay, and England.' },
+        { id: 'rob_lahaye', name: 'Robert de Haia', house: 'lahaye', role: 'Baron of La Haye-du-Puits & Boxgrove (fl. 1080–1135)', quote: 'From La Haye-du-Puits and Lessay to my wife Muriel’s Lincolnshire manors, our honor spanned both sides of the Channel.' },
+        { id: 'rad_lahaye', name: 'Radulfus de Haia', house: 'lahaye', role: 'Cotentin & Créances Mortain tenant (1172, Red Book II:632)', quote: 'On the 1172 Norman roll, my Mortain fee at Créances stands directly next to Guido de Nonant.' },
+        { id: 'guy_nonant', name: 'Guido de Nonant', house: 'totnes', role: 'Baron of Nonant & Totnes (1123; 1172 p. 632)', quote: 'Our Nonant knights appear right beside Radulfus de Haia in Normandy and at Totnes in Devon.' }
+      ]
+    },
+    {
+      id: 'savigny',
+      name: 'Savigny Abbey & Mortain',
+      region: 'Avranchin / Mortain Border',
+      lat: 48.601, lon: -1.049,
+      yearStart: 1113, yearEnd: 1133,
+      monument: 'abbey',
+      orbit: 'Critical 1–2 hop hinge between Totnes Deed XXII (Ricardus probus) and Robert de la Haye: Henry de Fougères attested Savigny (1113) directly with William de Pirou, Unfridus de Bohun, and Unfridus Bigotus, co-signed with Count Stephen of Mortain, and his widow Olive later married Robert de la Haye’s grandson William de St. John.',
+      records: [
+        { year: 1113, ref: 'CDF No. 792 (pp. 287–288) / RRAN II No. 1015 (21 Mar. 1113)', text: 'Savigny foundation by Ralph de Fougères & son Henry: attested ex parte regis by Willelmus de Pirou, Unfridus de Bohun, and Unfridus Bigotus, alongside men de valle Moritonii.' },
+        { year: 1129, ref: 'CDF No. 795 (p. 289) & RRAN II No. 1676 (c. 1130)', text: 'Henry de Filgeriis co-signs with Stephen Count of Mortain; Robert de la Haye & son Richard attest Count Stephen’s charter.' }
+      ],
+      npes: [
+        { id: 'wm_pirou_1', name: 'Willelmus de Pirou', house: 'pirou', role: 'Royal witness at Savigny (1113, CDF 792)', quote: 'At Avranches in 1113 I witnessed the Savigny foundation right beside Humphrey de Bohun, Humphrey Bigot, and Henry de Fougères.' },
+        { id: 'hen_fougeres', name: 'Henricus de Filgeriis', house: 'totnes', role: 'Lord of Fougères; commemorated in Totnes Deed XXII (c. 1140)', quote: 'I stood with Count Stephen of Mortain at Virey; my widow Olive later married Robert de la Haye’s grandson William de St. John.' },
+        { id: 'stephen_mortain', name: 'Count Stephen of Mortain', house: 'lahaye', role: 'Lord of Mortain & Gidleigh (1113–1135)', quote: 'Both Robert de la Haye and William de Pirou attested my Mortain charters while Gidleigh lay in my honor.' },
+        { id: 'humph_bohun', name: 'Unfridus de Bohun', house: 'totnes', role: 'Witness at 1113 Savigny, 1123 Exeter, & #1 on 1133 Totnes Deed V', quote: 'From Bohon in the Cotentin to Savigny, Exeter, and Totnes Priory, our circles overlapped.' },
+        { id: 'humph_bigot', name: 'Unfridus Bigotus', house: 'bigod', role: 'Witness beside William de Pirou at 1113 Savigny', quote: 'At Savigny in 1113 I stood directly beside William de Pirou and the men of the Vale of Mortain.' }
+      ]
+    },
+    {
+      id: 'pommeraye',
+      name: 'La Pommeraye & St. Mary du Val',
+      region: 'Calvados, Normandy',
+      lat: 48.907, lon: -0.542,
+      yearStart: 1125, yearEnd: 1185,
+      monument: 'castle',
+      orbit: 'Norman caput of Berry Pomeroy inside the Mortain bailiwick (1172 p. 635). Totnes Deed V witness Roberto Buzone attested Jocelyn de Pomeroy’s c. 1125 St. Mary du Val charter, and in 1185 Richard de la Haye’s Lincolnshire vassal Dodo Bardulf held Hérouville of brother-in-law Henry de la Pomeraie.',
+      records: [
+        { year: 1125, ref: 'CDF No. 1455 (p. 536, St. Mary du Val)', text: 'Goslin de Pomeria grants Berry Pomeroy / Canon Teign / Ottery tithes, attested by Roberto Buzone (the exact Buzun house flanking Richardus probo in 1133 Totnes Deed V).' },
+        { year: 1172, ref: 'Red Book II, pp. 634–635 (Infeudationes Militum)', text: 'Henricus de Pomaria holds Castrum de Pomaria in the Honor of Mortain bailiwick beside Rogerus de Magneville; Ro.erus de Monte Acuto sits in adjacent Gavray (p. 634).' },
+        { year: 1185, ref: 'MRSN Vol. II, p. lxvii (14 Jan. 1185, Blanchelande)', text: 'Dodo Bardulf (Fillingham tenant of Richard de la Haye) grants Hérouville church, held of Henry de la Pomeraie, husband of his sister Rohesia.' }
+      ],
+      npes: [
+        { id: 'joc_pomeroy', name: 'Goslin de Pomeria', house: 'pomeroy', role: 'Lord of La Pommeraye & Berry Pomeroy (1123–1125)', quote: 'At St. Mary du Val, Robert Buzun attested my Berry Pomeroy tithes—after I had co-attested Exeter’s 1123 charter with William de Pirou.' },
+        { id: 'rob_buzun', name: 'Roberto Buzone (Buzun)', house: 'totnes', role: 'Witness for Pomeroy (1125), Totnes Deed V (1133), & Bruton w/ Radulfus de Pirou', quote: 'I attested for Jocelyn de Pomeroy in Normandy, stood three slots above Richardus probo at Totnes, and witnessed Bruton charters beside Ralph de Pirou.' },
+        { id: 'hen_pomeroy_2', name: 'Henricus de la Pomeraie', house: 'pomeroy', role: 'Mortain bailiwick lord (1172); m. Rohesia sister of Dodo Bardulf', quote: 'Our Calvados castle sat in the Mortain bailiwick beside Mandeville, and my wife Rohesia linked us to Richard de la Haye’s Fillingham vassal.' },
+        { id: 'dodo_bardulf', name: 'Dodo Bardulf', house: 'lahaye', role: 'Fillingham (Lincs) vassal of Richard de la Haye & brother-in-law of Pomeroy', quote: 'I endowed Richard de la Haye’s Blanchelande Abbey with Hérouville from the fief of my brother-in-law Henry de la Pomeraie.' },
+        { id: 'rog_montagu', name: 'Ro.erus de Monte Acuto', house: 'montagu', role: 'Gavray Castle guard (1172, Red Book II p. 634)', quote: 'Our Norman Montagu fee lay just west in the bailiwick of Gavray—adjacent to, though distinct from, the Mortain bailiwick roll.' }
+      ]
+    },
+    {
+      id: 'arques',
+      name: 'Rouen Exchequer & Arques',
+      region: 'Upper Normandy',
+      lat: 49.880, lon: 1.125,
+      yearStart: 1129, yearEnd: 1131,
+      monument: 'hall',
+      orbit: 'Direct first-generation royal co-attestation uniting Robert de la Haye, Henry de Pomeroy (both linked to the Constableship of Normandy), and Hugh Bigod before Henry I’s 1131 Channel crossing.',
+      records: [
+        { year: 1129, ref: 'RRAN II No. 1584 (p. xvii n. 1, Rouen Exchequer)', text: 'Sick Robert de la Hay certifies an earlier Exchequer judgement by letter while Henry de Pomerai (Constable of Normandy) attests.' },
+        { year: 1131, ref: 'RRAN II No. 1693 / CDF No. 373 (Aug. 1131, Arques in transitu)', text: 'Royal crossing charter co-attested verbatim by Roberti de Haia dapiferi, Henrici de Pomeria, and Hugh Bigod.' }
+      ],
+      npes: [
+        { id: 'rob_lahaye', name: 'Roberti de Haia, dapiferi', house: 'lahaye', role: 'Royal Steward at Arques (Aug. 1131)', quote: 'At Arques in transit to England, Henry de Pomeroy, Hugh Bigod, and I stood together as the King’s court witnesses.' },
+        { id: 'hen_pomeroy_1', name: 'Henrici de Pomeria', house: 'pomeroy', role: 'Constable of Normandy; co-witness with Pirou (1122) & La Haye (1129–31)', quote: 'I attested alone with William de Pirou at Dunstable (1122) and directly beside Robert de la Haye at Rouen and Arques.' },
+        { id: 'hugh_bigod', name: 'Hugh Bigod, dapifer', house: 'bigod', role: 'Co-steward with Robert de la Haye & 1st Earl of Norfolk', quote: 'I served alongside both Robert de la Haye and William de Pirou as royal dapiferi under Henry I.' }
+      ]
+    },
+    {
+      id: 'winchester',
+      name: 'Winchester & Dunstable Court',
+      region: 'Hampshire / Royal Court',
+      lat: 51.063, lon: -1.318,
+      yearStart: 1122, yearEnd: 1123,
+      monument: 'hall',
+      orbit: 'The 1122–1123 royal diploma cluster: sole two witnesses William de Pirou & Henry de la Pommeraye (1122 Dunstable), followed on 15 April 1123 by Exeter’s St. Probus restoration uniting Pirou, Pomeroy, Bigod, Guy de Nonant of Totnes, and Bohun.',
+      records: [
+        { year: 1122, ref: 'RRAN II No. 1339 (p. 175, Dunstable)', text: 'William de Pirou and Henry de la Pommeraye (Pomer’) stand as the sole two witnesses on King Henry I’s writ of warren.' },
+        { year: 1123, ref: 'RRAN II No. 1391 (15 Apr. 1123) / Oliver Monasticon pp. 134–135', text: 'Exeter Cathedral restoration explicitly naming Probus: signed by #13 Willielmus Pirou dapifer, Hugo Bigotus dapifer, Guido de Totteneys, #31 Goselinus de Pomereia, and Umfridus de Bohun.' }
+      ],
+      npes: [
+        { id: 'wm_pirou_1', name: 'Ego Willielmus Pirou, dapifer', house: 'pirou', role: '#13 signatory on 15 Apr. 1123 St. Probus charter', quote: 'At Dunstable (1122) I signed alone with Henry de Pomeroy; at Winchester (Easter 1123) I signed the Exeter restoration of St. Probus.' },
+        { id: 'joc_pomeroy', name: 'Ego Goselinus de Pomereia', house: 'pomeroy', role: '#31 signatory at Winchester (15 Apr. 1123)', quote: 'Our Berry Pomeroy seat at Tregony lay just two miles from St. Probus church in Cornwall.' },
+        { id: 'hugh_bigod', name: 'Ego Hugo Bigotus, dapifer', house: 'bigod', role: 'Co-dapifer signatory (15 Apr. 1123)', quote: 'At Winchester I subscribed directly ahead of my fellow dapifer William de Pirou.' },
+        { id: 'guy_nonant', name: 'Ego Guido de Totteneys', house: 'totnes', role: 'Guy de Nonant, Baron of Totnes (father of Deed V’s Roger)', quote: 'Ten years after I signed beside William de Pirou and Jocelyn de Pomeroy here, Richardus probo attested my son’s Totnes charter.' },
+        { id: 'humph_bohun', name: 'Ego Umfridus de Bohun', house: 'totnes', role: 'Co-signatory at 1123 Winchester & 1133 Totnes Deed V #1', quote: 'I linked the 1113 Savigny court, the 1123 Exeter diploma, and Roger de Nonant’s 1133 Totnes Priory confirmation.' }
+      ]
+    },
+    {
+      id: 'cornwall_probus',
+      name: 'St. Probus, Tregony & Elerky',
+      region: 'Cornwall (Mortain Corridor)',
+      lat: 50.285, lon: -4.950,
+      yearStart: 1123, yearEnd: 1236,
+      monument: 'abbey',
+      orbit: 'Direct back-to-back Cornish Mortain adjacency: Book of Fees I p. 436 (1235–36) enters Henry de la Pomeray in Tregeny (2 miles from St. Probus) immediately above John de Monte Acuto in Elerky, while Bishop William Briwere endowed Montacute’s cell of St. Carroc in 1236.',
+      records: [
+        { year: 1130, ref: 'Pipe Roll 31 Hen I (p. 160, Cornwall)', text: 'Monach’ de Monte acuto (2s.) stands directly beside Rog’o de Pomer’.' },
+        { year: 1235, ref: 'Book of Fees Vol. I, p. 436 (Cornwall Mortain Small Fees)', text: '1 small fee of Henrici de la Pomeray in Tregeny immediately followed by 1 small fee of Johannis de Monte Acuto in Elerky (Veryan).' },
+        { year: 1236, ref: 'Montacute Cartulary (SRS 8), No. 178 (pp. 190–191)', text: 'William Briwere, Bishop of Exeter, grants 5 marks yearly to Montacute Priory’s Cornish cell of St. Carroc.' }
+      ],
+      npes: [
+        { id: 'hen_pomeroy_3', name: 'Henrici de la Pomeray', house: 'pomeroy', role: 'Holder of Tregeny small Mortain fee (1235–36, BoF I:436)', quote: 'Our Cornish fee of Tregony stands two miles from St. Probus and immediately above John de Montagu’s fee of Elerky.' },
+        { id: 'john_montagu', name: 'Johannis de Monte Acuto', house: 'montagu', role: 'Holder of Elerky small Mortain fee & Pennard (1215 RLC 233; 1235 BoF 436)', quote: 'On the 1235 Cornish Mortain roll, my fee at Elerky sits literally one line below Henry de la Pomeray at Tregony.' },
+        { id: 'bp_briwere', name: 'Bishop William Briwere', house: 'brewer', role: 'Bishop of Exeter (1224–1244); nephew of Baron Brewer', quote: 'In 1236 I endowed Montacute’s Cornish cell of St. Carroc, six years before Willelmo le Proz, juniore attested my Crediton charter.' }
+      ]
+    },
+    {
+      id: 'totnes',
+      name: 'Totnes Priory (Deed V & 1166 Carta)',
+      region: 'South Devon',
+      lat: 50.432, lon: -3.685,
+      yearStart: 1133, yearEnd: 1185,
+      monument: 'abbey',
+      orbit: 'Earliest datable Devon Probus (1133–38): #9 Richardus probo stands directly beside #3 Wido de Britavilla (1187 Lessay / 1204 surety house), #6–#8 Buzun (1125 Pomeroy & Bruton Pirou house), #7 Rogerius de Regne (future Prouz marriage house), & #17 Osbertus son of Suhardus—while 1166 Totnes Carta reveals Robertus de Veteriponte holding 8 fees, and 1185 Templar Inquest names Roger de Nonant as one of only two explicitly located Devon Templar donors!',
+      records: [
+        { year: 1135, ref: 'Watkin, Totnes Priory Vol. I, Deed V (pp. 28, 32, 1133–38)', text: 'Rogerius de Nunant confirmation witnessed by #1 Unfredus de Buhun (main), #3 Wido de Britavilla, #6 Robertus Buzun, #7 Rogerius de Regne, #8 Rogerius Buzun, #9 Richardus probo, #17 Osbertus son of Suhardus.' },
+        { year: 1166, ref: 'Red Book Vol. I, pp. 257–258 (Carta tenementi de Totenesse)', text: 'Under Roger de Nonant: Robertus de Veteriponte holds 8 fees, Willelmus & Rogerus Buzun 9½+ fees, Vidua de Britaville 5 fees, Willelmus de Reyngni 2½+ fees (0 Probus, Pirou, or La Haye fees).' },
+        { year: 1185, ref: 'Lees, Inquest of 1185 (1935), p. 62 (Templar Inquest)', text: '"Apud Clistone ex dono Rogeri de Nonant viij. sol. in molendino de Clistone" — one of only two explicitly located Devon Templar gifts in 1185.' }
+      ],
+      npes: [
+        { id: 'ric_probus', name: '#9 Richardus probo', house: 'probus', role: 'Earliest datable Devon Probus witness (1133–1165)', quote: 'In Totnes chapter-house I stood directly beside Robertus & Rogerius Buzun, Rogerius de Regne, and Wido de Britavilla.' },
+        { id: 'rog_nonant', name: 'Rogerius de Nunant', house: 'totnes', role: 'Baron of Totnes (son of 1123 signatory Guy de Nonant)', quote: 'My Totnes barony united Vieuxpont, Buzun, Britavilla, and Reigny—and Richardus probo attested our chapter-house confirmation.' },
+        { id: 'wido_brit', name: '#3 Wido de Britavilla', house: 'totnes', role: 'Ancestor of 1204 Adam Probus co-surety Guido de Brettevill', quote: 'I witnessed Roger de Nonant’s Totnes charter alongside Richardus probo; my kin later stood pledge beside Adam Probus in 1204.' },
+        { id: 'rob_buzun', name: '#6 Robertus Buzun', house: 'totnes', role: 'Witness flanking #9 Richardus probo (also 1125 Pomeroy & Bruton Pirou)', quote: 'I linked Berry Pomeroy’s 1125 Norman charter, Bruton’s Ralph de Pirou, and Totnes Deed V right beside Richardus probo.' },
+        { id: 'rog_reigny', name: '#7 Rogerius de Regne', house: 'totnes', role: 'Ancestor of Alice de Reigny (m. Sir William III le Prouz)', quote: 'Our Reigny line held 2½ fees of Totnes and later brought Somerset Aisholt into the Gidleigh le Prouz house.' },
+        { id: 'osb_suhard', name: '#17 Osbertus f. Suhardus', house: 'totnes', role: 'Gave fishery on Totnes altar; shares 1074 Haldup-circle Suhard name', quote: 'I laid my fishery gift upon St. Mary’s altar in the same Totnes Deed V session as Richardus probo.' },
+        { id: 'rob_vieux_sr', name: 'Robertus de Veteriponte', house: 'brewer', role: 'Held 8 Totnes fees (1166) & stood above Sim de Gedelega (1158–59)', quote: 'Holding 8 knight’s fees under Totnes placed our Vieuxpont house right beside Gidleigh’s Sim de Gedelega in 1158.' }
+      ]
+    },
+    {
+      id: 'galmpton',
+      name: 'Galmpton & Berry Pomeroy',
+      region: 'South Devon',
+      lat: 50.410, lon: -3.588,
+      yearStart: 1140, yearEnd: 1145,
+      monument: 'hall',
+      orbit: 'Totnes Deed XXII (c. 1140) pairs #7 Ricardus probus & brother #8 Galterus (Walter) at Galmatum (bordering Berry Pomeroy & Churston Ferrers) for Lucas de Punchardun (whose kin Hugo de Pontecarde co-attested CDF 489 with Radulfo de Piro) in memory of Henry de Fougères (1113 Savigny co-witness with William de Pirou).',
+      records: [
+        { year: 1140, ref: 'Watkin, Totnes Priory Vol. I, Deed XXII (pp. 38–39)', text: 'Prior Hugo grants Lucas de Punchardun a chapel at Galmatum for the soul of lord Henricus de Feugeres; witnessed by #2 Henricus de Nonant, #3 Mabel his wife, #7 Ricardus probus, and #8 Galterus his brother.' }
+      ],
+      npes: [
+        { id: 'ric_probus', name: '#7 Ricardus probus', house: 'probus', role: 'Co-witness with brother Galterus at Galmatum (c. 1140)', quote: 'Beside Berry Pomeroy at Galmpton, my brother Galterus and I witnessed Lucas de Punchardun’s chapel for the soul of Henry de Fougères.' },
+        { id: 'galterus_probus', name: '#8 Galterus (brother)', house: 'probus', role: 'Brother of Ricardus probus (70 yrs before 1210 Walterus Probus)', quote: 'My name Galterus (Walter) pairs directly with Richard inside Devon seven decades before Walterus Probus of Gidleigh.' },
+        { id: 'lucas_punch', name: 'Lucas de Punchardun', house: 'totnes', role: 'Grantor of Galmatum tithes (Punchardun kin co-attested w/ Radulfus de Piro)', quote: 'I endowed Galmpton chapel for Henry de Fougères; my kinsman Hugo de Pontecarde attested Bruton charters alongside Ralph de Pirou.' },
+        { id: 'hen_nonant', name: 'Henricus de Nonant & Mabel', house: 'totnes', role: 'Totnes lords attesting Deed XXII (#2–#3)', quote: 'Our Nonant family oversaw both Totnes Priory and Galmpton beside Berry Pomeroy.' }
+      ]
+    },
+    {
+      id: 'dartington',
+      name: 'Dartington (FitzMartin Caput)',
+      region: 'South Devon',
+      lat: 50.453, lon: -3.698,
+      yearStart: 1162, yearEnd: 1165,
+      monument: 'hall',
+      orbit: 'Totnes Deed XXI (1162–65) places #21 Ricardus probus at Dartington—the barony of Robert fitz Martin (who stood beside Robert de Pirou on Montacute Cartulary No. 11) and entered directly below Willelmus Probus de Giddelegh in 1212 Book of Fees I:98.',
+      records: [
+        { year: 1163, ref: 'Watkin, Totnes Priory Vol. I, Deed XXI (pp. 57–59)', text: 'Adelesia de Nunant grants Dunbert for the souls of husband Rodbertus filius Martini and son Rodbert at Dertintonia; witnessed by #1 Roggerius de Nunant, #4 Serlo de Holna, and #21 Ricardus the honest (probus).' }
+      ],
+      npes: [
+        { id: 'ric_probus', name: '#21 Ricardus probus', house: 'probus', role: 'Witness at Dartington (1162–1165, Deed XXI)', quote: 'Thirty years after Totnes Deed V, I attested Adelesia de Nonant’s Dartington grant for Robert fitz Martin.' },
+        { id: 'adelesia_nonant', name: 'Adelesia de Nunant', house: 'totnes', role: 'Widow of Robert fitz Martin of Dartington', quote: 'I gave Dunbert at Dartington with my children William and Mabilia; my son William fitz Martin sits right below Gidleigh in 1212.' },
+        { id: 'rob_martin', name: 'Rodbertus filius Martini', house: 'montagu', role: 'Lord of Dartington (in memoriam; Montacute No. 11 beside Robert de Pirou)', quote: 'My gift of Thihentone to Montacute Priory stands on the exact same Henry II charter as Robert de Pirou’s gift of Cantoc.' },
+        { id: 'serlo_holne', name: '#4 Serlo de Holna', house: 'totnes', role: 'Dartmoor-edge knight (1166 Totnes Carta tenant)', quote: 'From Holne on Dartmoor’s edge I witnessed at Dartington beside Ricardus probus.' }
+      ]
+    },
+    {
+      id: 'gidleigh',
+      name: 'Gidleigh Castle & Throwleigh',
+      region: 'Wonford Hundred, Devon',
+      lat: 50.674, lon: -3.884,
+      yearStart: 1155, yearEnd: 1316,
+      monument: 'castle',
+      orbit: 'Count Robert of Mortain’s 1086 manor (5s., 80 acres) surged 14× to a 72s. 1d. sheriff’s farm by 1155–56 (Reichel TDA 44:349–350: annexation of Dartmoor freeholds; 0 12th-c. castle records—standing granite keep dates c. 1300, Parker III:354). Neighboring Throwleigh passed via Lucy Foliot & Fulk de Ferrariis (1254 sale, 50m.)—whereas Samson Foliot’s 1185 Walle Templar gift was only a 3s. unlocated rent held by Ricardus presbiter (correcting Dugdale’s "Ricardus Probus").',
+      records: [
+        { year: 1155, ref: 'Pipe Rolls 2–5 Hen II (pp. 48, 74, 157–158; PRS 1:41–42)', text: '72s. 1d. royal farm from 2 Hen II (1155–56); in 1158–59 Sim̃ de Gedelega pays 20s. pro xii. Bizanciis directly between Rob de Viezponte and Rog de Nonant.' },
+        { year: 1175, ref: 'Pipe Roll 22 Hen II (PRS 25, p. 147) & Lees 1185 Inquest (p. 60)', text: '1175 eyre lists Ferrariis, Brueria, Reginaldus de Giddelega, Helion, & Roheis de Pomereio. Control (1185 p. 60): Samson Foliot’s 3s. Walle rent names Ricardus presbiter (NOT Probus).' },
+        { year: 1212, ref: 'Red Book II:559 & Book of Fees I:98 (1 July 1212)', text: 'Walterus Probus & Willelmus Probus de Giddelegh hold Gidleigh for 72s. 1d. ad Scaccarium ("since the Conquest"), beside Ricardus Malherbe & Willelmus filius Martini.' },
+        { year: 1254, ref: 'Devon FoF I Nos. 345 (1238) & 543/475 (10 May 1254); Close Rolls II:576', text: 'Fulk de Ferrariis & wife Lucy (dau. of Richard Foliot) sell Throwleigh moiety & advowson to William le Pruz of Gideleghe for 50m. (1234 Forest peer: Nicholaus Avenel).' }
+      ],
+      npes: [
+        { id: 'sim_gid', name: 'Sim̃ de Gedelega', house: 'probus', role: '1158–59 Gidleigh bezant holder (PRS 1:42)', quote: 'In 1158–59 I rendered 20s. for 12 gold bezants directly between Robert de Vieuxpont and Roger de Nonant.' },
+        { id: 'reg_gid', name: 'Reginaldus de Giddelega', house: 'probus', role: '1175 Dartmoor eyre tenant (PRS 25:147)', quote: 'On the 1175 Dartmoor roll I stood beside Antonius de Brueria, Helion, and Roheis de Pomereio.' },
+        { id: 'roheis_pom', name: 'Roheis de Pomereio', house: 'pomeroy', role: '1175 Dartmoor forest eyre co-entry (PRS 25:147)', quote: 'Both Henry de Pomeroy’s Otri and I appeared on the exact same 1175 Dartmoor roll as Reginaldus de Giddelega.' },
+        { id: 'wm_probus_1212', name: 'Willelmus Probus de Giddelegh', house: 'probus', role: 'Sir William I le Prouz (1212 BoF I:98; 1234 Forest Inquest)', quote: 'Jurors in 1212 swore my ancestors held Gidleigh since the Conquest; in 1234 I served on the forest inquest with Nicholas Avenel.' },
+        { id: 'nich_avenel', name: 'Nicholaus Avenel', house: 'pirou', role: 'Kilve/Warminster de Pirou co-heir; 1234 Forest Inquest peer', quote: 'Through Robert de Pirou’s heir Robert fitz William, our house inherited Kilve & Warminster, and in 1234 I served beside William le Pruz.' },
+        { id: 'lucy_foliot', name: 'Fulk de Ferrariis & Lucy Foliot', house: 'totnes', role: '1254 sellers of Throwleigh (dau. of Richard Foliot, Devon FoF I:345, 475)', quote: 'Our real link to le Prouz beside Gidleigh was the 1254 sale of Throwleigh—distinct from Samson Foliot’s unlocated 3s. Walle rent in 1185.' },
+        { id: 'wm_prouz_3', name: 'Sir William III le Prouz', house: 'probus', role: 'Builder of c. 1300 Gidleigh granite keep (d. 1316, CIPM V #572)', quote: 'I built Gidleigh’s Edwardian granite fortified manor house around 1300, holding of Exeter Castle at 72s. 1d. fee farm.' }
+      ]
+    },
+    {
+      id: 'torre_exeter',
+      name: 'Torre Abbey, Exeter & Wonford',
+      region: 'Devon Shrieval / Episcopal Hub',
+      lat: 50.560, lon: -3.535,
+      yearStart: 1185, yearEnd: 1320,
+      monument: 'abbey',
+      orbit: 'Single-membrane breakthrough (1185–86 PRS 36:153): Sheriff William Brewer accounted on the same Devon roll for Osbertus de Geddelega AND Sheepwash (Robertus filius Willelmi, Leticia de Pirro’s parish in Brewer’s Torre Cartulary). Later Bishop William Briwere attested with Willelmo le Proz juniore (1242), and William de Monte Acuto held Wynforde (Wonford) of Courtenay (1319–20).',
+      records: [
+        { year: 1186, ref: 'Pipe Roll 32 Hen II (PRS 36, p. 153)', text: 'Same Devon membrane: Sheriff Willelmus Briewerre accounts for Osbertus de Geddelega AND xlv. s. iiij. d. from Childeston’ et de Sepewas (Sheepwash), formerly terra Roberti filii Willelmi (de Pirou heir).' },
+        { year: 1196, ref: 'Torre Abbey Cartulary (TNA E 164/19, fols. 64b–65 & 96)', text: 'Baron Brewer’s abbey preserves BOTH Leticia de Pirro (Sheepwash) AND Osberto Probo, Michael, & Crusader Will̃s (Daccombe).' },
+        { year: 1242, ref: 'Reg. Bronescombe p. 5 (3 Dec. 1242, Crediton)', text: 'Bishop William Briwere’s charter witnessed verbatim by Willelmo le Proz, juniore (Sir William II).' },
+        { year: 1319, ref: 'CIPM Vol. VI #238 (pp. 141–142, 18 Apr. 1320)', text: 'William de Monte Acuto holds Wynforde (Wonford manor & hundred bedel serjeanty) of Sir Hugh de Courtenay. Control: his 102s. Lincs rent at Baumburgh was held jointly with wife Elizabeth [de Montfort] by Edward II’s gift of John de Vescy’s heirs—NOT via de la Haye.' }
+      ],
+      npes: [
+        { id: 'wm_brewer', name: 'Sheriff Willelmus Briewerre', house: 'brewer', role: 'Devon Sheriff (1179–90, 1204–05) & Torre Abbey founder (1196)', quote: 'In 1185–86 I accounted on one membrane for both Osbertus de Geddelega and Robert fitz William’s Sheepwash; both Probus and Leticia de Pirro entered my Torre Cartulary.' },
+        { id: 'osb_gid', name: 'Osbertus de Geddelega / Probo', house: 'probus', role: '1182–86 Gidleigh farmer & Torre Cartulary fol. 96', quote: 'Sheriff Brewer accounted for my Gidleigh fine directly on the 1185–86 roll alongside Sheepwash.' },
+        { id: 'leticia_pirro', name: 'Leticia de Pirro', house: 'pirou', role: 'Sole Devon Pirro land conveyor (Sheepwash, TNA E 164/19 fols. 64b–65)', quote: 'My Sheepwash deed sits inside the very same Torre Abbey cartulary as Osberto Probo.' },
+        { id: 'bp_briwere', name: 'Bishop William Briwere', house: 'brewer', role: 'Bishop of Exeter (1224–44); 1242 Crediton charter', quote: 'At Crediton on 3 December 1242, Willelmo le Proz, juniore stood among my charter witnesses.' },
+        { id: 'wm_prouz_2', name: 'Willelmo le Proz, juniore', house: 'probus', role: 'Sir William II le Prouz (Sheriff of Devon 1269; m. Alice de Widworthy)', quote: 'I witnessed Bishop Briwere’s 1242 charter and united Widworthy and Throwleigh with Gidleigh.' },
+        { id: 'wm_montagu_1319', name: 'William de Monte Acuto (d. 1319)', house: 'montagu', role: 'Lord of Wynforde (Courtenay) & Chedesye (Baumburgh via Edw. II / Vescy)', quote: 'I held Wonford manor and its hundred bedel serjeanty of Sir Hugh de Courtenay; my Lincolnshire rent at Baumburgh came by royal gift with my wife Elizabeth, not via de la Haye.' }
+      ]
+    },
+    {
+      id: 'bradworthy',
+      name: 'Bradworthy, Dunneworth’ & Creedy',
+      region: 'North & Mid Devon (Berry Pomeroy Fees)',
+      lat: 50.840, lon: -4.384,
+      yearStart: 1185, yearEnd: 1243,
+      monument: 'hall',
+      orbit: 'Direct Berry Pomeroy + Brewer tenurial overlap: Henry de la Pomerai sold Bradworthy manor to Baron Brewer (1198–1200), while Willelmus Probus held Dunneworth’ (in Bradworthy!) of Berry Pomeroy (1242 BoF II:791) and Ricardus Pruech was mesne lord of Oddeworth’ (p. 761) beside Helion’s Creedy.',
+      records: [
+        { year: 1199, ref: 'Rot. Chart. p. 42 (29 Mar. 1200) & Devon FoF I Nos. 26–27', text: 'Henry de la Pomerai, son of Matilda de Viteri, conveys Bradworthy church to Torre Abbey and Bradworthy manor to Baron William Brewer.' },
+        { year: 1242, ref: 'Book of Fees Vol. II, pp. 761 & 791 (Honour of Berry Pomeroy)', text: 'Willelmus Probus holds 1/20 fee in Dunneworth’ (in Bradworthy) of Berry Pomeroy (p. 791, same folio as Cridie & Gatecumb’); Ricardus Pruech is mesne lord in Oddeworth’ (p. 761).' }
+      ],
+      npes: [
+        { id: 'hen_pomeroy_3', name: 'Henr’ de la Pomeria', house: 'pomeroy', role: 'Son of Matilda de Viteri; conveyed Bradworthy to Brewer (1198–1200)', quote: 'I granted Bradworthy manor to Baron William Brewer, while Willelmus Probus held Dunneworth’ inside our Berry Pomeroy honor.' },
+        { id: 'wm_brewer', name: 'Willo Briwerr’', house: 'brewer', role: 'Acquirer of Bradworthy & Dunkeswell (Rot. Chart. p. 42)', quote: 'King John confirmed my acquisition of Bradworthy from Henry de la Pomeroy alongside Dunkeswell.' },
+        { id: 'osb_creedy', name: 'Osbert Probi de Credia', house: 'probus', role: 'Grantor by River Creedy inside Pomeroy/Helion complex (c. 1180s–90s)', quote: 'Before William Helion I granted Creedy land to St. Mary of Upton inside the Berry Pomeroy complex.' },
+        { id: 'ric_pruech', name: 'Ricardus Pruech', house: 'probus', role: 'Mesne lord (qui medius est) of Oddeworth’ under Berry Pomeroy (1242)', quote: 'On p. 761 of the 1242 Book of Fees I stood as mesne lord under Robertus Pictavensis of Berry Pomeroy, right beside Crydihelyhun’.' }
+      ]
+    },
+    {
+      id: 'chagford',
+      name: 'Chagford, Shapleigh & Gatcombe',
+      region: 'East Dartmoor & Colyton, Devon',
+      lat: 50.673, lon: -3.770,
+      yearStart: 1284, yearEnd: 1355,
+      monument: 'castle',
+      orbit: '1292–1355 culmination of the 269-year Berry Pomeroy chain: Hugh & Richard le Prouz (with wife Margaret) at Shaplegh directly below Henry de la Pomereye (1292 CIPM III #31 p. 28), Sir Hugh at Gatecoumbe of Pomeray (1303–06), and Chagford’s John Prouz acting with Henry (1341) & Nicholas de la Pomeray (1355, 10l. severally).',
+      records: [
+        { year: 1292, ref: 'CIPM Vol. III #31 (Hugh de Curtenay, p. 28)', text: 'Immediately below "Heanok, held by Henry de la Pomereye" stands "Shaplegh, held by Hugh le Prouz and .... his wife and Richard (?) le Prouz and Margaret his wife".' },
+        { year: 1306, ref: 'CIPM Vol. IV #296 (p. 201) & FA I:365 (1303)', text: 'Hugh Prouz holds Gatecoumbe (1 fee in IPM / ½ fee in FA) of Henry de la Pomeray.' },
+        { year: 1341, ref: 'CPR Edw III Vol. V, pp. 439–440', text: 'John Proute [Prouz] of Chaggeford and William his brother co-named directly alongside Henry de la Pomery the elder & younger, knights.' },
+        { year: 1355, ref: 'CCR Edw III Vol. X, m. 24d, p. 199 (4 July 1355)', text: 'John Prouz and Nicholas de la Pomeray acknowledge that they owe severally to Simon Pakeman and Richard de Leycestria 10l. in Devon.' }
+      ],
+      npes: [
+        { id: 'hugh_prouz', name: 'Sir Hugh le Prouz', house: 'probus', role: 'Lord of Gatcombe & Shapleigh (1284–1306, under Berry Pomeroy)', quote: 'I held Gatcombe directly of Henry de la Pomeray and Shapleigh immediately below his Hennock fee in 1292.' },
+        { id: 'ric_marg_prouz', name: 'Richard le Prouz & Margaret', house: 'probus', role: 'Co-tenants of Shapleigh (1292 CIPM III #31 p. 28)', quote: 'In 1292 our Shapleigh fee was enrolled immediately below Henry de la Pomereye at Hennock.' },
+        { id: 'john_prouz_chag', name: 'John Prouz of Chaggeford', house: 'probus', role: 'Chagford heir (1333 Buckfast, 1341 Henry Pomeroy, 1355 Nicholas Pomeray)', quote: 'In 1341 my brother William and I appeared with both Henry de la Pomery knights, and in 1355 Nicholas de la Pomeray and I bound ourselves severally for 10l.' },
+        { id: 'nich_pomeray', name: 'Nicholas de la Pomeray', house: 'pomeroy', role: 'Co-obligor with John Prouz on 4 July 1355 (CCR X:199)', quote: 'Two hundred thirty-three years after 1122 Dunstable, John Prouz and I stood jointly as co-obligors in Devon.' }
+      ]
+    },
+    {
+      id: 'montacute',
+      name: 'Montacute Priory',
+      region: 'South Somerset (Mortain HQ)',
+      lat: 50.951, lon: -2.716,
+      yearStart: 1100, yearEnd: 1199,
+      monument: 'abbey',
+      orbit: 'Spiritual headquarters of the English Honour of Mortain (founded by Count William of Mortain). Unites Robert de la Haye & Richard son of Drogo de Monte Acuto (No. 9), Robert de Pirou & Robert fitz Martin witnessed by Richard de Campvilla (No. 11), William de Montacute witnessing Count John for Robert de Piro (Nos. 13–14), Roger de Mandaville (167–168), and Baron Brewer (No. 53).',
+      records: [
+        { year: 1156, ref: 'Montacute Cartulary (SRS 8), No. 9 (pp. 125–126) & No. 11 (p. 127)', text: 'No. 9 confirms gifts of Richard son of Drogo [Montagu] and Robert de la Haye (Dideling); No. 11 confirms Robert de Pirou (Cantoc) & Robert son of Martin (Thihentone), witnessed by Richard de Campvilla.' },
+        { year: 1191, ref: 'Montacute Cartulary, Nos. 13–14 (pp. 128–129) & No. 53 (p. 145)', text: 'Count John of Mortain confirms Robert de Piro’s gift of Melecumb, both witnessed by William de Montacute & Ingelram de Pratellis; William Briwere grants Odcombe church (No. 53).' }
+      ],
+      npes: [
+        { id: 'wm_mortain', name: 'Count William of Mortain', house: 'montagu', role: 'Founder of Montacute Priory (son of Count Robert of Mortain)', quote: 'I founded Montacute Priory as the spiritual heart of our Mortain honor across Somerset, Devon, and Cornwall.' },
+        { id: 'ric_montagu', name: 'Richard son of Drogo [Montagu]', house: 'montagu', role: 'Benefactor in Montacute No. 9 & witness for Roger de Mandaville (167–168)', quote: 'My gift of Thorne and Gerlintone stands on the exact same royal charter as Robert de la Haye’s Dideling.' },
+        { id: 'rob_lahaye', name: 'Robert de la Haye', house: 'lahaye', role: 'Lord of Gunlioc & grantor of Dideling (Montacute Nos. 9, 164–166)', quote: 'My Dideling grant sits inside Montacute Priory’s confirmation directly beside Richard de Montagu.' },
+        { id: 'rob_pirou', name: 'Robert de Pirou', house: 'pirou', role: 'Grantor of Cantoc & Melecumb (Montacute Nos. 11, 13–14, 108)', quote: 'Both King Henry II (with Richard de Camville) and Count John (with William de Montacute) confirmed my Somerset gifts here.' },
+        { id: 'ric_camville', name: 'Richard de Campvilla', house: 'lahaye', role: 'Witness to Montacute No. 11 (house of Nicholaa de la Haye’s husband)', quote: 'I attested Henry II’s Baugé charter confirming Robert de Pirou’s Cantoc and Robert fitz Martin’s Thihentone.' },
+        { id: 'wm_montagu', name: 'William de Montacute', house: 'montagu', role: 'Stepson of Alexander de Pirou; witness to Montacute Nos. 13–14', quote: 'I witnessed Count John’s confirmations of Robert de Piro’s Melecumb at Ilchester and Dorchester.' }
+      ]
+    },
+    {
+      id: 'chedzoy',
+      name: 'Chedzoy & Bridgwater',
+      region: 'Somerset (Fee of Mortain)',
+      lat: 51.132, lon: -2.950,
+      yearStart: 1145, yearEnd: 1225,
+      monument: 'castle',
+      orbit: 'Direct convergence of de Pirou, Montagu, Brewer, Vieuxpont, and Nicholaa de la Haye: Alexander de Pirou m. Alice (widow of Richard de Montagu); William & Richard de Pyro sold Chedzoy to Brewer (DL 25/199–202); 1207 Montagu→Brewer sheriff handover (RLC 97); 1216 Cheddesye carve-out (RLC 252b); 1225 single-roll Plea 382 uniting Brewer, Vieuxpont, & Nicholaa de la Haie!',
+      records: [
+        { year: 1175, ref: 'Bruton No. 105 (SRS 8:25) & Athelney No. 33 (SRS 14:135–136)', text: 'Alice de Piro, formerly wife of Richard de Monteacuto (Bruton 105); Alexander de Pirou grants land for the soul of "my lord Richard de Montacute" and son William (Athelney 33).' },
+        { year: 1200, ref: 'TNA DL 25/199–202, Rot. Obl. p. 8 (1199), & RLC I p. 97 (3 Dec. 1207)', text: 'William de Pirou (DE·PIROV) & Richard de Pyro (DEPIROIO) convey Chedzoy to Baron Brewer; William de Montagu fines £100 for Chedeseie (1199) and hands Somerset/Dorset sheriffdom to Brewer (1207).' },
+        { year: 1216, ref: 'RLC I p. 252b (11 Mar. 1216) & SRS 11 Plea 382 (1225, pp. 88–94)', text: 'King John excepts Brewer’s Cheddesye land from Montagu’s forfeiture (1216); in 1225 Plea 382 places William Briwerr’ (Cheddeseie), Robert de Veteri ponte, and Nicholaa de la Haie on the exact same Somerset essoin roll.' }
+      ],
+      npes: [
+        { id: 'alex_pirou', name: 'Alexander de Pirou', house: 'pirou', role: 'Lord of Chedzoy; m. Alice, widow of Richard de Montagu', quote: 'At Athelney I gave alms for the soul of my lord Richard de Montacute and for my son William de Pirou.' },
+        { id: 'alice_piro', name: 'Alice de Piro (Montagu)', house: 'montagu', role: 'Widow of Richard de Montagu; wife of Alexander de Pirou (Bruton 105)', quote: 'Through my marriages, my Montagu sons William & Richard became half-brothers to William de Pirou of Chedzoy.' },
+        { id: 'ric_pyro', name: 'Richard de Pyro (DEPIROIO)', house: 'pirou', role: 'Eldest son of William de Pirou; conveyed Chedzoy to Brewer (DL 25/199–202)', quote: 'I sealed my Chedzoy charters to Baron William Brewer with my bordure of annulets and DEPIROIO legend.' },
+        { id: 'wm_montagu', name: 'Will’m’s de Monte Acuto', house: 'montagu', role: 'Half-uncle of Richard de Pyro; Sheriff of Som./Dorset until 3 Dec. 1207', quote: 'I fined £100 for Chedzoy in 1199, handed the sheriffdom to William Brewer in 1207, and shared Chedzoy’s 1216 Close Roll entry with him.' },
+        { id: 'wm_brewer', name: 'Baron William Brewer', house: 'brewer', role: 'Buyer of Chedzoy, builder of Bridgwater Castle (1200), Somerset Sheriff (1207)', quote: 'Bridgwater Castle rose in stone right beside Chedzoy, where my 1225 plea of right sat on the same roll as Nicholaa de la Haye and Vieuxpont.' },
+        { id: 'nich_lahaye', name: 'Nicholaa de la Haie', house: 'lahaye', role: 'Constable of Lincoln & Somerset lady (Cherleton/Henxteruge, 1225 Plea 382)', quote: 'Beside my Lincoln Castle command, I held Charlton and Henstridge near Shepton Montague and stood on the 1225 Somerset roll with Brewer and Vieuxpont.' }
+      ]
+    },
+    {
+      id: 'bruton',
+      name: 'Bruton, Discove & Stoke Pero',
+      region: 'East & West Somerset',
+      lat: 51.114, lon: -2.452,
+      yearStart: 1140, yearEnd: 1225,
+      monument: 'abbey',
+      orbit: 'Direct witness-panel cross-wire linking Totnes Deed V/XXII houses to Somerset de Pirou & Montagu: Radulfo de Piro co-attested Bruton charters alongside Robertus Buzun, Richard de Locumba, and Hugone de Pontecarde (Punchardun), while in 1225 William de Pomeray litigated with Christiana Luvel at Montagu’s Dychenestone (Discove) fee.',
+      records: [
+        { year: 1160, ref: 'Bruton Cartulary (SRS 8) Nos. 66, 69, 71, 103 & CDF No. 489 (p. 174)', text: 'Radulfo de Piro co-attests Mohun charters with Robertus Buzun, Richard de Locumba, and Hugone de Pontecarde (Punchardun); William de Monteacuto confirms his fee of Dicheneston (No. 103).' },
+        { year: 1225, ref: 'Somersetshire Pleas (SRS 11), Plea 1472 & Plea 362', text: 'William de Pomeray stands co-defendant with Christiana Luvel in disseisin at Dychenestone (Discove, Montagu fee); Henry La Pomeraie appears in Plea 362.' }
+      ],
+      npes: [
+        { id: 'rad_pirou', name: 'Radulfo de Piro, juveni', house: 'pirou', role: '7× Bruton witness for William de Moyun (Stoke Pero / Bruton)', quote: 'I attested Bruton charters right alongside Robertus Buzun, Richard de Locumba, and Hugo de Pontecarde (Punchardun).' },
+        { id: 'rob_buzun', name: 'Robertus Buzun', house: 'totnes', role: 'Bruton co-witness with Ralph de Pirou (and Totnes Deed V #6)', quote: 'Here in Somerset I witnessed with Ralph de Pirou just as I witnessed beside Richardus probo in Devon.' },
+        { id: 'hugo_punch', name: 'Hugone de Pontecarde', house: 'totnes', role: 'Punchardun co-witness with Radulfo de Piro (CDF 489)', quote: 'My kinsman Lucas de Punchardun issued Galmpton Deed XXII for Ricardus probus while I attested here with Ralph de Pirou.' },
+        { id: 'wm_pomeray_som', name: 'William de Pomeray', house: 'pomeroy', role: 'Co-defendant with Christiana Luvel at Montagu’s Dychenestone (1225)', quote: 'At Discove—William de Montagu’s confirmed Bruton fee—I stood co-defendant alongside Christiana Luvel.' }
+      ]
+    },
+    {
+      id: 'southampton',
+      name: 'Southampton & Dorchester Court',
+      region: 'Hampshire / Dorset Royal Court',
+      lat: 50.909, lon: -1.404,
+      yearStart: 1201, yearEnd: 1205,
+      monument: 'hall',
+      orbit: 'King John’s royal chancery nexus: Baron William Brewer directly co-attested with Gerard de Camville (Nicholaa de la Haye’s husband, 1201 Dorchester), Henry de la Pomeroy (12 May 1204), and Robert de Vieuxpont (5 May 1204), and jointly enforced the 11 Dec. 1204 Plympton fine with Somerset Sheriff William de Montagu over Devon pledge Adā Pb’ (Adam Probus).',
+      records: [
+        { year: 1201, ref: 'Rot. Chart. pp. 94b–95b (19 Apr. & 2 May 1201) & pp. 128, 130b (May 1204)', text: 'William Brewer co-attests with Gerard de Camville (Wellow, Lincs.), Robert de Vieuxpont (Isabella’s dower), and Henry de Pomeroy (12 May 1204).' },
+        { year: 1204, ref: 'TNA C 60/2 m. 8d / Rot. Obl. pp. 235–236, 274 (11 Dec. 1204)', text: '500m. Redvers fine split between Devon (Sheriff Brewer) and Somerset (Sheriff William de Montagu); Devon surety #10 on p. 274 is Adā Pb’ (5m.) beside Guido de Brettevill & Sim̃ fil̃ Rog̃.' }
+      ],
+      npes: [
+        { id: 'wm_brewer', name: 'Willm’ Briwerr’', house: 'brewer', role: 'Royal Councillor & Devon Sheriff (1204–05)', quote: 'At Dorchester and Southwick I co-attested directly with Gerard de Camville, Robert de Vieuxpont, and Henry de Pomeroy.' },
+        { id: 'ger_camville', name: 'Gerald’ de Kanvill’', house: 'lahaye', role: 'Husband of Nicholaa de la Haye (5× co-witness w/ Brewer 1201–09)', quote: 'Holding Richard de la Haye’s Lincolnshire barony by my wife Nicholaa, I co-attested royal charters right beside William Brewer and Vieuxpont.' },
+        { id: 'adam_probus', name: 'Adā Pb’ (Adam Probus)', house: 'probus', role: '10th of 13 Devon sureties (5m., 11 Dec. 1204, Rot. Obl. p. 274)', quote: 'I pledged 5 marks for Earl William de Redvers alongside Guido de Brettevill, Simon fitz Rogo, and Ralph le Despenser.' },
+        { id: 'rob_vieux_jr', name: 'Rob’ de Vet’iponte', house: 'brewer', role: 'High Sheriff of Devon over Gidleigh (1210–1216); 1204–09 curial witness', quote: 'I witnessed Queen Isabella’s 1204 dower with Brewer, co-attested with Gerard de Camville in 1205 & 1209, and governed Devon over Walterus & Willelmus Probus.' }
+      ]
+    },
+    {
+      id: 'lincoln',
+      name: 'Lincoln Castle, Fillingham & Wellow',
+      region: 'Lincolnshire (de la Haye Barony)',
+      lat: 53.234, lon: -0.540,
+      yearStart: 1115, yearEnd: 1223,
+      monument: 'castle',
+      orbit: 'Northern anchor of Robert de la Haye’s barony (via wife Muriel): Richard de la Haye (d. 1169) held 16 fees incl. Dodo Bardulf at Fillingham (linked to Pomeroy in 1185); Nicholaa de la Haye defended Lincoln Castle (1217) under council oversight of Baron Brewer (1219 BoF I:286 same page!) and alongside Earl Roger le Bigod (1201 Lincoln, 1221 RLC 475).',
+      records: [
+        { year: 1126, ref: 'RRAN II:1441 & Red Book I:390–391 (1166 Carta Ricardi de Haia)', text: 'Robert de la Haye & Muriel acquire 7 Lincolnshire manors; son Richard returns 16 fees including Dodo Bardulf (0 Pirou or Probus tenants in Lincs).' },
+        { year: 1212, ref: 'Book of Fees Vol. I, pp. 192 & 286 (1212 & 1219)', text: 'Gerard de Camville & Nicholaa de la Haye hold Fillingham (Dun Bardolf); in 1219 Willelmus Briggwer’ holds wardship on the exact same Lincolnshire page as Domina Nicholaa de Haya.' },
+        { year: 1201, ref: 'Rot. Chart. (13 Jan. 1201 Lincoln; 1205, 1209) & RLC I:296b–382, 475', text: 'Earl Roger le Bigod & William Brewer co-attest at Lincoln (1201); Nicholaa de la Haye receives joint Somerset & Lincolnshire writs beside Brewer council warrants (1217–21).' }
+      ],
+      npes: [
+        { id: 'rob_lahaye', name: 'Robert de la Haye & Muriel', house: 'lahaye', role: 'Founders of the Lincolnshire de la Haye barony', quote: 'My marriage to Muriel brought Brattleby, Fillingham, and Lincoln Castle’s constableship to our Cotentin house.' },
+        { id: 'ric_lahaye', name: 'Ricardus del Hai', house: 'lahaye', role: 'Constable of Lincoln & founder of Blanchelande (d. 1169)', quote: 'I witnessed Ralph de Pirou’s Anneville charter in Normandy while Dodo Bardulf held Fillingham of me here in Lincolnshire.' },
+        { id: 'nich_lahaye', name: 'Domina Nicholaa de Haya', house: 'lahaye', role: 'Heroine of Lincoln Castle (1217) & Sheriff of Lincolnshire', quote: 'I held Lincoln Castle for the King while William Brewer sat on the royal council and held wardship on my exact 1219 Lincolnshire folio.' },
+        { id: 'ger_camville', name: 'Gerardus de Camvill’', house: 'lahaye', role: 'Husband of Nicholaa; 5× co-witness with Brewer (1201–09)', quote: 'At Wellow (1201), Nottingham (1205), and Rockingham (1209), William Brewer, Robert de Vieuxpont, and I stood in the same royal witness panels.' },
+        { id: 'rog_bigod_earl', name: 'Comes Rogerus le Bigod', house: 'bigod', role: '14× royal co-witness w/ Brewer (incl. 1201 Lincoln) & 1221 summons w/ Nicholaa', quote: 'Our Lincolnshire link to Brewer and Nicholaa de la Haye was royal-court curial; our modest Lincs fee at South Langton lay under Marmion.' }
+      ]
+    },
+    {
+      id: 'pirnhow',
+      name: 'Framlingham & Pirnhow (Ditchingham)',
+      region: 'Norfolk / Suffolk (Bigod Earldom)',
+      lat: 52.473, lon: 1.441,
+      yearStart: 1120, yearEnd: 1221,
+      monument: 'castle',
+      orbit: 'The decisive East Anglian Bigod ↔ de Pirou tenurial anchor (pivoting eastward from 1091 Pirou): Willelmus de Pirou held 1 knight’s fee (Pirnhow) of Roger & Hugh Bigod from Henry I’s reign (1166 Red Book I:396), Reginaldus de Pirho & Sim’ Bygod stood side by side at Framlingham (1216), and Earl Roger Bigod fined £20 for William de Pyro’s heir (1221).',
+      records: [
+        { year: 1166, ref: 'Red Book Vol. I, p. 396 (Carta Comitis Hugonis Bigod)', text: 'Under old feoffment of father Roger Bigod: Willelmus de Pirou, j militem (Pirnhow in Ditchingham, Blomefield X:128).' },
+        { year: 1216, ref: 'RLC I p. 255 (21 Mar. 1216, Framlingham) & p. 454 (23 Apr. 1221)', text: 'Reginaldus de Pirho and Sim’ Bygod listed side by side among Framlingham knights (1216); Earl Roger Bigod fines £20 for the heir of Willelmi de Pyro (1221).' },
+        { year: 1199, ref: 'Rotuli Curiae Regis Vol. I, p. 277 (Suffolk Control)', text: 'Non-Devon control: Ric le Pruz appears as a Suffolk essoiner (kept strictly distinct from Devon Gidleigh).' }
+      ],
+      npes: [
+        { id: 'hugh_bigod', name: 'Comes Hugo Bigod', house: 'bigod', role: '1st Earl of Norfolk; returned Willelmus de Pirou (1 fee) in 1166', quote: 'My father Roger enfeoffed William de Pirou in Norfolk, extending our 1091 Cotentin Pirou tie into East Anglia.' },
+        { id: 'wm_pirou_norf', name: 'Willelmus de Pirou (Pirnhow)', house: 'pirou', role: 'Holder of 1 Bigod fee at Pirnhow (1166 Red Book I:396)', quote: 'Our Norfolk branch held Pirnhow in Ditchingham directly of the Bigod Earls of Norfolk from Henry I’s reign.' },
+        { id: 'reg_pirho', name: 'Reginaldus de Pirho & Sim’ Bygod', house: 'pirou', role: 'Framlingham Castle co-knights (21 Mar. 1216, RLC I:255)', quote: 'At Framlingham Castle in 1216, Simon Bygod and I delivered our fealty charters side by side.' },
+        { id: 'rog_bigod_earl', name: 'Earl Roger Bigod', house: 'bigod', role: 'Fined £20 for heir of Willelmi de Pyro (1221, RLC I:454)', quote: 'In 1221 I accounted to the Crown for the heir of William de Pyro’s debts; in 1306 Pirnhow later passed via Brotherton to Sir Edmund de Montacute.' }
+      ]
+    },
+    {
+      id: 'bohon',
+      name: 'Bohon (St-Georges & St-André)',
+      region: 'Cotentin, Manche (Bohun Seat)',
+      lat: 49.254, lon: -1.268,
+      yearStart: 1066, yearEnd: 1138,
+      monument: 'manor',
+      orbit: 'Cotentin territorial seat of the de Bohun family (Saint-Georges-de-Bohon & Saint-André-de-Bohon), sitting directly east of Lessay Abbey and La Haye-du-Puits. Humphrey de Bohun linked Savigny (1113), Exeter St. Probus (15 Apr. 1123), and slot #1 of Roger de Nonant’s Totnes Deed V (1133–38).',
+      records: [
+        { year: 1113, ref: 'CDF No. 792 (Savigny) & RRAN II:1391 (15 Apr. 1123)', text: 'Unfridus de Bohun co-attests Savigny (1113) with William de Pirou and Henry de Fougères, then signs Exeter’s 1123 St. Probus charter beside Pirou, Pomeroy, and Guy de Nonant.' },
+        { year: 1133, ref: 'Watkin, Totnes Priory Vol. I, p. 32 (Deed V, slot #1)', text: 'Humphrey de Bohun stands in witness slot #1 of Roger de Nonant’s Totnes Priory confirmation—above #3 Wido de Britavilla, #6 Robertus Buzun, #9 Richardus probo, and #17 Osbertus f. Suhardus.' }
+      ],
+      npes: [
+        { id: 'humph_bohun', name: 'Umfridus de Bohun', house: 'totnes', role: 'Lord of Bohon (Manche); #1 on Totnes Deed V & 1123 Exeter', quote: 'Our Cotentin seat at Bohon lay just east of Lessay and La Haye-du-Puits, anchoring our ties from Savigny (1113) to Totnes (1133).' }
+      ]
+    },
+    {
+      id: 'south_hams_fees',
+      name: 'South Hams Fees (Ilton, Churston & Bozunzeal)',
+      region: 'South Devon (Honour of Totnes)',
+      lat: 50.252, lon: -3.775,
+      yearStart: 1133, yearEnd: 1303,
+      monument: 'manor',
+      orbit: 'Dense South Hams sub-infeudation cluster directly south of Totnes and Berry Pomeroy: in 1166 (Red Book I:257–258), Vidua de Britaville held 5 Totnes fees (Ilton in Malborough, Alston, Sowleigh, Rake, Portlemouth) while Willelmus Buzun held 8½+ Totnes fees (Churston, Bozunzeal/Hele in Dittisham, Thurlestone, Sewer, Aller).',
+      records: [
+        { year: 1166, ref: 'Red Book Vol. I, pp. 257–258 (Carta Rogeri de Nonant); TDA Vol. 45 (1913)', text: 'Vidua de Britaville holds 5 knight’s fees of Totnes (Ilton, Alston, Sowleigh, Rake, Portlemouth); Willelmus Buzun holds 8½ fees (+ ½ de novo) and Rogerus Buzun ½ + 1/12 fee.' },
+        { year: 1242, ref: 'Book of Fees & Feudal Aids Vol. I (Devon)', text: 'Successive Wido/Guido de Britevill and Bozun/Bozon heirs hold Churchethon (Churston), Bozunzeal (Dittisham), Thurlestone, Aller, Legham, and Manadon.' }
+      ],
+      npes: [
+        { id: 'vidua_brit', name: 'Vidua & Wido de Britavilla', house: 'totnes', role: '5 Totnes fees: Ilton, Alston, Sowleigh, Rake, Portlemouth (1166)', quote: 'Our five knight’s fees of the Honour of Totnes anchored the South Hams coast while our kinsman Sylvester witnessed Lessay (1187).' },
+        { id: 'wm_buzun', name: 'Willelmus & Robertus Buzun', house: 'totnes', role: '8½+ Totnes fees: Churston, Bozunzeal, Thurlestone, Aller', quote: 'From Churston and Bozunzeal across the Dart from Berry Pomeroy, our house attested for Pomeroy (1125), Bruton with Ralph de Pirou, and Totnes Deed V (#6).' }
+      ]
+    },
+    {
+      id: 'broadclyst',
+      name: 'Broadclyst (Clistone Mill)',
+      region: 'East Devon (Nonant Barony)',
+      lat: 50.771, lon: -3.434,
+      yearStart: 1133, yearEnd: 1185,
+      monument: 'manor',
+      orbit: 'Major Devon demesne manor of the de Nonant Barons of Totnes alongside Brixham, Cornworthy, and Clawton. In the 1185 Templar Inquest (Lees 1935, p. 62), Roger de Nonant granted 8s. annually from Clistone mill to the Templars—standing right beside the Foliot control audit (p. 60, Ricardus presbiter at Walle).',
+      records: [
+        { year: 1185, ref: 'Lees, Records of the Templars in England (1935), p. 62 (Devon)', text: 'Rogerus de Nonant gave 8s. from the mill of Clistone (Broadclyst) to the Knights Templar; distinct from Samson Foliot’s unlocated 3s. Walle rent held by Ricardus presbiter (p. 60).' },
+        { year: 1166, ref: 'Red Book I:257–258; CIPM (Nonant / Valletorta)', text: 'Broadclyst (Cliston), Brixham, Cornworthy, and Clawton formed core estates of the de Nonant Honour of Totnes.' }
+      ],
+      npes: [
+        { id: 'rog_nonant_cl', name: 'Rogerus de Nonant (Broadclyst)', house: 'totnes', role: 'Baron of Totnes & Broadclyst; 1185 Templar mill donor', quote: 'From our manor of Clistone (Broadclyst) I granted 8s. of mill rent to the Templars, documented in the 1185 Inquest.' }
+      ]
+    },
+    {
+      id: 'heanton_punchardon',
+      name: 'Heanton Punchardon & Pont-Chardon',
+      region: 'North Devon / Orne (Punchardun)',
+      lat: 51.095, lon: -4.156,
+      yearStart: 1140, yearEnd: 1284,
+      monument: 'manor',
+      orbit: 'North Devon baronial seat of the de Punchardun (de Pontecarde, Orne) family—linked to Galmpton (Totnes Deed XXII, Lucas de Punchardun), Blakewell, Dunster, and Bruton (SRS 8), where Hugo de Pontecarde attested CDF 489 alongside Radulfus de Piro.',
+      records: [
+        { year: 1160, ref: 'CDF No. 489; Red Book Vol. I; SRS 8 (Bruton Cartulary)', text: 'Hugo de Pontecarde (Punchardun) attests CDF 489 with Radulfus de Piro; Hugo de Punchardun holds ½ fee in 1166; Somerset charters link the family to Dunster and Bruton.' },
+        { year: 1284, ref: 'Feudal Aids Vol. I (Devon); Devon Feet of Fines', text: 'Willelmus and Robertus de Punchardon hold Heanton Punchardon, Blakewell, and associated Devon fees.' }
+      ],
+      npes: [
+        { id: 'hugo_punch', name: 'Hugo & Willelmus de Punchardun', house: 'totnes', role: 'Lords of Heanton Punchardon & Pont-Chardon (CDF 489)', quote: 'From Pont-Chardon in Normandy to Heanton Punchardon, Galmpton, and Bruton, our family co-attested with both Ralph de Pirou and Ricardus probus.' }
+      ]
+    },
+    {
+      id: 'trowbridge_tatterford',
+      name: 'Trowbridge Castle & Tatterford',
+      region: 'Wiltshire / Norfolk (Bohun Caput)',
+      lat: 51.320, lon: -2.208,
+      yearStart: 1086, yearEnd: 1138,
+      monument: 'castle',
+      orbit: 'English baronial caput of Humphrey de Bohun (Trowbridge Castle in Wiltshire via Maud of Salisbury, plus the 1086 Domesday manor of Tatterford in Norfolk), anchoring his cross-shire presence at 1123 Winchester and 1133 Totnes Deed V (#1).',
+      records: [
+        { year: 1086, ref: 'Domesday Book (Norfolk: Tatterford) & Wiltshire Barony of Trowbridge', text: 'Humphrey de Bohun (cum barba) held Tatterford in 1086; his son Humphrey acquired Trowbridge Castle and barony via marriage to Maud of Salisbury.' }
+      ],
+      npes: [
+        { id: 'humph_bohun_en', name: 'Humphrey de Bohun (Trowbridge)', house: 'totnes', role: 'Lord of Trowbridge & Tatterford; #1 on Totnes Deed V', quote: 'From our Wiltshire caput at Trowbridge and Norfolk seat at Tatterford, we stood at Winchester (1123) and Totnes (1133).' }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 3. VERIFIED CROSS-CHANNEL & INTER-SHIRE ARCHIVAL ARCS
+  // =========================================================================
+  const ARCS = [
+    { from: 'lessay',     to: 'lahaye',          house: 'lahaye',  year: 1056, label: '1056–1098 Lessay Abbey (Haldup / Eudo au Capel) ↔ La Haye-du-Puits' },
+    { from: 'lessay',     to: 'pirou',           house: 'lahaye',  year: 1080, label: 'Lessay Abbey ↔ Château de Pirou (CDF 922–923)' },
+    { from: 'lessay',     to: 'bohon',           house: 'totnes',  year: 1113, label: 'Cotentin Neighbours: Lessay / La Haye ↔ Bohon (Humphrey de Bohun)' },
+    { from: 'bohon',      to: 'trowbridge_tatterford', house: 'totnes', year: 1123, label: 'Bohon (Manche) → Trowbridge & Tatterford (Bohun English Caput)' },
+    { from: 'trowbridge_tatterford', to: 'totnes', house: 'totnes', year: 1133, label: 'Humphrey de Bohun: 1123 Winchester → 1133 Totnes Deed V #1' },
+    { from: 'totnes',     to: 'south_hams_fees', house: 'totnes',  year: 1166, label: '1166 Totnes Carta: Britavilla (5 fees) & Buzun (8½+ fees) in South Hams' },
+    { from: 'totnes',     to: 'broadclyst',      house: 'totnes',  year: 1185, label: 'Roger de Nonant: Totnes ↔ Broadclyst (Clistone 8s. Templar Mill, 1185)' },
+    { from: 'galmpton',   to: 'heanton_punchardon', house: 'totnes', year: 1140, label: 'de Punchardun: Galmpton (Deed XXII) ↔ Heanton Punchardon & Bruton' },
+    { from: 'heanton_punchardon', to: 'bruton',  house: 'totnes',  year: 1160, label: 'Punchardun & Buzun ↔ Bruton / Ralph de Pirou (SRS 8; CDF 489)' },
+    { from: 'lessay',     to: 'savigny',         house: 'lahaye',  year: 1174, label: '1174 Wm. de St. John (Lessay) m. Olive (wid. Henry de Fougères)' },
+    { from: 'lessay',     to: 'totnes',          house: 'totnes',  year: 1187, label: '1074 Suhard & 1187 Sylvester de Brittevilla ↔ 1133 Totnes Deed V' },
+    { from: 'pirou',      to: 'lahaye',          house: 'lahaye',  year: 1091, label: 'Pirou sub honore de Haya (CDF 922–923)' },
+    { from: 'pirou',      to: 'pirnhow',         house: 'bigod',   year: 1120, label: '1091 Pirou (CDF 659) → Norfolk Pirnhow (Red Book I:396)' },
+    { from: 'pirou',      to: 'savigny',         house: 'pirou',   year: 1113, label: '1113 Savigny: Wm. de Pirou + Fougères + Bigot + Bohun' },
+    { from: 'pirou',      to: 'winchester',      house: 'pirou',   year: 1122, label: '1122–23 Wm. de Pirou × Pomeroy × Bigod × Guy de Nonant' },
+    { from: 'lahaye',     to: 'arques',          house: 'lahaye',  year: 1129, label: '1129–31 Robert de la Haye × Pomeroy × Bigod' },
+    { from: 'lahaye',     to: 'lincoln',         house: 'lahaye',  year: 1115, label: 'Robert de la Haye & Muriel → Lincolnshire Barony' },
+    { from: 'lahaye',     to: 'montacute',       house: 'lahaye',  year: 1132, label: 'Robert de la Haye (Montacute No. 9) & Camville (No. 11)' },
+    { from: 'lahaye',     to: 'totnes',          house: 'totnes',  year: 1172, label: '1172 Guido de Nonant next to Radulfus de Haia + 1187 Brittevilla' },
+    { from: 'savigny',    to: 'galmpton',        house: 'totnes',  year: 1140, label: 'Henry de Fougères (1113 Pirou / St. John widow) → Deed XXII' },
+    { from: 'pommeraye',  to: 'totnes',          house: 'pomeroy', year: 1125, label: '1125 Robertus Buzun w/ Jocelyn de Pomeroy → 1133 Totnes Deed V' },
+    { from: 'pommeraye',  to: 'lincoln',         house: 'pomeroy', year: 1185, label: '1185 Dodo Bardulf (Fillingham Lincs ↔ Hérouville Pomeroy)' },
+    { from: 'winchester', to: 'cornwall_probus', house: 'pomeroy', year: 1123, label: '15 Apr. 1123 St. Probus charter + 1235 Tregeny/Elerky' },
+    { from: 'totnes',     to: 'bruton',          house: 'totnes',  year: 1160, label: 'Buzun & Punchardun co-attesting w/ Radulfus de Piro' },
+    { from: 'totnes',     to: 'gidleigh',        house: 'probus',  year: 1158, label: '1133–65 Ricardus probus & 1166 Totnes Vieuxpont → Gidleigh' },
+    { from: 'dartington', to: 'montacute',       house: 'montagu', year: 1156, label: 'Robert fitz Martin (Dartington) beside Robert de Pirou (Montacute 11)' },
+    { from: 'montacute',  to: 'chedzoy',         house: 'montagu', year: 1175, label: 'Alice de Piro (Montagu) & 1191 Count John charters' },
+    { from: 'chedzoy',    to: 'torre_exeter',    house: 'brewer',  year: 1186, label: 'Brewer: Chedzoy (DL 25/199) + 1185–86 Sheepwash/Gidleigh' },
+    { from: 'chedzoy',    to: 'lincoln',         house: 'lahaye',  year: 1217, label: 'Nicholaa de la Haye: Lincoln Castle + Somerset 1225 Plea 382' },
+    { from: 'southampton',to: 'lincoln',         house: 'brewer',  year: 1201, label: '1201–09 Brewer × Gerard de Camville × Vieuxpont co-attestations' },
+    { from: 'southampton',to: 'gidleigh',        house: 'brewer',  year: 1204, label: '1204 Brewer & Montagu co-shrievalty + Vieuxpont Devon Sheriff' },
+    { from: 'gidleigh',   to: 'bradworthy',      house: 'pomeroy', year: 1242, label: '1242 Willelmus Probus (Dunneworth’) & Ricardus Pruech (Oddeworth’)' },
+    { from: 'gidleigh',   to: 'chagford',        house: 'probus',  year: 1292, label: '1292 Shaplegh (Prouz below Pomeroy) → 1341–55 Chagford John Prouz' },
+    { from: 'chedzoy',    to: 'torre_exeter',    house: 'montagu', year: 1319, label: '1319–20 William de Montagu: Chedesye + Devon Wynforde (Courtenay)' },
+    { from: 'bruton',     to: 'cornwall_probus', house: 'montagu', year: 1236, label: '1225 Dychenestone (Pomeray/Montagu) + 1236 St. Carroc (Briwere)' }
+  ];
+
+  // =========================================================================
+  // 4. SIMPLIFIED ACCURATE COASTLINE POLYGONS (Lat/Lon -> 3D World Coords)
+  // =========================================================================
+  const CENTER_LAT = 50.85;
+  const CENTER_LON = -1.65;
+  const SCALE_X = 40; // East-West scale (wider walkable separation for nearby sites)
+  const SCALE_Z = 62; // North-South scale (cos(50.8 deg) correction)
+
+  function geoToWorld(lat, lon) {
+    return {
+      x: (lon - CENTER_LON) * SCALE_X,
+      z: -(lat - CENTER_LAT) * SCALE_Z
+    };
+  }
+
+  // Assign 3D world coords to all sites (with slight anti-collision nudge for micro-cluster sites)
+  const NUDGE = {
+    pirou:           { dx: -11, dz:  7.5 },
+    lessay:          { dx:   8, dz:  4.5 },
+    lahaye:          { dx:   1, dz: -9.5 },
+    bohon:           { dx:  19, dz: -2.0 },
+    totnes:          { dx:  -6, dz:  4.5 },
+    galmpton:        { dx:   7, dz:  5.5 },
+    dartington:      { dx:  -8, dz: -5.5 },
+    south_hams_fees: { dx:  -6, dz: 14.0 },
+    broadclyst:      { dx:  13, dz: -6.5 },
+    gidleigh:        { dx:  -6, dz: -2.5 },
+    chagford:        { dx:   7, dz:  2.5 }
+  };
+  SITES.forEach(s => {
+    const p = geoToWorld(s.lat, s.lon);
+    const n = NUDGE[s.id] || { dx: 0, dz: 0 };
+    s.x = p.x + n.dx;
+    s.z = p.z + n.dz;
+    s.y = (s.id === 'gidleigh' || s.id === 'chagford') ? 2.2 : (s.id === 'lincoln' ? 1.4 : 0.6);
+  });
+
+  const LANDMASSES = [
+    // Great Britain (Southern, Midlands, East Anglia, Lincolnshire, Wales)
+    [
+      [50.06, -5.70], [50.25, -5.05], [50.36, -4.15], [50.22, -3.60], [50.62, -3.40],
+      [50.68, -2.45], [50.74, -1.55], [50.78, -0.25], [51.14,  1.40], [51.55,  0.90],
+      [52.00,  1.58], [52.62,  1.74], [52.96,  0.50], [52.88,  0.05], [53.56,  0.06],
+      [53.75, -0.35], [54.15, -0.15], [54.20, -2.90], [53.40, -3.15], [53.30, -4.60],
+      [52.50, -4.15], [51.70, -5.20], [51.40, -3.20], [51.60, -2.65], [51.22, -3.05],
+      [51.22, -4.15], [50.85, -4.55], [50.45, -5.10], [50.06, -5.70]
+    ],
+    // Normandy & Brittany Coastline
+    [
+      [48.35, -4.50], [48.65, -2.90], [48.65, -1.65], [49.05, -1.60], [49.68, -1.92],
+      [49.68, -1.25], [49.36, -1.15], [49.30, -0.35], [49.48,  0.12], [49.95,  1.15],
+      [50.20,  1.65], [49.40,  2.20], [48.00,  1.80], [47.90, -2.50], [48.35, -4.50]
+    ]
+  ];
+
+  // =========================================================================
+  // 5. STATE & 3D CAMERA ENGINE
+  // =========================================================================
+  const canvas = document.getElementById('scene-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const state = {
+    mode: 'orbit', // 'orbit' | 'walk'
+    stereoVR: false,
+    showArcs: true,
+    maxYear: 1355,
+    playing: false,
+    activeHouses: new Set(Object.keys(HOUSES)),
+    selectedSiteId: null,
+    focusedNpeId: null,
+    hoveredTarget: null,
+    searchQuery: '',
+
+    // Camera state (world units)
+    cam: { x: -18, y: 88, z: 120, yaw: 0.08, pitch: -0.58 },
+    targetCam: null, // smooth teleport tween
+
+    // Orbit focus
+    orbit: { tx: -18, tz: 18, dist: 230, yaw: 0.14, pitch: 0.54 },
+
+    // Input
+    keys: new Set(),
+    pointerDown: false,
+    dragging: false,
+    lastPointer: { x: 0, y: 0 },
+    downPointer: { x: 0, y: 0 },
+    time: 0,
+    hitTargets: [] // rebuilt each frame for accurate clicking
+  };
+
+  function isLightTheme() {
+    return document.documentElement.classList.contains('light');
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(canvas.clientWidth * dpr);
+    canvas.height = Math.floor(canvas.clientHeight * dpr);
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('themechange', () => {});
+  resize();
+
+  // Compute camera from orbit parameters when in orbit mode
+  function syncOrbitCamera() {
+    if (state.mode !== 'orbit') return;
+    const o = state.orbit;
+    const cp = Math.cos(o.pitch);
+    state.cam.x = o.tx + Math.sin(o.yaw) * cp * o.dist;
+    state.cam.y = Math.max(8, Math.sin(o.pitch) * o.dist);
+    state.cam.z = o.tz + Math.cos(o.yaw) * cp * o.dist;
+    state.cam.yaw = o.yaw;
+    state.cam.pitch = -o.pitch;
+  }
+  syncOrbitCamera();
+
+  // 3D Projection Math (Right-handed world, camera looks along -Z in view space)
+  function project(wx, wy, wz, cam, viewX, viewY, viewW, viewH) {
+    const dx = wx - cam.x;
+    const dy = wy - cam.y;
+    const dz = wz - cam.z;
+
+    const cy = Math.cos(-cam.yaw), sy = Math.sin(-cam.yaw);
+    const rx = dx * cy - dz * sy;
+    const rz1 = dx * sy + dz * cy;
+
+    const cp = Math.cos(-cam.pitch), sp = Math.sin(-cam.pitch);
+    const ry = dy * cp - rz1 * sp;
+    const rz = dy * sp + rz1 * cp;
+
+    // Camera looks toward -rz
+    const depth = -rz;
+    if (depth < 0.8) return null;
+
+    const fov = Math.min(viewW, viewH) * 0.92;
+    const scale = fov / depth;
+    const sx = viewX + viewW * 0.5 + rx * scale;
+    const syScreen = viewY + viewH * 0.5 - ry * scale;
+    return { x: sx, y: syScreen, depth, scale };
+  }
+
+  // Visibility filter helpers
+  function siteVisible(site) {
+    if (site.yearStart > state.maxYear) return false;
+    const hasHouse = site.npes.some(n => state.activeHouses.has(n.house));
+    if (!hasHouse) return false;
+    if (state.searchQuery) {
+      const q = state.searchQuery.toLowerCase();
+      const hay = (site.name + ' ' + site.region + ' ' + site.orbit + ' ' +
+        site.npes.map(n => n.name + ' ' + n.role).join(' ') + ' ' +
+        site.records.map(r => r.ref + ' ' + r.text).join(' ')).toLowerCase();
+      return hay.includes(q);
+    }
+    return true;
+  }
+
+  function npePositionsForSite(site) {
+    const visibleNpes = site.npes.filter(n => state.activeHouses.has(n.house));
+    const count = visibleNpes.length;
+    const radius = Math.max(3.6, Math.min(6.4, 2.4 + count * 0.55));
+    return visibleNpes.map((npe, idx) => {
+      const angle = (idx / Math.max(1, count)) * Math.PI * 2 + 0.35;
+      return {
+        npe,
+        site,
+        x: site.x + Math.cos(angle) * radius,
+        y: site.y,
+        z: site.z + Math.sin(angle) * radius,
+        angle
+      };
+    });
+  }
+
+  // =========================================================================
+  // 6. PROCEDURAL 3D DRAWING (LAND, MONUMENTS, ANIMATED NPE AVATARS, ARCS)
+  // =========================================================================
+  function renderEye(cam, viewX, viewY, viewW, viewH, recordHits) {
+    const light = isLightTheme();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(viewX, viewY, viewW, viewH);
+    ctx.clip();
+
+    // Sky & Channel Atmospheric Gradient
+    const sky = ctx.createLinearGradient(0, viewY, 0, viewY + viewH);
+    if (light) {
+      sky.addColorStop(0, '#dbeafe');
+      sky.addColorStop(0.45, '#bfdbfe');
+      sky.addColorStop(1, '#93c5fd');
+    } else {
+      sky.addColorStop(0, '#040814');
+      sky.addColorStop(0.42, '#0b162d');
+      sky.addColorStop(1, '#0d223d');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(viewX, viewY, viewW, viewH);
+
+    // Subtle stars in dark mode
+    if (!light) {
+      ctx.fillStyle = 'rgba(226,232,240,0.45)';
+      for (let i = 0; i < 42; i++) {
+        const sx = viewX + ((i * 197.3 + cam.yaw * 180) % viewW + viewW) % viewW;
+        const sy = viewY + ((i * 73.1) % (viewH * 0.42));
+        ctx.fillRect(sx, sy, (i % 3 === 0) ? 2 : 1.2, (i % 3 === 0) ? 2 : 1.2);
+      }
+    }
+
+    // 3D Ocean Grid (English Channel Coordinate Mesh)
+    ctx.strokeStyle = light ? 'rgba(30,64,175,0.12)' : 'rgba(56,189,248,0.11)';
+    ctx.lineWidth = 1;
+    for (let gx = -160; gx <= 160; gx += 20) {
+      let started = false;
+      ctx.beginPath();
+      for (let gz = -150; gz <= 150; gz += 15) {
+        const p = project(gx, 0, gz, cam, viewX, viewY, viewW, viewH);
+        if (!p) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+    for (let gz = -150; gz <= 150; gz += 20) {
+      let started = false;
+      ctx.beginPath();
+      for (let gx = -160; gx <= 160; gx += 15) {
+        const p = project(gx, 0, gz, cam, viewX, viewY, viewW, viewH);
+        if (!p) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    // Draw Sculpted Landmasses (England & Normandy)
+    LANDMASSES.forEach((poly, idx) => {
+      const pts = [];
+      for (let i = 0; i < poly.length; i++) {
+        const w = geoToWorld(poly[i][0], poly[i][1]);
+        const p = project(w.x, 0.2, w.z, cam, viewX, viewY, viewW, viewH);
+        if (p) pts.push(p);
+      }
+      if (pts.length > 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = light
+          ? (idx === 0 ? 'rgba(209,250,229,0.78)' : 'rgba(254,243,199,0.78)')
+          : (idx === 0 ? 'rgba(16,44,54,0.86)' : 'rgba(42,33,24,0.82)');
+        ctx.fill();
+        ctx.strokeStyle = light ? 'rgba(15,118,110,0.55)' : 'rgba(148,163,184,0.38)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    });
+
+    // Regional Watermark Labels in 3D Space
+    const geoLabels = [
+      { txt: 'NORMANDY & COTENTIN', lat: 48.75, lon: -0.95 },
+      { txt: 'ENGLISH CHANNEL',     lat: 49.95, lon: -2.20 },
+      { txt: 'DEVON & CORNWALL',    lat: 50.65, lon: -4.25 },
+      { txt: 'SOMERSET',            lat: 51.15, lon: -2.75 },
+      { txt: 'LINCOLNSHIRE',        lat: 53.35, lon: -0.35 },
+      { txt: 'EAST ANGLIA (BIGOD)', lat: 52.50, lon:  1.10 }
+    ];
+    ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    geoLabels.forEach(gl => {
+      const w = geoToWorld(gl.lat, gl.lon);
+      const p = project(w.x, 0.4, w.z, cam, viewX, viewY, viewW, viewH);
+      if (p && p.depth > 22 && p.depth < 340) {
+        ctx.fillStyle = light ? 'rgba(15,23,42,0.34)' : 'rgba(203,213,225,0.28)';
+        ctx.fillText(gl.txt, p.x, p.y);
+      }
+    });
+
+    const visibleSites = SITES.filter(siteVisible);
+    const visibleMap = new Map(visibleSites.map(s => [s.id, s]));
+
+    // Draw 3D Co-Attestation & Kinship Arcs
+    if (state.showArcs) {
+      ARCS.forEach((arc, aIdx) => {
+        if (arc.year > state.maxYear) return;
+        if (!state.activeHouses.has(arc.house)) return;
+        const sA = visibleMap.get(arc.from);
+        const sB = visibleMap.get(arc.to);
+        if (!sA || !sB) return;
+
+        const isHighlighted =
+          (state.selectedSiteId && (arc.from === state.selectedSiteId || arc.to === state.selectedSiteId)) ||
+          (state.focusedNpeId && (
+            sA.npes.some(n => n.id === state.focusedNpeId) && sB.npes.some(n => n.id === state.focusedNpeId)
+          ));
+
+        const houseColor = HOUSES[arc.house].color;
+        const dist = Math.hypot(sB.x - sA.x, sB.z - sA.z);
+        const peak = Math.min(34, 7 + dist * 0.24);
+        const steps = 18;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const wx = sA.x + (sB.x - sA.x) * t;
+          const wz = sA.z + (sB.z - sA.z) * t;
+          const wy = (sA.y + (sB.y - sA.y) * t) + Math.sin(t * Math.PI) * peak;
+          const p = project(wx, wy, wz, cam, viewX, viewY, viewW, viewH);
+          if (!p) { started = false; continue; }
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = houseColor;
+        ctx.globalAlpha = isHighlighted ? 0.92 : (state.selectedSiteId ? 0.16 : 0.42);
+        ctx.lineWidth = isHighlighted ? 2.6 : 1.25;
+        ctx.stroke();
+
+        // Animated pulse bead travelling along highlighted/active arcs
+        const pulseT = ((state.time * 0.22 + aIdx * 0.17) % 1);
+        const px = sA.x + (sB.x - sA.x) * pulseT;
+        const pz = sA.z + (sB.z - sA.z) * pulseT;
+        const py = (sA.y + (sB.y - sA.y) * pulseT) + Math.sin(pulseT * Math.PI) * peak;
+        const pp = project(px, py, pz, cam, viewX, viewY, viewW, viewH);
+        if (pp && (isHighlighted || !state.selectedSiteId)) {
+          ctx.globalAlpha = isHighlighted ? 1 : 0.72;
+          ctx.fillStyle = houseColor;
+          ctx.beginPath();
+          ctx.arc(pp.x, pp.y, Math.max(1.8, Math.min(4.2, pp.scale * 0.28)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    // Gather all 3D renderables (Monuments + Standing NPE Avatars) and depth-sort (painter's algorithm)
+    const drawables = [];
+
+    visibleSites.forEach(site => {
+      const pBase = project(site.x, site.y, site.z, cam, viewX, viewY, viewW, viewH);
+      if (pBase) {
+        drawables.push({ kind: 'monument', depth: pBase.depth, site, pBase });
+      }
+      npePositionsForSite(site).forEach(entry => {
+        const pFoot = project(entry.x, entry.y, entry.z, cam, viewX, viewY, viewW, viewH);
+        if (pFoot) {
+          drawables.push({ kind: 'npe', depth: pFoot.depth, ...entry, pFoot });
+        }
+      });
+    });
+
+    drawables.sort((a, b) => b.depth - a.depth);
+
+    // Render all sorted 3D monuments and standing NPEs
+    drawables.forEach(item => {
+      if (item.kind === 'monument') {
+        drawMonument(item.site, item.pBase, cam, viewX, viewY, viewW, viewH, light, recordHits);
+      } else {
+        drawNPE(item, cam, viewX, viewY, viewW, viewH, light, recordHits);
+      }
+    });
+
+    // Subtle VR Lens Vignette in stereo mode
+    if (state.stereoVR) {
+      const vg = ctx.createRadialGradient(
+        viewX + viewW * 0.5, viewY + viewH * 0.5, Math.min(viewW, viewH) * 0.35,
+        viewX + viewW * 0.5, viewY + viewH * 0.5, Math.max(viewW, viewH) * 0.65
+      );
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(2,6,23,0.72)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(viewX, viewY, viewW, viewH);
+    }
+
+    ctx.restore();
+  }
+
+  function drawMonument(site, pBase, cam, viewX, viewY, viewW, viewH, light, recordHits) {
+    const isSelected = state.selectedSiteId === site.id;
+    const isHovered = state.hoveredTarget && state.hoveredTarget.kind === 'site' && state.hoveredTarget.id === site.id;
+    const primaryHouse = site.npes[0]?.house || 'lahaye';
+    const accent = HOUSES[primaryHouse].color;
+
+    // Ground site ring (charter sanctuary floor)
+    const ringR = Math.max(3.6, Math.min(6.6, 2.5 + site.npes.length * 0.55));
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      const p = project(site.x + Math.cos(a) * ringR, site.y, site.z + Math.sin(a) * ringR, cam, viewX, viewY, viewW, viewH);
+      if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = isSelected ? 'rgba(250,204,21,0.18)' : (light ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)');
+    ctx.fill();
+    ctx.strokeStyle = isSelected || isHovered ? '#facc15' : accent;
+    ctx.lineWidth = isSelected || isHovered ? 2.2 : 1.1;
+    ctx.stroke();
+
+    // Procedural 3D Architectural Monument at Center (sleek masonry proportions)
+    const h = site.monument === 'rib_abbey' ? 4.9 : (site.monument === 'castle' ? 3.8 : (site.monument === 'abbey' ? 4.6 : 3.0));
+    const w = site.monument === 'rib_abbey' ? 1.0 : (site.monument === 'castle' ? 0.92 : (site.monument === 'abbey' ? 0.78 : 1.05));
+    const pTop = project(site.x, site.y + h, site.z, cam, viewX, viewY, viewW, viewH);
+    if (!pTop) return;
+
+    const pxW = Math.max(4, Math.min(44, w * pBase.scale));
+    const pxH = Math.max(6, Math.min(145, pBase.y - pTop.y));
+    const drawTopY = pBase.y - pxH;
+
+    // Stone Tower / Abbey Body
+    ctx.fillStyle = light ? '#475569' : '#263348';
+    ctx.strokeStyle = isSelected ? '#facc15' : (light ? '#1e293b' : '#94a3b8');
+    ctx.lineWidth = isSelected ? 1.8 : 1;
+
+    if (site.monument === 'castle') {
+      // Crenellated Norman Stone Keep with portal & warm torchlit arrow-slits
+      ctx.fillRect(pBase.x - pxW, drawTopY, pxW * 2, pxH);
+      ctx.strokeRect(pBase.x - pxW, drawTopY, pxW * 2, pxH);
+      const merlon = Math.max(2, pxW * 0.45);
+      ctx.fillStyle = isSelected ? '#facc15' : accent;
+      ctx.fillRect(pBase.x - pxW, drawTopY - merlon * 0.7, merlon, merlon * 0.7);
+      ctx.fillRect(pBase.x - merlon * 0.5, drawTopY - merlon * 0.7, merlon, merlon * 0.7);
+      ctx.fillRect(pBase.x + pxW - merlon, drawTopY - merlon * 0.7, merlon, merlon * 0.7);
+      if (pxW > 10) {
+        // Arched Norman Portal + Lantern Windows
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(pBase.x, pBase.y - pxH * 0.14, pxW * 0.34, Math.PI, 0);
+        ctx.lineTo(pBase.x + pxW * 0.34, pBase.y);
+        ctx.lineTo(pBase.x - pxW * 0.34, pBase.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(251,191,36,0.82)';
+        ctx.fillRect(pBase.x - pxW * 0.48, drawTopY + pxH * 0.25, pxW * 0.18, pxH * 0.16);
+        ctx.fillRect(pBase.x + pxW * 0.30, drawTopY + pxH * 0.25, pxW * 0.18, pxH * 0.16);
+      }
+    } else if (site.monument === 'rib_abbey') {
+      // Abbaye Sainte-Trinité de Lessay (c. 1064–1098): Romanesque nave, central crossing tower & stone rib-vault arch
+      const naveY = drawTopY + pxH * 0.44;
+      const naveW = pxW * 1.45;
+      // Wide Romanesque choir/transept body
+      ctx.fillStyle = light ? '#64748b' : '#3b4252';
+      ctx.fillRect(pBase.x - naveW, naveY, naveW * 2, pBase.y - naveY);
+      ctx.strokeRect(pBase.x - naveW, naveY, naveW * 2, pBase.y - naveY);
+      // Central Romanesque crossing lantern tower
+      const twW = pxW * 0.68;
+      ctx.fillRect(pBase.x - twW, drawTopY + pxH * 0.14, twW * 2, naveY - (drawTopY + pxH * 0.14));
+      ctx.strokeRect(pBase.x - twW, drawTopY + pxH * 0.14, twW * 2, naveY - (drawTopY + pxH * 0.14));
+      // Low pyramidal Norman crossing roof
+      ctx.beginPath();
+      ctx.moveTo(pBase.x - twW * 1.12, drawTopY + pxH * 0.14);
+      ctx.lineTo(pBase.x, drawTopY - pxW * 0.12);
+      ctx.lineTo(pBase.x + twW * 1.12, drawTopY + pxH * 0.14);
+      ctx.closePath();
+      ctx.fillStyle = isSelected ? '#facc15' : '#f59e0b';
+      ctx.fill();
+      if (pxW > 8) {
+        // Illuminated diagonal rib-vault arch portal (croisée d'ogives emblem)
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(pBase.x, pBase.y - (pBase.y - naveY) * 0.34, naveW * 0.34, Math.PI, 0);
+        ctx.lineTo(pBase.x + naveW * 0.34, pBase.y);
+        ctx.lineTo(pBase.x - naveW * 0.34, pBase.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251,191,36,0.95)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pBase.x - naveW * 0.30, pBase.y - 1);
+        ctx.lineTo(pBase.x + naveW * 0.30, pBase.y - (pBase.y - naveY) * 0.56);
+        ctx.moveTo(pBase.x + naveW * 0.30, pBase.y - 1);
+        ctx.lineTo(pBase.x - naveW * 0.30, pBase.y - (pBase.y - naveY) * 0.56);
+        ctx.stroke();
+        // Warm Romanesque triforium windows
+        ctx.fillStyle = 'rgba(251,191,36,0.86)';
+        ctx.fillRect(pBase.x - naveW * 0.78, naveY + (pBase.y - naveY) * 0.24, naveW * 0.22, (pBase.y - naveY) * 0.28);
+        ctx.fillRect(pBase.x + naveW * 0.56, naveY + (pBase.y - naveY) * 0.24, naveW * 0.22, (pBase.y - naveY) * 0.28);
+        ctx.fillRect(pBase.x - twW * 0.45, drawTopY + pxH * 0.22, twW * 0.28, pxH * 0.12);
+        ctx.fillRect(pBase.x + twW * 0.17, drawTopY + pxH * 0.22, twW * 0.28, pxH * 0.12);
+      }
+    } else if (site.monument === 'abbey') {
+      // Nave + Gothic Spire + Rose Window
+      const roofY = drawTopY + pxH * 0.42;
+      ctx.fillRect(pBase.x - pxW * 0.85, roofY, pxW * 1.7, pBase.y - roofY);
+      ctx.strokeRect(pBase.x - pxW * 0.85, roofY, pxW * 1.7, pBase.y - roofY);
+      ctx.beginPath();
+      ctx.moveTo(pBase.x - pxW * 0.95, roofY);
+      ctx.lineTo(pBase.x, drawTopY - pxW * 0.35);
+      ctx.lineTo(pBase.x + pxW * 0.95, roofY);
+      ctx.closePath();
+      ctx.fillStyle = isSelected ? '#facc15' : accent;
+      ctx.fill();
+      if (pxW > 10) {
+        ctx.fillStyle = 'rgba(251,191,36,0.85)';
+        ctx.beginPath();
+        ctx.arc(pBase.x, roofY + (pBase.y - roofY) * 0.36, pxW * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Royal Court / Manor Hall
+      const roofY = drawTopY + pxH * 0.35;
+      ctx.fillRect(pBase.x - pxW * 1.1, roofY, pxW * 2.2, pBase.y - roofY);
+      ctx.strokeRect(pBase.x - pxW * 1.1, roofY, pxW * 2.2, pBase.y - roofY);
+      ctx.beginPath();
+      ctx.moveTo(pBase.x - pxW * 1.25, roofY);
+      ctx.lineTo(pBase.x, drawTopY);
+      ctx.lineTo(pBase.x + pxW * 1.25, roofY);
+      ctx.closePath();
+      ctx.fillStyle = isSelected ? '#facc15' : accent;
+      ctx.fill();
+    }
+
+    // Site Nameplate Banner
+    if (pBase.depth < 310 || isSelected || isHovered) {
+      const label = site.name;
+      ctx.font = (isSelected ? '700 13px' : '600 12px') + ' ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const bx = pBase.x - tw * 0.5 - 7;
+      const by = drawTopY - 26;
+      ctx.fillStyle = isSelected
+        ? 'rgba(250,204,21,0.95)'
+        : (light ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.88)');
+      ctx.strokeStyle = isSelected ? '#ca8a04' : accent;
+      ctx.lineWidth = 1.2;
+      roundRect(ctx, bx, by, tw + 14, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isSelected ? '#0f172a' : (light ? '#0f172a' : '#f8fafc');
+      ctx.textAlign = 'center';
+      ctx.fillText(label, pBase.x, by + 14);
+    }
+
+    if (recordHits) {
+      state.hitTargets.push({
+        kind: 'site',
+        id: site.id,
+        site,
+        x: pBase.x,
+        y: (pBase.y + drawTopY) * 0.5,
+        r: Math.max(16, pxW * 1.6),
+        depth: pBase.depth
+      });
+    }
+  }
+
+  function drawNPE(item, cam, viewX, viewY, viewW, viewH, light, recordHits) {
+    const { npe, site, x, y, z, pFoot } = item;
+    const hCol = HOUSES[npe.house].color;
+    const isFocused = state.focusedNpeId === npe.id;
+    const isHovered = state.hoveredTarget && state.hoveredTarget.kind === 'npe' &&
+                      state.hoveredTarget.npe.id === npe.id && state.hoveredTarget.site.id === site.id;
+
+    // Gentle living idle bobbing animation
+    const bob = Math.sin(state.time * 2.4 + x * 0.7 + z * 0.5) * 0.14;
+    const headY = y + 2.55 + bob;
+    const shoulderY = y + 1.85 + bob;
+    const pHead = project(x, headY, z, cam, viewX, viewY, viewW, viewH);
+    const pShoulder = project(x, shoulderY, z, cam, viewX, viewY, viewW, viewH);
+    if (!pHead || !pShoulder) return;
+
+    const bodyH = Math.max(5, pFoot.y - pHead.y);
+    const headR = Math.max(2.2, Math.min(11, bodyH * 0.19));
+    const torsoW = Math.max(2.6, Math.min(13, bodyH * 0.28));
+
+    // Glowing base halo under each NPE's feet
+    ctx.beginPath();
+    ctx.ellipse(pFoot.x, pFoot.y, torsoW * 1.15, torsoW * 0.42, 0, 0, Math.PI * 2);
+    ctx.fillStyle = isFocused || isHovered ? 'rgba(250,204,21,0.55)' : HOUSES[npe.house].glow;
+    ctx.fill();
+
+    // Vertical beacon column when this specific NPE is focused across all their sites!
+    if (isFocused) {
+      const pBeam = project(x, y + 18, z, cam, viewX, viewY, viewW, viewH);
+      if (pBeam) {
+        const bg = ctx.createLinearGradient(0, pFoot.y, 0, pBeam.y);
+        bg.addColorStop(0, 'rgba(250,204,21,0.75)');
+        bg.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.strokeStyle = bg;
+        ctx.lineWidth = Math.max(2, torsoW * 0.65);
+        ctx.beginPath();
+        ctx.moveTo(pFoot.x, pFoot.y);
+        ctx.lineTo(pBeam.x, pBeam.y);
+        ctx.stroke();
+      }
+    }
+
+    // Medieval Surcoat / Cloak Silhouette (3D Humanoid NPE Figure)
+    ctx.beginPath();
+    ctx.moveTo(pFoot.x - torsoW * 0.95, pFoot.y);
+    ctx.lineTo(pShoulder.x - torsoW * 0.65, pShoulder.y);
+    ctx.lineTo(pShoulder.x + torsoW * 0.65, pShoulder.y);
+    ctx.lineTo(pFoot.x + torsoW * 0.95, pFoot.y);
+    ctx.closePath();
+    ctx.fillStyle = hCol;
+    ctx.fill();
+    ctx.strokeStyle = isFocused || isHovered ? '#fef08a' : (light ? '#0f172a' : '#020617');
+    ctx.lineWidth = isFocused || isHovered ? 2 : 1;
+    ctx.stroke();
+
+    // Heraldic Shield Emblem on NPE's Chest (visible when close)
+    if (bodyH > 16) {
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.beginPath();
+      ctx.arc(pShoulder.x, (pShoulder.y + pFoot.y) * 0.48, Math.max(1.5, torsoW * 0.25), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // NPE Head
+    ctx.beginPath();
+    ctx.arc(pHead.x, pHead.y, headR, 0, Math.PI * 2);
+    ctx.fillStyle = '#fde68a';
+    ctx.fill();
+    ctx.strokeStyle = isFocused || isHovered ? '#ffffff' : '#1e293b';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // NPE Floating Nameplate when close, hovered, focused, or site selected
+    const showLabel = pFoot.depth < 62 || isFocused || isHovered || (state.selectedSiteId === site.id && pFoot.depth < 145);
+    if (showLabel) {
+      const txt = npe.name;
+      ctx.font = (isFocused || isHovered ? '700 12px' : '500 12px') + ' ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(txt).width;
+      const lx = pHead.x - tw * 0.5 - 5;
+      const ly = pHead.y - headR - 21;
+      ctx.fillStyle = isFocused || isHovered
+        ? 'rgba(15,23,42,0.95)'
+        : (light ? 'rgba(255,255,255,0.90)' : 'rgba(15,23,42,0.82)');
+      ctx.strokeStyle = isFocused || isHovered ? '#facc15' : hCol;
+      ctx.lineWidth = 1.1;
+      roundRect(ctx, lx, ly, tw + 10, 17, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isFocused || isHovered ? '#fef08a' : (light ? '#0f172a' : '#f1f5f9');
+      ctx.textAlign = 'center';
+      ctx.fillText(txt, pHead.x, ly + 12.5);
+    }
+
+    if (recordHits) {
+      state.hitTargets.push({
+        kind: 'npe',
+        npe,
+        site,
+        x: pHead.x,
+        y: (pFoot.y + pHead.y) * 0.5,
+        r: Math.max(11, Math.min(26, bodyH * 0.6)),
+        depth: pFoot.depth
+      });
+    }
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  // =========================================================================
+  // 7. ANIMATION LOOP, CAMERA TWEENING & WALK PHYSICS
+  // =========================================================================
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    state.time += dt;
+
+    // Era playback
+    if (state.playing) {
+      state.maxYear += dt * 16;
+      if (state.maxYear >= 1355) {
+        state.maxYear = 1355;
+        state.playing = false;
+        document.getElementById('btn-play-timeline').textContent = '▶ Play Era';
+      }
+      document.getElementById('year-slider').value = Math.floor(state.maxYear);
+      document.getElementById('year-readout').textContent = '≤ ' + Math.floor(state.maxYear);
+      refreshSiteList();
+    }
+
+    // Smooth camera teleport
+    if (state.targetCam) {
+      const k = Math.min(1, dt * 4.5);
+      if (state.mode === 'orbit' && state.targetCam.orbit) {
+        const o = state.orbit, to = state.targetCam.orbit;
+        o.tx += (to.tx - o.tx) * k;
+        o.tz += (to.tz - o.tz) * k;
+        o.dist += (to.dist - o.dist) * k;
+        o.yaw += (to.yaw - o.yaw) * k;
+        o.pitch += (to.pitch - o.pitch) * k;
+        syncOrbitCamera();
+        if (Math.hypot(to.tx - o.tx, to.tz - o.tz) < 0.25 && Math.abs(to.dist - o.dist) < 0.5) {
+          state.targetCam = null;
+        }
+      } else if (state.mode === 'walk' && state.targetCam.walk) {
+        const c = state.cam, tw = state.targetCam.walk;
+        c.x += (tw.x - c.x) * k;
+        c.y += (tw.y - c.y) * k;
+        c.z += (tw.z - c.z) * k;
+        c.yaw += (tw.yaw - c.yaw) * k;
+        c.pitch += (tw.pitch - c.pitch) * k;
+        if (Math.hypot(tw.x - c.x, tw.z - c.z) < 0.25) state.targetCam = null;
+      }
+    }
+
+    // WASD / Arrow movement
+    const speed = state.mode === 'walk' ? 28 : 55;
+    let fwd = 0, strafe = 0;
+    if (state.keys.has('KeyW') || state.keys.has('ArrowUp') || state.keys.has('move_forward')) fwd += 1;
+    if (state.keys.has('KeyS') || state.keys.has('ArrowDown') || state.keys.has('move_back')) fwd -= 1;
+    if (state.keys.has('KeyA') || state.keys.has('ArrowLeft') || state.keys.has('move_left')) strafe -= 1;
+    if (state.keys.has('KeyD') || state.keys.has('ArrowRight') || state.keys.has('move_right')) strafe += 1;
+
+    if (fwd !== 0 || strafe !== 0) {
+      state.targetCam = null;
+      const fx = -Math.sin(state.cam.yaw), fz = -Math.cos(state.cam.yaw);
+      const rx = Math.cos(state.cam.yaw),  rz = -Math.sin(state.cam.yaw);
+      const mx = (fx * fwd + rx * strafe) * speed * dt;
+      const mz = (fz * fwd + rz * strafe) * speed * dt;
+      if (state.mode === 'walk') {
+        state.cam.x += mx;
+        state.cam.z += mz;
+        state.cam.y = 4.2 + Math.sin(state.time * 8) * 0.08;
+      } else {
+        state.orbit.tx += mx;
+        state.orbit.tz += mz;
+        syncOrbitCamera();
+      }
+    }
+
+    // Render frame
+    state.hitTargets = [];
+    const W = canvas.width, H = canvas.height;
+    const dpr = W / Math.max(1, canvas.clientWidth);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+
+    if (state.stereoVR) {
+      // True Side-by-Side Stereoscopic Camera (IPD offset perpendicular to look direction)
+      const ipd = state.mode === 'walk' ? 0.55 : 2.1;
+      const rx = Math.cos(state.cam.yaw) * ipd * 0.5;
+      const rz = -Math.sin(state.cam.yaw) * ipd * 0.5;
+      const leftCam  = { ...state.cam, x: state.cam.x - rx, z: state.cam.z - rz };
+      const rightCam = { ...state.cam, x: state.cam.x + rx, z: state.cam.z + rz };
+      renderEye(leftCam,  0,        0, cw * 0.5, ch, true);
+      renderEye(rightCam, cw * 0.5, 0, cw * 0.5, ch, false);
+    } else {
+      renderEye(state.cam, 0, 0, cw, ch, true);
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // =========================================================================
+  // 8. INTERACTION: RAYCAST HIT-TESTING, TELEPORT, VOICE & UI SYNC
+  // =========================================================================
+  function pickTarget(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    let mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    if (state.stereoVR && mx > rect.width * 0.5) mx -= rect.width * 0.5;
+
+    let best = null;
+    for (const h of state.hitTargets) {
+      const d = Math.hypot(mx - h.x, my - h.y);
+      if (d <= h.r) {
+        if (!best || (h.kind === 'npe' && best.kind !== 'npe') || (h.kind === best.kind && h.depth < best.depth)) {
+          best = h;
+        }
+      }
+    }
+    return best;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    state.pointerDown = true;
+    state.dragging = false;
+    state.downPointer = { x: e.clientX, y: e.clientY };
+    state.lastPointer = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (state.pointerDown) {
+      const dx = e.clientX - state.lastPointer.x;
+      const dy = e.clientY - state.lastPointer.y;
+      if (Math.hypot(e.clientX - state.downPointer.x, e.clientY - state.downPointer.y) > 4) {
+        state.dragging = true;
+        state.targetCam = null;
+      }
+      state.lastPointer = { x: e.clientX, y: e.clientY };
+      if (state.mode === 'orbit') {
+        state.orbit.yaw -= dx * 0.0065;
+        state.orbit.pitch = Math.max(0.14, Math.min(1.42, state.orbit.pitch + dy * 0.0065));
+        syncOrbitCamera();
+      } else {
+        state.cam.yaw -= dx * 0.005;
+        state.cam.pitch = Math.max(-0.85, Math.min(0.65, state.cam.pitch - dy * 0.005));
+      }
+    } else {
+      const hit = pickTarget(e.clientX, e.clientY);
+      state.hoveredTarget = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'grab';
+      const hs = document.getElementById('hover-status');
+      if (hit) {
+        hs.textContent = hit.kind === 'npe'
+          ? `NPE: ${hit.npe.name} (${HOUSES[hit.npe.house].label}) at ${hit.site.name}`
+          : `Site: ${hit.site.name} (${hit.site.yearStart}–${hit.site.yearEnd})`;
+      } else {
+        hs.textContent = 'Drag to look 360° · Scroll to zoom · Click any 3D NPE avatar';
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    state.pointerDown = false;
+    if (!state.dragging) {
+      const hit = pickTarget(e.clientX, e.clientY);
+      if (hit) {
+        if (hit.kind === 'npe') {
+          selectSite(hit.site.id, true);
+          focusNpe(hit.npe);
+        } else {
+          selectSite(hit.site.id, true);
+        }
+      }
+    }
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.targetCam = null;
+    if (state.mode === 'orbit') {
+      state.orbit.dist = Math.max(18, Math.min(280, state.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.91)));
+      syncOrbitCamera();
+    } else {
+      const step = e.deltaY > 0 ? -5 : 5;
+      state.cam.x += -Math.sin(state.cam.yaw) * step;
+      state.cam.z += -Math.cos(state.cam.yaw) * step;
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement.tagName === 'INPUT') return;
+    state.keys.add(e.code);
+  });
+  window.addEventListener('keyup', e => state.keys.delete(e.code));
+
+  document.querySelectorAll('#walk-pad button').forEach(btn => {
+    const code = 'move_' + btn.dataset.move;
+    btn.addEventListener('pointerdown', () => state.keys.add(code));
+    btn.addEventListener('pointerup', () => state.keys.delete(code));
+    btn.addEventListener('pointerleave', () => state.keys.delete(code));
+  });
+
+  // =========================================================================
+  // 9. UI BUILDING: HOUSE PILLS, TELEPORTER LIST, & NPE INSPECTOR
+  // =========================================================================
+  function buildHouseFilters() {
+    const wrap = document.getElementById('house-filters');
+    wrap.innerHTML = '';
+    Object.entries(HOUSES).forEach(([key, h]) => {
+      const btn = document.createElement('button');
+      btn.className = 'house-pill active px-2 py-1 rounded-full font-medium flex items-center gap-1.5 border border-white/10';
+      btn.style.color = h.color;
+      btn.style.background = 'rgba(15,23,42,0.45)';
+      btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${h.color}"></span><span>${h.label}</span>`;
+      btn.onclick = () => {
+        if (state.activeHouses.has(key) && state.activeHouses.size > 1) {
+          state.activeHouses.delete(key);
+          btn.classList.remove('active');
+        } else {
+          state.activeHouses.add(key);
+          btn.classList.add('active');
+        }
+        refreshSiteList();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.getElementById('btn-house-all').onclick = () => {
+    Object.keys(HOUSES).forEach(k => state.activeHouses.add(k));
+    document.querySelectorAll('.house-pill').forEach(b => b.classList.add('active'));
+    refreshSiteList();
+  };
+
+  function refreshSiteList() {
+    const list = document.getElementById('site-list');
+    const vis = SITES.filter(siteVisible);
+    document.getElementById('visible-count').textContent = `${vis.length}/${SITES.length}`;
+    list.innerHTML = '';
+    vis.forEach(s => {
+      const active = state.selectedSiteId === s.id;
+      const btn = document.createElement('button');
+      btn.className = `w-full text-left px-2.5 py-2 rounded-lg text-xs transition border ${
+        active ? 'bg-amber-400/20 border-amber-400/70' : 'bg-white/5 hover:bg-white/10 border-transparent'
+      }`;
+      const dots = [...new Set(s.npes.map(n => n.house))]
+        .map(hk => `<span class="inline-block w-2 h-2 rounded-full" style="background:${HOUSES[hk].color}"></span>`)
+        .join('');
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold truncate">${s.name}</span>
+          <span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${s.yearStart}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-0.5">
+          <span class="text-[11px] text-[var(--muted-foreground)] truncate">${s.region} · ${s.npes.length} NPEs</span>
+          <span class="flex items-center gap-0.5 shrink-0">${dots}</span>
+        </div>`;
+      btn.onclick = () => selectSite(s.id, true);
+      list.appendChild(btn);
+    });
+  }
+
+  function selectSite(siteId, glideCamera) {
+    const site = SITES.find(s => s.id === siteId);
+    if (!site) return;
+    state.selectedSiteId = site.id;
+
+    // Open Right Inspector
+    const rp = document.getElementById('right-panel');
+    rp.classList.remove('translate-x-[115%]');
+    rp.classList.add('translate-x-0');
+
+    document.getElementById('insp-region').textContent = site.region;
+    document.getElementById('insp-title').textContent = site.name;
+    document.getElementById('insp-era').textContent = `${site.yearStart}–${site.yearEnd} · ${site.lat.toFixed(2)}°N, ${Math.abs(site.lon).toFixed(2)}°${site.lon < 0 ? 'W' : 'E'}`;
+    document.getElementById('insp-npe-count').textContent = site.npes.length;
+    document.getElementById('insp-orbit').textContent = site.orbit;
+
+    // Populate Standing NPEs at this location
+    const npeWrap = document.getElementById('insp-npes');
+    npeWrap.innerHTML = '';
+    site.npes.forEach(npe => {
+      const h = HOUSES[npe.house];
+      const focused = state.focusedNpeId === npe.id;
+      const card = document.createElement('button');
+      card.className = `w-full text-left p-2 rounded-lg border transition text-xs ${
+        focused ? 'bg-amber-400/20 border-amber-400' : 'bg-white/5 hover:bg-white/10 border-[var(--border)]'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color}"></span>
+            <span>${npe.name}</span>
+          </span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded bg-black/25" style="color:${h.color}">${h.label}</span>
+        </div>
+        <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${npe.role}</div>
+        <div class="text-[11px] italic mt-1 opacity-90">“${npe.quote}”</div>`;
+      card.onclick = () => focusNpe(npe);
+      npeWrap.appendChild(card);
+    });
+
+    // Populate Audited Primary Records
+    const recWrap = document.getElementById('insp-records');
+    recWrap.innerHTML = '';
+    site.records.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'p-2 rounded-lg bg-black/20 border border-[var(--border)] space-y-0.5';
+      div.innerHTML = `
+        <div class="font-mono text-[11px] text-amber-400 font-semibold">${r.year} · ${r.ref}</div>
+        <div class="leading-relaxed text-[var(--foreground)]">${r.text}</div>`;
+      recWrap.appendChild(div);
+    });
+
+    if (glideCamera) {
+      if (state.mode === 'orbit') {
+        state.targetCam = {
+          orbit: { tx: site.x, tz: site.z, dist: 34, yaw: 0.25, pitch: 0.42 }
+        };
+      } else {
+        state.targetCam = {
+          walk: { x: site.x, y: 4.2, z: site.z + 12.5, yaw: 0, pitch: -0.08 }
+        };
+      }
+    }
+    refreshSiteList();
+  }
+
+  function focusNpe(npe) {
+    state.focusedNpeId = npe.id;
+    const appearSites = SITES.filter(s => s.npes.some(x => x.id === npe.id));
+    document.getElementById('npe-focus-box').classList.remove('hidden');
+    document.getElementById('npe-focus-name').textContent = `${npe.name} (${HOUSES[npe.house].label})`;
+    document.getElementById('npe-focus-role').textContent = `“${npe.quote}”`;
+    document.getElementById('npe-focus-sites').textContent =
+      `Recorded at ${appearSites.length} site(s): ` + appearSites.map(s => s.name).join(' · ');
+    if (state.selectedSiteId) selectSite(state.selectedSiteId, false);
+  }
+
+  document.getElementById('btn-clear-npe').onclick = () => {
+    state.focusedNpeId = null;
+    document.getElementById('npe-focus-box').classList.add('hidden');
+    if (state.selectedSiteId) selectSite(state.selectedSiteId, false);
+  };
+
+  // Mode buttons
+  function setCameraMode(mode) {
+    state.mode = mode;
+    const bo = document.getElementById('btn-mode-orbit');
+    const bw = document.getElementById('btn-mode-walk');
+    if (mode === 'orbit') {
+      bo.className = 'px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] transition';
+      bw.className = 'px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition';
+      state.orbit.tx = state.cam.x;
+      state.orbit.tz = state.cam.z - 25;
+      state.orbit.dist = 52;
+      state.orbit.pitch = 0.45;
+      syncOrbitCamera();
+    } else {
+      bw.className = 'px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] transition';
+      bo.className = 'px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition';
+      const site = SITES.find(s => s.id === state.selectedSiteId) || SITES[7]; // Totnes Priory default walk-in
+      state.targetCam = { walk: { x: site.x, y: 4.2, z: site.z + 13.5, yaw: 0, pitch: -0.08 } };
+    }
+  }
+
+  document.getElementById('btn-mode-orbit').onclick = () => setCameraMode('orbit');
+  document.getElementById('btn-mode-walk').onclick = () => setCameraMode('walk');
+  document.getElementById('btn-walk-here').onclick = () => {
+    setCameraMode('walk');
+    const site = SITES.find(s => s.id === state.selectedSiteId);
+    if (site) state.targetCam = { walk: { x: site.x, y: 4.2, z: site.z + 13.0, yaw: 0, pitch: -0.07 } };
+  };
+
+  document.getElementById('btn-mode-vr').onclick = function() {
+    state.stereoVR = !state.stereoVR;
+    document.body.classList.toggle('vr-stereo', state.stereoVR);
+    this.className = state.stereoVR
+      ? 'px-2.5 py-1.5 rounded-lg font-semibold bg-amber-400 text-slate-950 transition flex items-center gap-1'
+      : 'px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition flex items-center gap-1';
+    if (state.stereoVR && state.mode !== 'walk') setCameraMode('walk');
+  };
+
+  document.getElementById('btn-arcs').onclick = function() {
+    state.showArcs = !state.showArcs;
+    this.textContent = state.showArcs ? 'Arcs: ON' : 'Arcs: OFF';
+  };
+
+  document.getElementById('btn-reset').onclick = () => {
+    state.mode = 'orbit';
+    state.stereoVR = false;
+    state.maxYear = 1355;
+    document.getElementById('year-slider').value = 1355;
+    document.getElementById('year-readout').textContent = '≤ 1355';
+    Object.keys(HOUSES).forEach(k => state.activeHouses.add(k));
+    document.querySelectorAll('.house-pill').forEach(b => b.classList.add('active'));
+    document.body.classList.remove('vr-stereo');
+    document.getElementById('btn-mode-orbit').className = 'px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] transition';
+    document.getElementById('btn-mode-walk').className = 'px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition';
+    document.getElementById('btn-mode-vr').className = 'px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition flex items-center gap-1';
+    state.targetCam = { orbit: { tx: -18, tz: 18, dist: 230, yaw: 0.14, pitch: 0.54 } };
+    state.focusedNpeId = null;
+    document.getElementById('npe-focus-box').classList.add('hidden');
+    refreshSiteList();
+  };
+
+  document.getElementById('btn-close-insp').onclick = () => {
+    const rp = document.getElementById('right-panel');
+    rp.classList.add('translate-x-[115%]');
+    rp.classList.remove('translate-x-0');
+  };
+
+  document.getElementById('btn-toggle-drawer').onclick = () => {
+    const ld = document.getElementById('left-drawer');
+    ld.classList.toggle('-translate-x-[115%]');
+    ld.classList.toggle('translate-x-0');
+  };
+
+  document.getElementById('btn-prev-site').onclick = () => {
+    const vis = SITES.filter(siteVisible);
+    const idx = vis.findIndex(s => s.id === state.selectedSiteId);
+    const next = vis[(idx - 1 + vis.length) % vis.length];
+    if (next) selectSite(next.id, true);
+  };
+  document.getElementById('btn-next-site').onclick = () => {
+    const vis = SITES.filter(siteVisible);
+    const idx = vis.findIndex(s => s.id === state.selectedSiteId);
+    const next = vis[(idx + 1) % vis.length];
+    if (next) selectSite(next.id, true);
+  };
+
+  document.getElementById('year-slider').addEventListener('input', e => {
+    state.maxYear = Number(e.target.value);
+    document.getElementById('year-readout').textContent = '≤ ' + state.maxYear;
+    refreshSiteList();
+  });
+
+  document.getElementById('btn-play-timeline').onclick = function() {
+    state.playing = !state.playing;
+    if (state.playing && state.maxYear >= 1350) state.maxYear = 1056;
+    this.textContent = state.playing ? '⏸ Pause' : '▶ Play Era';
+  };
+
+  // One-click H1b Totnes-Nonant / Fougères / Vieuxpont / Lessay 5-Bridge Orbit Preset
+  document.getElementById('btn-h1b-focus').onclick = () => {
+    state.maxYear = 1187;
+    document.getElementById('year-slider').value = 1187;
+    document.getElementById('year-readout').textContent = '≤ 1187';
+    state.activeHouses = new Set(['lahaye', 'pirou', 'probus', 'totnes', 'pomeroy', 'brewer']);
+    document.querySelectorAll('.house-pill').forEach(btn => {
+      const lbl = btn.textContent.trim();
+      const on = ['de la Haye','de Pirou','Probus / Prouz','Totnes / Allies','Berry Pomeroy','Brewer / Vieuxp.'].includes(lbl);
+      btn.classList.toggle('active', on);
+    });
+    state.showArcs = true;
+    document.getElementById('btn-arcs').textContent = 'Arcs: ON';
+    state.mode = 'orbit';
+    document.getElementById('btn-mode-orbit').className = 'px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary,#f59e0b)] text-[var(--primary-foreground,#090d16)] transition';
+    document.getElementById('btn-mode-walk').className = 'px-2.5 py-1.5 rounded-lg font-medium hover:bg-white/10 transition';
+    selectSite('totnes', false);
+    state.targetCam = { orbit: { tx: -36, tz: 52, dist: 155, yaw: 0.24, pitch: 0.48 } };
+    refreshSiteList();
+  };
+
+  // One-click Walk to Abbaye Sainte-Trinité de Lessay (1056–1098)
+  document.getElementById('btn-lessay-jump').onclick = () => {
+    selectSite('lessay', false);
+    setCameraMode('walk');
+    const lessay = SITES.find(s => s.id === 'lessay');
+    if (lessay) {
+      state.targetCam = { walk: { x: lessay.x - 1, y: 4.3, z: lessay.z + 13.8, yaw: 0.04, pitch: -0.07 } };
+    }
+  };
+
+  document.getElementById('site-search').addEventListener('input', e => {
+    state.searchQuery = e.target.value.trim();
+    refreshSiteList();
+  });
+
+  // Web Speech API NPE Testimony Reader
+  document.getElementById('btn-speak').onclick = () => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const site = SITES.find(s => s.id === state.selectedSiteId);
+    if (!site) return;
+    const focused = site.npes.find(n => n.id === state.focusedNpeId);
+    const text = focused
+      ? `${focused.name}, at ${site.name}: ${focused.quote}`
+      : `${site.name}, ${site.region}. ${site.orbit} Standing here are: ${site.npes.map(n => n.name).join(', ')}.`;
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98;
+    window.speechSynthesis.speak(u);
+  };
+
+  // Update dynamic site & NPE totals in header
+  const totalNpes = SITES.reduce((acc, s) => acc + s.npes.length, 0);
+  const uniqueNpes = new Set(SITES.flatMap(s => s.npes.map(n => n.id))).size;
+  document.getElementById('header-stats').innerHTML =
+    `${SITES.length} Sites · ${uniqueNpes} Unique NPEs (${totalNpes} Appearances) · 42 Audited Records · <kbd class="px-1 py-0.5 rounded bg-black/20 font-mono text-[11px]">WASD</kbd>`;
+
+  // Init UI & land on Abbaye Sainte-Trinité de Lessay vs Cross-Channel Overview
+  buildHouseFilters();
+  refreshSiteList();
+  selectSite('lessay', false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Common Command Architecture (1056–1355)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="portal-theme-vars">
+  :root, :root[data-theme="dark"] {
+    --background: #0a0f1a;
+    --foreground: #f3ede2;
+    --card: #111827;
+    --card-border: #293548;
+    --border: #293548;
+    --primary: #d4a34a;
+    --primary-foreground: #090d16;
+    --secondary: #1b2436;
+    --secondary-foreground: #e6dcc8;
+    --muted: #161f30;
+    --muted-foreground: #9aa7bc;
+    --code-foreground: #f3d285;
+    --link: #f3d285;
+    --chart-1: #38bdf8;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --chart-4: #fbbf24;
+    --chart-5: #fb923c;
+    --chart-6: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f1e6;
+    --foreground: #1b1712;
+    --card: #fffdf8;
+    --card-border: #d8ccb4;
+    --border: #d8ccb4;
+    --primary: #9a6618;
+    --primary-foreground: #fffdf8;
+    --secondary: #ede3cf;
+    --secondary-foreground: #2b2318;
+    --muted: #f0e8d8;
+    --muted-foreground: #5c5142;
+    --code-foreground: #7c4a0d;
+    --link: #9a6618;
+    --chart-1: #0369a1;
+    --chart-2: #047857;
+    --chart-3: #7e22ce;
+    --chart-4: #b45309;
+    --chart-5: #c2410c;
+    --chart-6: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+</style>
+<script id="portal-theme-sync">
+  (function () {
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    }
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      const saved = localStorage.getItem('portal-theme');
+      applyTheme(urlTheme || saved || 'dark');
+    } catch (e) { applyTheme('dark'); }
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'PORTAL_THEME') {
+        applyTheme(ev.data.theme);
+      }
+    });
+  })();
+</script>
+
+  <style>
+    .cmd-node { cursor: pointer; transition: opacity 0.18s ease, transform 0.18s ease; }
+    .cmd-node:hover .node-ring { stroke-width: 2.5; }
+    .cmd-edge { transition: opacity 0.18s ease, stroke-width 0.18s ease; cursor: pointer; }
+    .pill-btn { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-2">
+
+    <!-- Top Control Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1" id="epoch-bar"></div>
+      <div class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background:var(--chart-1)"></span>de Pirou / La Haye</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background:var(--chart-2)"></span>Probus / le Prouz</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 inline-block border-t border-dashed" style="border-color:var(--chart-4)"></span>Shared Command / Corridor</span>
+      </div>
+    </div>
+
+    <!-- Interactive Command-Hub Graph -->
+    <div class="w-full relative">
+      <svg id="cmd-svg" viewBox="0 0 920 278" class="w-full h-auto block" role="img" aria-label="Common Command Network Graph 1080 to 1355">
+        <defs>
+          <marker id="arr-pirou" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+          </marker>
+          <marker id="arr-pruz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)" />
+          </marker>
+          <marker id="arr-cmd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-4)" />
+          </marker>
+        </defs>
+
+        <!-- Layer Band Guides -->
+        <rect x="6" y="4" width="908" height="68" rx="8" fill="var(--card)" fill-opacity="0.35" stroke="var(--card-border)" stroke-width="0.8" />
+        <rect x="6" y="88" width="908" height="88" rx="8" fill="var(--card)" fill-opacity="0.6" stroke="var(--primary)" stroke-opacity="0.45" stroke-width="1" />
+        <rect x="6" y="192" width="908" height="80" rx="8" fill="var(--card)" fill-opacity="0.35" stroke="var(--card-border)" stroke-width="0.8" />
+
+        <!-- Layer Side Labels -->
+        <text x="16" y="18" font-size="10" font-weight="700" fill="var(--muted-foreground)" letter-spacing="0.06em">NORMANDY CAPITA (5 INTERLOCKING BARONIAL STREAMS)</text>
+        <text x="16" y="102" font-size="10" font-weight="700" fill="var(--primary)" letter-spacing="0.06em">COMMON COMMAND SPINE (ROYAL HOUSEHOLD · HONOR OF MORTAIN · BREWER · EARL OF CORNWALL)</text>
+        <text x="16" y="206" font-size="10" font-weight="700" fill="var(--muted-foreground)" letter-spacing="0.06em">SOUTHWEST ENGLISH TOUCH POINTS (DISJOINT ESTATE PORTFOLIOS · ZERO CROSS-SURNAME TITLE TRANSFERS)</text>
+
+        <!-- Dynamic Edges & Nodes -->
+        <g id="edges-layer"></g>
+        <g id="nodes-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Bottom Forensic Detail Bar -->
+    <div id="detail-bar" class="pt-2 border-t border-[var(--card-border)] flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs">
+      <div class="space-y-0.5 min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="d-badge" class="px-1.5 py-0.5 rounded font-semibold text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Common Command</span>
+          <strong id="d-title" class="text-[var(--foreground)]">Click or hover any Command Core, Norman Barony, or English Estate above</strong>
+        </div>
+        <p id="d-body" class="text-[var(--muted-foreground)] leading-snug"></p>
+      </div>
+      <div class="shrink-0 sm:max-w-[260px] text-xs font-mono text-[var(--code-foreground)] bg-[var(--card)] border border-[var(--card-border)] rounded px-2 py-1" id="d-source"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const EPOCHS = [
+      { id: 'all', label: 'All (1056–1355)' },
+      { id: 'e1',  label: '1080–1135 Mortain / Hen I' },
+      { id: 'e2',  label: '1151–1195 1172 Mortain' },
+      { id: 'e3',  label: '1189–1242 John & Brewer' },
+      { id: 'e4',  label: '1234–1355 SW Convergence' }
+    ];
+
+    const NODES = [
+      // TOP ROW: 5 Norman Baronies (y=44)
+      {
+        id: 'n_pirou', tier: 'norm', x: 96, y: 45, w: 158, h: 36, color: 'var(--chart-1)', epochs: ['e1','e2','e3','e4'],
+        title: 'La Haye & Pirou', sub: 'Manche · Cotentin (0 km)',
+        badge: 'Cotentin Hub',
+        body: 'Turstin Haldup (c. 1056 Lessay Abbey; rib-vaulted choir c. 1064–1098, PA00110438) → Ranulf (Count Robert of Mortain\'s steward) → Robert & Richard de la Haye + William de Pirou I (Royal Dapifer, 15 RRAN II charters, survived 1120 White Ship w/ Count Stephen of Mortain). Continental Pirou bought Tracy-Bocage (1200–03).',
+        source: 'CDF 919, 921; RRAN II:1243, 1339, 1391; MRSN II:529'
+      },
+      {
+        id: 'n_mandeville', tier: 'norm', x: 274, y: 45, w: 162, h: 36, color: 'var(--chart-4)', epochs: ['e1','e2','e3','e4'],
+        title: 'Mandeville (Marshwood)', sub: 'Magneville · 31.7 km N of Pirou',
+        badge: 'Tightest Bridge',
+        body: 'Only 17.5 km from La Haye-du-Puits & 31.7 km from Pirou. Held Chedzoy before Alfred de Pirou (1140s), sat beside Pomeroy on the 1172 Honor of Mortain folio (Red Book II:635), and held overlordship over Lustleigh, Westraddon, & Wilmotsham in Stoke Pero.',
+        source: 'Red Book II:635; VCH Som. VI:246; BoF II:793; CIPM II File 12'
+      },
+      {
+        id: 'n_mohun', tier: 'norm', x: 454, y: 45, w: 158, h: 36, color: 'var(--chart-5)', epochs: ['e1','e2','e3','e4'],
+        title: 'Mohun (Dunster)', sub: 'Moyon · 52.5 km to Pommeraye',
+        badge: 'Somerset–Devon',
+        body: 'Radulfus de Pirou attested 7 Bruton charters of William de Moyun; in 1195 Goislinus de Pommeria held ¼ fee "de feodo de Moon" (MSAN 15:39); Stoke Pero stayed de Pyro/Piro (1238–98) while William le Pruz held Holbeton of John de Mohun (1299).',
+        source: 'Bruton SRS 8; MSAN 15:39; CCR IV:126; CIPM III #544'
+      },
+      {
+        id: 'n_redvers', tier: 'norm', x: 632, y: 45, w: 158, h: 36, color: 'var(--chart-3)', epochs: ['e1','e2','e4'],
+        title: 'Redvers / Vernon', sub: 'Néhou · 3.5 km to Magneville',
+        badge: 'Earls of Devon',
+        body: 'Baldwin de Redvers co-attested Easter 1123 Exeter Cathedral beside William de Pirou & Jocelyn de Pomeroy; William de Vernon co-attested 1151–53 Rouen beside Richard de la Haye, Ralph de Pomeria, & Guferio de Bruere; held 5 Mortain fees in 1172.',
+        source: 'RRAN II:1391; CDF 792, 849, 1455; Red Book II:630, 632'
+      },
+      {
+        id: 'n_pomeroy', tier: 'norm', x: 814, y: 45, w: 170, h: 36, color: 'var(--chart-6)', epochs: ['e1','e2','e3','e4'],
+        title: 'Berry Pomeroy (+ Tracy)', sub: 'La Pommeraye · 27.5 km to Tracy',
+        badge: '5th Corridor',
+        body: '8 verified 1121–54 royal/ducal records w/ Pirou & La Haye; shared 1172 Honor of Mortain folio (Red Book II:635) right above Oliver de Tracy; 1185 Bardulf–Blanchelande link; 1166 Carta shows 0 Pirou/Probus fees, yet 1242 BoF II:791 unites Cridie, Gatecumb\', & Dunneworth\'.',
+        source: 'RRAN II:1339, 1391; CDF 373, 616, 1440; Red Book I:260, II:635'
+      },
+
+      // MIDDLE ROW: 4 Sequential Sovereign / Comital Common Command Hubs (y=136)
+      {
+        id: 'c_hen1', tier: 'cmd', x: 126, y: 138, w: 196, h: 46, color: 'var(--primary)', epochs: ['e1'],
+        title: '1. Mortain & Henry I Court', sub: '1080–1135 · Dapiferi & Constable',
+        badge: 'Command Core I',
+        body: 'THE ORIGIN COMMAND: Count Robert of Mortain (Gidleigh 1086; Ranulf Seneschal), Count Stephen of Mortain (Gidleigh 1113–35; survived 1120 White Ship w/ William de Pirou), and Henry I\'s curia uniting Pirou (dapifer), Robert de la Haye (dapifer), Henry de Pomeroy (Constable), Redvers, & Johel of Barnstaple.',
+        source: '1080 CDF 919; 1086 Exon 15,7; RRAN II:1243, 1339, 1391, 1693'
+      },
+      {
+        id: 'c_1172', tier: 'cmd', x: 350, y: 138, w: 204, h: 46, color: 'var(--primary)', epochs: ['e2'],
+        title: '2. 1172 Honor of Mortain', sub: '1151–1195 · Red Book II:635 Hub',
+        badge: 'Command Core II',
+        body: 'THE FEUDAL CONVERGENCE HUB: Under Duke/King Henry II, Red Book II:635 puts Henricus de Pomaria & Rogerus de Magneville side-by-side under DE HONORE MORTONII directly above Oliver de Tracy, sharing Mortain w/ La Haye (pp. 632, 641), Vernon (p. 630), & Pirou (p. 628) — reinforced by 1185 Bardulf–Blanchelande & 1195 Bayeux.',
+        source: 'Red Book II:628–641 (p. 632 Radulfus de Haia beside Guido de Nonant); RRAN III:326 (ed. forgery caution); MRSN II:lxvii'
+      },
+      {
+        id: 'c_brewer', tier: 'cmd', x: 576, y: 138, w: 200, h: 46, color: 'var(--primary)', epochs: ['e3'],
+        title: '3. Count John & Brewer', sub: '1189–1242 · SW Justiciar Hub',
+        badge: 'Command Core III',
+        body: 'THE WEST COUNTRY OPERATIONAL COMMAND: Count John of Mortain controlled Chedzoy & Montacute, while Royal Justiciar Baron William Brewer & Bishop Briwere leased Chedzoy from Richard de Pirou (DL 25/200–201), bought Bradworthy/Dunneworth\' from Pomeroy (1198–99), founded Torre Abbey (Osberto Probo fo. 96), & employed Willelmo le Pruz juniore (1242).',
+        source: 'TNA DL 25/200–201; Devon FoF I:8, 27; Torre fo. 96; Bronescombe p. 5'
+      },
+      {
+        id: 'c_cornwall', tier: 'cmd', x: 800, y: 138, w: 196, h: 46, color: 'var(--primary)', epochs: ['e4'],
+        title: '4. Crown & Earl of Cornwall', sub: '1234–1355 · SW Judicial Command',
+        badge: 'Command Core IV',
+        body: 'THE DOWNSTREAM SHIRE COMMAND: Henry III & Richard, Earl of Cornwall (Dartmoor/Mortain overlord) paired Willelmus le Pruz (Devon) w/ Nicholas Avenel (Wilts, Pirou co-heir) in 1234, convened le Pruz & Robert de Helion in 1240, recorded the 1242 BoF II:791 folio, and enrolled 1355 Prouz & Pomeray co-debtors.',
+        source: 'Close Rolls II:576, IV:153; BoF II:791; CIPM IV #296; CCR X:199'
+      },
+
+      // BOTTOM ROW: 6 English Estate Touch Points (y=240)
+      {
+        id: 'e_chedzoy', tier: 'eng', x: 84, y: 242, w: 136, h: 36, color: 'var(--chart-1)', epochs: ['e1','e2','e3'],
+        title: 'Chedzoy (Som.)', sub: 'Mandeville → de Pirou',
+        badge: 'de Pirou Only',
+        body: 'Mortain fee: Roger de Mandeville (d. 1130) → Alfred (1140s) → Alexander → William (1194–95) → Richard de Pirou leased to Baron Brewer (DL 25/200–201). Manor title passed to Montagu — ZERO le Pruz tenure.',
+        source: 'VCH Som. VI:246–247; PR 6–7 Ric I; TNA DL 25/200–201'
+      },
+      {
+        id: 'e_stoke', tier: 'eng', x: 232, y: 242, w: 142, h: 36, color: 'var(--chart-1)', epochs: ['e2','e3','e4'],
+        title: 'Stoke Pero / Barnst.', sub: 'de Pyro + Mandeville',
+        badge: 'de Pyro Kept Past 1308',
+        body: 'Radulfus Piro (Bruton) → Willelmus de Pyro (Apr. 1238) → Gilbertus Piro (1298) + Robertus de Piro (c. 1308–10, Barnstaple). Inside Stoke Pero parish, Sir William III\'s Luccombe in-laws held Wilmotsham of John de Maundevile (Marshwood).',
+        source: 'CCR IV:126; Reg. Stapeldon p. 454; FA IV:295, 302'
+      },
+      {
+        id: 'e_kilve', tier: 'eng', x: 382, y: 242, w: 136, h: 36, color: 'var(--chart-1)', epochs: ['e1','e2','e4'],
+        title: 'Kilve & Warminster', sub: 'de Pirou → Avenel',
+        badge: '1234 Peer Pairing',
+        body: 'Henry I granted Warminster & Kilve to Robert de Pirou → Robert FitzWilliam (d. 1185–86) → co-heiress m. Nicholas Avenel, paired directly beside Willelmus le Pruz as peer county forest commissioners in July 1234.',
+        source: 'VCH Som. V:96; VCH Wilts VIII:96; Close Rolls II:576, 578'
+      },
+      {
+        id: 'e_gidleigh', tier: 'eng', x: 530, y: 242, w: 140, h: 36, color: 'var(--chart-2)', epochs: ['e1','e2','e3','e4'],
+        title: 'Gidleigh (72s. 1d.)', sub: 'Mortain → Probus / Prouz',
+        badge: 'Core Prouz Seat',
+        body: '1086 Count Robert of Mortain → 1113–35 Count Stephen of Mortain → 1158 Sim̃ de Gedelega → 1183–86 Osbertus de Giddelega (next to Herueus de Helyon) → 1210–12 Walterus Probus → 1212–1316 Sir William I–III le Prouz.',
+        source: 'Exon 15,7; PR 5–32 Hen II; Red Book II:559; BoF I:98; CIPM I & V'
+      },
+      {
+        id: 'e_lustleigh', tier: 'eng', x: 680, y: 242, w: 140, h: 36, color: 'var(--chart-2)', epochs: ['e3','e4'],
+        title: 'Lustleigh & W. Raddon', sub: 'Marshwood → le Prouz',
+        badge: 'Mandeville Overlord',
+        body: '1242–62 Sir William de Widworthy held Lustleigh of Geoffrey de Mandeville (Marshwood) → Alice de Widworthy m. Sir William II le Pruz → 1316 Sir William III held of Robert son of Payn. 1275–76 Walter le Pruz & Hugh de Locoumb held Westraddon of John de Maundevill.',
+        source: 'BoF II:793; Bronescombe p. 151; CIPM II File 12; CIPM V #572'
+      },
+      {
+        id: 'e_pomeroy', tier: 'eng', x: 834, y: 242, w: 148, h: 36, color: 'var(--chart-2)', epochs: ['e2','e3','e4'],
+        title: 'Creedy·Dunnew.·Gatc.', sub: 'Berry Pomeroy / Helion',
+        badge: 'BoF II:791 & 1355',
+        body: '1180s Osbert Probi de Credia w/ Wm Helion; 1198–99 Bradworthy → Brewer; 1242 BoF II:791 unites Cridie, Gatecumb\', & Willelmus Probus (Dunneworth\'); 1284–1306 Hugh Prouz held Gatecoumbe via Helion marriage; 4 July 1355 John Prouz & Nicholas de la Pomeray 10l. severally co-debtors.',
+        source: 'Risdon p. 136; BoF II:791; CIPM IV #296; CCR X:199'
+      }
+    ];
+
+    const EDGES = [
+      // Spine links between the 4 Command Cores
+      { from: 'c_hen1', to: 'c_1172', type: 'cmd', epochs: ['e1','e2'], label: 'Mortain & Norman Curia Continuity', source: 'RRAN II → RRAN III / Red Book II:635' },
+      { from: 'c_1172', to: 'c_brewer', type: 'cmd', epochs: ['e2','e3'], label: 'Honor of Mortain → Count John & Justiciar Brewer', source: 'PR 6 Ric I; TNA DL 25/200–201; Devon FoF I:8, 27' },
+      { from: 'c_brewer', to: 'c_cornwall', type: 'cmd', epochs: ['e3','e4'], label: 'SW Justiciar → Earl of Cornwall & Shire Courts', source: 'Close Rolls II:576, IV:153; Reg. Bronescombe p. 5' },
+
+      // Top Norman Baronies -> Command Cores
+      { from: 'n_pirou', to: 'c_hen1', type: 'pirou', epochs: ['e1'], label: 'William de Pirou (dapifer) & Robert de la Haye (1080–1131)', source: 'CDF 919, 373; RRAN II:1243, 1339, 1391' },
+      { from: 'n_pirou', to: 'c_1172', type: 'pirou', epochs: ['e2'], label: 'Richard & Ralph de la Haye + Pirou in 1172 Mortain & Tracy', source: 'RRAN III:326 (ed. forgery caution); Red Book II:628, 632, 641' },
+      { from: 'n_mandeville', to: 'c_hen1', type: 'cmd', epochs: ['e1'], label: 'Roger de Mandeville (d. 1130) at Chedzoy under Henry I', source: 'VCH Som. VI:246–247; Athelney No. 133' },
+      { from: 'n_mandeville', to: 'c_1172', type: 'cmd', epochs: ['e2'], label: 'Rogerus de Magneville beside Pomeroy on 1172 Mortain folio', source: 'Red Book II:635 (DE HONORE MORTONII)' },
+      { from: 'n_mandeville', to: 'c_cornwall', type: 'cmd', epochs: ['e4'], label: 'Honour of Marshwood overlordship in Devon & Exmoor', source: 'BoF II:793; CIPM II File 12; FA IV:295' },
+      { from: 'n_mohun', to: 'c_1172', type: 'cmd', epochs: ['e2'], label: 'Bruton Mohun charters (Radulfus Piro) & 1195 Pomeroy Moon fee', source: 'Bruton SRS 8; MSAN 15:39' },
+      { from: 'n_mohun', to: 'c_cornwall', type: 'cmd', epochs: ['e4'], label: 'Dunster/Mohun fees: Stoke Pero (Piro) & Holbeton (le Pruz)', source: 'CCR IV:126; CIPM III #544' },
+      { from: 'n_redvers', to: 'c_hen1', type: 'cmd', epochs: ['e1'], label: 'Baldwin de Redvers co-attesting Easter 1123 w/ Pirou & Pomeroy', source: 'RRAN II:1391 (Exeter Cathedral)' },
+      { from: 'n_redvers', to: 'c_1172', type: 'cmd', epochs: ['e2'], label: 'William de Vernon w/ La Haye, Pomeroy, & Brewer (1151–53) + 1172 Mortain', source: 'CDF 792/849/1455; Delisle XLII*; Red Book II:630' },
+      { from: 'n_pomeroy', to: 'c_hen1', type: 'cmd', epochs: ['e1'], label: '1122 Dunstable (sole co-witness w/ Pirou), 1123 Exeter, 1131 Arques', source: 'RRAN II:1339, 1391, 1693 (CDF 373)' },
+      { from: 'n_pomeroy', to: 'c_1172', type: 'cmd', epochs: ['e2'], label: '1151–53 Rouen/Argentan + 1172 Mortain (p. 635) + 1185 Bardulf', source: 'RRAN III:326 (ed. forgery caution); Red Book II:635; MRSN II:lxvii' },
+      { from: 'n_pomeroy', to: 'c_brewer', type: 'cmd', epochs: ['e3'], label: '1198–99 Henry de la Pomerai conveys Bradworthy to Baron Brewer', source: 'Devon FoF I Nos. 8 & 27; Torre Abbey Bradworthy' },
+      { from: 'n_pomeroy', to: 'c_cornwall', type: 'cmd', epochs: ['e4'], label: 'Honour of Berry Pomeroy folio (1242), Gatcombe (1306), & 1355 bond', source: 'BoF II:791; CIPM IV #296; CCR X:199' },
+
+      // Command Cores -> Bottom English Estates
+      { from: 'c_hen1', to: 'e_chedzoy', type: 'pirou', epochs: ['e1'], label: 'Henry I → Mandeville → Alfred de Pirou at Chedzoy', source: 'VCH Som. VI:246–247; SRS 25:179' },
+      { from: 'c_hen1', to: 'e_kilve', type: 'pirou', epochs: ['e1'], label: 'Henry I grants Kilve & Warminster to Robert de Pirou', source: 'VCH Som. V:96; VCH Wilts VIII:96' },
+      { from: 'c_hen1', to: 'e_gidleigh', type: 'cmd', epochs: ['e1'], label: 'Count Robert (1086) & Count Stephen of Mortain (1113–35) hold Gidleigh', source: 'Exon Devon 15,7; PR 5 Hen II p. 41' },
+      { from: 'c_1172', to: 'e_stoke', type: 'pirou', epochs: ['e2','e4'], label: 'Mohun/Bruton corridor → Stoke Pero (de Pyro 1238, Piro 1298)', source: 'Bruton SRS 8; CCR IV:126; Exmoor 1298' },
+      { from: 'c_brewer', to: 'e_chedzoy', type: 'pirou', epochs: ['e3'], label: 'Richard de Pirou leases Chedzoy to Baron William Brewer', source: 'TNA DL 25/200–201; VCH Som. VI:246' },
+      { from: 'c_brewer', to: 'e_gidleigh', type: 'pruz', epochs: ['e3'], label: '1210–12 Walterus/Willelmus Probus at Gidleigh; 1242 Willelmo le Pruz juniore w/ Bp. Briwere', source: 'Red Book II:559; BoF I:98; Bronescombe p. 5' },
+      { from: 'c_brewer', to: 'e_pomeroy', type: 'pruz', epochs: ['e3'], label: 'Post-1199 Brewer Bradworthy transfer → 1242 Willelmus Probus at Dunneworth\'', source: 'Devon FoF I:8, 27; BoF II:791' },
+      { from: 'c_cornwall', to: 'e_kilve', type: 'cmd', epochs: ['e4'], label: '1234 Crown Commission pairs Nicholas Avenel (Wilts) w/ Willelmus le Pruz (Devon)', source: 'Close Rolls II:576, 578' },
+      { from: 'c_cornwall', to: 'e_stoke', type: 'cmd', epochs: ['e4'], label: 'Wilmotsham in Stoke Pero held by Luccombe (Prouz in-laws) of Mandeville', source: 'Feudal Aids IV:295, 302' },
+      { from: 'c_cornwall', to: 'e_gidleigh', type: 'pruz', epochs: ['e4'], label: '1240 Dartmoor Perambulation (Earl of Cornwall) + 1270 & 1316 Gidleigh IPMs', source: 'Close Rolls IV:153; CIPM I #740, V #572' },
+      { from: 'c_cornwall', to: 'e_lustleigh', type: 'pruz', epochs: ['e4'], label: 'Marshwood Mandeville → Widworthy marriage (Lustleigh) & 1275 Westraddon', source: 'BoF II:793; JUST 1/1295; CIPM II File 12, V #572' },
+      { from: 'c_cornwall', to: 'e_pomeroy', type: 'pruz', epochs: ['e4'], label: '1240 Helion link → 1242 BoF II:791 → 1284–1306 Gatcombe → 1355 Pomeray co-debt', source: 'BoF II:791; CIPM IV #296; CCR X:199' }
+    ];
+
+    let activeEpoch = 'all';
+    let selectedId = 'c_1172';
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+    function edgeStyle(type) {
+      if (type === 'pirou') return { stroke: 'var(--chart-1)', dash: '', marker: 'url(#arr-pirou)' };
+      if (type === 'pruz')  return { stroke: 'var(--chart-2)', dash: '', marker: 'url(#arr-pruz)' };
+      return { stroke: 'var(--chart-4)', dash: '4 3', marker: 'url(#arr-cmd)' };
+    }
+
+    function isNodeActive(n) {
+      return activeEpoch === 'all' || n.epochs.includes(activeEpoch);
+    }
+
+    function isEdgeActive(e) {
+      return activeEpoch === 'all' || e.epochs.includes(activeEpoch);
+    }
+
+    function updateDetail(item) {
+      const badge = document.getElementById('d-badge');
+      const title = document.getElementById('d-title');
+      const body = document.getElementById('d-body');
+      const source = document.getElementById('d-source');
+      badge.textContent = item.badge || 'Command Link';
+      title.textContent = item.title || item.label;
+      body.textContent = item.body || item.label;
+      source.textContent = item.source || '';
+    }
+
+    function renderEpochBar() {
+      const bar = document.getElementById('epoch-bar');
+      bar.innerHTML = '';
+      EPOCHS.forEach(ep => {
+        const btn = document.createElement('button');
+        const active = ep.id === activeEpoch;
+        btn.className = 'pill-btn px-2 py-0.5 rounded border text-xs font-medium ' + (
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        );
+        btn.textContent = ep.label;
+        btn.onclick = () => {
+          activeEpoch = ep.id;
+          if (ep.id === 'e1') selectedId = 'c_hen1';
+          else if (ep.id === 'e2') selectedId = 'c_1172';
+          else if (ep.id === 'e3') selectedId = 'c_brewer';
+          else if (ep.id === 'e4') selectedId = 'c_cornwall';
+          render();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderGraph() {
+      const edgesG = document.getElementById('edges-layer');
+      const nodesG = document.getElementById('nodes-layer');
+      edgesG.innerHTML = '';
+      nodesG.innerHTML = '';
+
+      const ns = 'http://www.w3.org/2000/svg';
+
+      // Connected set for selected node
+      const connectedNodes = new Set([selectedId]);
+      EDGES.forEach(e => {
+        if (e.from === selectedId) connectedNodes.add(e.to);
+        if (e.to === selectedId) connectedNodes.add(e.from);
+      });
+
+      // Draw edges
+      EDGES.forEach(e => {
+        const a = nodeMap[e.from];
+        const b = nodeMap[e.to];
+        const st = edgeStyle(e.type);
+        const epOn = isEdgeActive(e);
+        const touchesSelected = (e.from === selectedId || e.to === selectedId);
+
+        let x1 = a.x, y1 = a.y, x2 = b.x, y2 = b.y;
+        let d = '';
+        if (a.tier === 'cmd' && b.tier === 'cmd') {
+          x1 = a.x + a.w / 2;
+          x2 = b.x - b.w / 2;
+          d = `M ${x1} ${y1} L ${x2} ${y2}`;
+        } else {
+          y1 = a.y + a.h / 2;
+          y2 = b.y - b.h / 2;
+          const midY = (y1 + y2) / 2;
+          d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        }
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', st.stroke);
+        path.setAttribute('stroke-width', touchesSelected && epOn ? '2.4' : '1.3');
+        if (st.dash) path.setAttribute('stroke-dasharray', st.dash);
+        path.setAttribute('marker-end', st.marker);
+        path.setAttribute('class', 'cmd-edge');
+        path.setAttribute('opacity', !epOn ? '0.1' : (touchesSelected ? '0.95' : '0.32'));
+
+        path.addEventListener('mouseenter', () => updateDetail({
+          badge: e.type === 'pirou' ? 'de Pirou Link' : (e.type === 'pruz' ? 'Probus / le Prouz Link' : 'Shared Command / Corridor'),
+          title: `${a.title} → ${b.title}`,
+          body: e.label,
+          source: e.source
+        }));
+        edgesG.appendChild(path);
+      });
+
+      // Draw nodes
+      NODES.forEach(n => {
+        const epOn = isNodeActive(n);
+        const isSel = n.id === selectedId;
+        const isNeighbor = connectedNodes.has(n.id);
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'cmd-node');
+        g.setAttribute('opacity', !epOn ? '0.2' : (isSel || isNeighbor ? '1' : '0.58'));
+
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', n.x - n.w / 2);
+        rect.setAttribute('y', n.y - n.h / 2);
+        rect.setAttribute('width', n.w);
+        rect.setAttribute('height', n.h);
+        rect.setAttribute('rx', n.tier === 'cmd' ? '9' : '6');
+        rect.setAttribute('fill', 'var(--card)');
+        rect.setAttribute('stroke', isSel ? 'var(--foreground)' : n.color);
+        rect.setAttribute('stroke-width', isSel ? '2.2' : (n.tier === 'cmd' ? '1.8' : '1.3'));
+        rect.setAttribute('class', 'node-ring');
+        g.appendChild(rect);
+
+        // Accent left bar
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', n.x - n.w / 2 + 1);
+        bar.setAttribute('y', n.y - n.h / 2 + 4);
+        bar.setAttribute('width', '3.5');
+        bar.setAttribute('height', n.h - 8);
+        bar.setAttribute('rx', '2');
+        bar.setAttribute('fill', n.color);
+        g.appendChild(bar);
+
+        const t1 = document.createElementNS(ns, 'text');
+        t1.setAttribute('x', n.x + 2);
+        t1.setAttribute('y', n.y - (n.tier === 'cmd' ? 3 : 2));
+        t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('font-size', n.tier === 'cmd' ? '12' : '11.5');
+        t1.setAttribute('font-weight', '700');
+        t1.setAttribute('fill', 'var(--foreground)');
+        t1.textContent = n.title;
+        g.appendChild(t1);
+
+        const t2 = document.createElementNS(ns, 'text');
+        t2.setAttribute('x', n.x + 2);
+        t2.setAttribute('y', n.y + (n.tier === 'cmd' ? 12 : 11));
+        t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('font-size', '9.5');
+        t2.setAttribute('fill', 'var(--muted-foreground)');
+        t2.textContent = n.sub;
+        g.appendChild(t2);
+
+        g.addEventListener('click', () => {
+          selectedId = n.id;
+          renderGraph();
+          updateDetail(n);
+        });
+        g.addEventListener('mouseenter', () => updateDetail(n));
+
+        nodesG.appendChild(g);
+      });
+    }
+
+    function render() {
+      renderEpochBar();
+      renderGraph();
+      if (nodeMap[selectedId]) updateDetail(nodeMap[selectedId]);
+    }
+
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>
