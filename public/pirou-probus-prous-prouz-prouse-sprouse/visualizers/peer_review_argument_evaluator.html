@@ -207,17 +207,17 @@
   const CLAIMS = [
     {
       id: 'cotentin',
-      title: '1. Cotentin Triangle & Abbaye Sainte-Trinité de Lessay (1056–1123)',
+      title: '1. Cotentin Triangle, Lessay Abbey & Ducal Kinship (1056–1131)',
       tier: 'PROVEN',
       baseScore: 96,
       category: 'direct',
-      summary: 'Turstin Haldup & son Eudo au Capel (d. 3 Feb. 1098) founded Abbaye Sainte-Trinité de Lessay (c. 1056, confirmed 1080; rib-vaulted choir c. 1064–1098), anchoring the 6 km Cotentin triangle of La Haye-du-Puits, Pirou, and Lessay. William de Pirou I co-attested 1113 Savigny (with Fougères, Bigot, Bohun), 1122 Dunstable (sole co-witness with Henry de la Pommeraye), and 15 Apr. 1123 Winchester St. Probus (with Jocelyn de Pomeroy, Guy de Nonant, Hugh Bigod, Humphrey de Bohun).',
+      summary: 'Turstin Haldup & son Eudo au Capel (d. 3 Feb. 1098) founded Abbaye Sainte-Trinité de Lessay (c. 1056, confirmed 1080; rib-vaulted choir c. 1064–1098), anchoring the 6 km Cotentin triangle of La Haye-du-Puits, Pirou, and Lessay. The 1398 Parlement de Paris Arrêt corroborated Turstin Haldup’s ducal marriage to Emma/Anna (daughter of Duke Richard II & Judith of Brittany) via four independent desiderata (Boxgrove consanguineo eius, Eudo genus regum, RRAN II:1441 Ricardi et Eudonis nepos, RADN 167 Hiémois maritagium—though absent from GND V.13/VIII.36). William de Pirou, dapifer (named on Orderic’s 1120 White Ship list yet attested in 1122–23) co-signed 1113 Savigny, 1122 Dunstable (sole co-witness with Henry de la Pommeraye), and 15 Apr. 1123 St. Probus.',
       sources: [
-        'Gallia Christiana XI:917; CDF Nos. 919–923; Base Mérimée PA00110438 (Lessay Abbey)',
+        'Gallia Christiana XI:917; CDF Nos. 919–923; Base Mérimée PA00110438; RADN 167; RRAN II:1441; 1398 Parlement Arrêt',
         'CDF No. 659 (p. 234, 7 Nov. 1091, Robert Bigot & Emma at Pirou)',
         'CDF No. 792 (1113 Savigny); RRAN II:1339 (1122 Dunstable) & II:1391 (15 Apr. 1123 Exeter St. Probus)'
       ],
-      counter: 'Co-attestation on royal and monastic diplomas proves shared court orbit and territorial proximity, not by itself a blood relationship between de Pirou and Pomeroy.',
+      counter: 'Ducal marriage is unmentioned in Gesta Normannorum Ducum (GND V.13/VIII.36); Orderic Vitalis’s 1120 White Ship casualty list creates a famous discrepancy with 1122–23 charters; and royal co-attestation proves shared court orbit, not blood descent between Pirou and Pomeroy.',
       falsify: 'Would be overturned only if RRAN II:1339, II:1391, or CDF 659/921–923 were shown to be later fabrications (unlike RRAN III:326, which is explicitly flagged as a forgery caution in this paper).',
       adjust: (t) => t.directOnly ? 96 : (t.doubleControls ? 97 : 96)
     },
@@ -243,9 +243,9 @@
       tier: 'PROVEN',
       baseScore: 93,
       category: 'direct',
-      summary: 'Sheriff William Brewer (Bridgwater Castle 1200) acquired Chedzoy from William & Richard de Pirou (TNA DL 25/199–202) while administering Devon’s Osberto Probo fees and Leticia de Pirro (TNA E 164/19). Montagu (de Monte Acuto) bridged Montacute (Nos. 9–14) & Bruton (103, 105), handed the Somerset/Dorset shrievalty directly to Brewer (3 Dec. 1207, RLC I:97), carved out Cheddesye (11 Mar. 1216, RLC I:252b/259), and sat on the same 1225 Somerset assize roll with Brewer, Vieuxpont, and Nicholaa de la Haie (SRS 11 Plea 382).',
+      summary: 'Sheriff William Brewer (Bridgwater Castle 1200) acquired Chedzoy from William & Richard de Pirou (TNA DL 25/199–202) while his Torre Abbey Cartulary preserves BOTH Leticia de Pirro (fols. 64b–65) and Osberto Probo, brother Michael, & Crusader brother Will̃s ("ad Ierusalem profectus est") at Daccombe et Wille in Coffinswell (fo. 96). Montagu (de Monte Acuto) bridged Montacute (Nos. 9–14) & Bruton (103, 105), handed the Somerset/Dorset shrievalty directly to Brewer (3 Dec. 1207, RLC I:97), carved out Cheddesye (11 Mar. 1216, RLC I:252b/259), and sat on the same 1225 Somerset assize roll with Brewer, Vieuxpont, and Nicholaa de la Haie (SRS 11 Plea 382).',
       sources: [
-        'TNA DL 25/199–202 (Chedzoy); TNA E 164/19 f. 64b–65, 96 (Torre Cartulary)',
+        'TNA DL 25/199–202 (Chedzoy); TNA E 164/19 f. 64b–65, 96 (Torre Cartulary: Crusader Will̃s)',
         'SRS 8 Montacute Nos. 9, 11, 13–14, 53, 167–168, 178 & Bruton 103, 105',
         'RLC I p. 97 (3 Dec. 1207), p. 233 col. 1, p. 252b/259 (11 Mar. 1216); SRS 11 Pleas 382 & 1472; BoF I:436'
       ],
@@ -259,9 +259,9 @@
       tier: 'STRONG INDIRECT',
       baseScore: 84,
       category: 'indirect',
-      summary: 'Zero surviving charters place Devon’s earliest Ricardus probus (1133–1165, Totnes Deeds V, XXII, XXI) directly beside Robert de la Haye. Yet five independent 1–2 hop primary bridges link his Totnes–Dartington court to Cotentin Mortain: (1) Fougères → St. John (CDF 792, 795, 849), (2) Nonant & Bohun (RRAN II:1391; Red Book II:632), (3) Buzun & Punchardun (CDF 489, 1455; Bruton 66/69/71), (4) Vieuxpont → Gidleigh (Red Book I:257–258; PRS 1:41–42; BoF I:98), and (5) Britavilla & Suhard (CDF 1432, 928; TDA 45).',
+      summary: 'Zero surviving charters place Devon’s earliest Ricardus probus (1133–1165, Totnes Deeds V, XXII, XXI) directly beside Robert de la Haye. Yet five independent 1–2 hop primary bridges link his Totnes–Dartington court to ducally allied Cotentin Mortain: (1) Fougères → St. John (CDF 792, 795, 849), (2) Nonant & Bohun (RRAN II:1391; Red Book II:632), (3) Buzun & Punchardun (CDF 489, 1455; Bruton 66/69/71), (4) Vieuxpont → Gidleigh (Red Book I:257–258; PRS 1:41–42; BoF I:98; 1227 Temple Wycombe bequest), and (5) Britavilla & Suhard (1074 CDF 1432; 1187 CDF 928; TDA 45; continuing on 11 Dec. 1204 at Plympton Castle where Guido de Brettevill̃ stood beside Adā Ꝑb⁹ [Adam Probus], TNA C 60/2 m. 8d).',
       sources: [
-        'Watkin, Totnes Priory Vol. I, pp. 32 (Deed V), 38–39 (Deed XXII), 58–59 (Deed XXI)',
+        'Watkin, Totnes Priory Vol. I, pp. 32 (Deed V), 38–39 (Deed XXII), 58–59 (Deed XXI); TNA C 60/2 m. 8d (11 Dec. 1204 Plympton)',
         'Red Book I:257–258 (1166 Totnes Carta: Vieuxpont 8 fees, Buzun 8½+ fees, Vidua de Britaville 5 fees) & II:632 (1172 Normandy)',
         'PRS 1:41–42 (5 Hen II: Rob de Viezponte directly above Sim̃ de Gedelega); BoF I:98 (1212 Gidleigh under Sheriff Vieuxpont)'
       ],
@@ -296,23 +296,23 @@
       tier: 'PROVEN CONTROL',
       baseScore: 97,
       category: 'control',
-      summary: 'Ocular inspection of Beatrice Lees (1935, pp. 60, 62) proves Samson Foliot’s 1185 Walle gift to the Templars was one unlocated 3s. rent held by Ricardus presbiter (correcting Dugdale VI:824’s "Ricardus Probus" error), while Roger de Nonant gave 8s. from Clistone (Broadclyst) mill. Gidleigh’s 14× surge from 5s. (1086) to a 72s. 1d. Mortain farm (2 Hen II, 1155–56) has zero 12th-century castle records; the standing granite solar keep dates to c. 1300 (Parker 1859 III:354).',
+      summary: 'Ocular inspection of Beatrice Lees (1935, pp. 60, 62) proves Samson Foliot’s 1185 Walle gift to the Templars was one unlocated 3s. rent held by Ricardus presbiter (correcting Dugdale VI:824’s "Ricardus Probus" error, and kept strictly separate from Coffinswell’s Daccombe et Wille), while Roger de Nonant gave 8s. from Clistone (Broadclyst) mill. Gidleigh’s 14× surge from 5s. (1086) to a 72s. 1d. Mortain farm (2 Hen II, 1155–56) has zero 12th-century castle records; the standing granite solar keep dates to c. 1300 (Parker 1859 III:354).',
       sources: [
         'Lees, Records of the Templars in England in the Twelfth Century (1935), pp. 60 & 62',
         'Exon Domesday fol. 210; Pipe Roll 2 Hen II & 5 Hen II (PRS 1:41–42); Reichel TDA 44:349–350',
         'Devon FoF I Nos. 345, 543/475 (Foliot → Ferrers → Prouz at Throwleigh); Parker (1859) III:354'
       ],
-      counter: 'Eliminates two common secondary-literature traps: a non-existent 12th-century "Templar castle at Gidleigh" and Dugdale’s misreading of Ricardus presbiter as Ricardus Probus.',
+      counter: 'Eliminates three secondary-literature traps: a non-existent 12th-century "Templar castle at Gidleigh", Dugdale’s misreading of Ricardus presbiter as Ricardus Probus, and unproven parish conflation of unlocated Walle with Coffinswell.',
       falsify: 'Overturned only if an original 12th-century Pipe Roll or charter documented masonry castle expenditure or a Templar preceptory at Gidleigh.',
       adjust: (t) => t.doubleControls ? 99 : 97
     },
     {
       id: 'legal_independence',
-      title: '7. Legal Independence of de Pirou (Somerset) vs. Probus / le Prouz (Devon)',
+      title: '7. Legal Independence, Disproved Traditions & 1212 Tenure Boundary',
       tier: 'PROVEN BOUNDARY',
       baseScore: 98,
       category: 'control',
-      summary: 'Across 1086–1355, Somerset’s de Pirou (Chedzoy, Stoke Pero, Montacute, Bruton) and Devon’s Probus / le Prouz (Totnes, Gidleigh, Chagford, Dunneworth’, Gatecoumbe) held legally separate fees, used distinct seal traditions, and never inherited one another’s manors in chief. Furthermore, non-Devon homonyms (1199 Suffolk Ric le Pruz, RCR I:277) and falsified citations (RRAN II:1422, III:325) are explicitly quarantined.',
+      summary: 'Across 1086–1355, Somerset’s de Pirou (Chedzoy, Stoke Pero, Montacute, Bruton) and Devon’s Probus / le Prouz (Totnes, Gidleigh, Chagford, Dunneworth’, Gatecoumbe) held legally separate fees and seals. Three false antiquarian traditions (Sir Osbert de Préaux of the Roumois, Piron of Saunderton, forged "Giles de Gidlegh") are refuted, and the 1212 jury phrase "antecessores sui semper tenuerunt post conquestum" (BoF I:98) is read accurately as predecessors in title/tenure rather than proven biological descent from 1086 Godwinus presbiter (held strictly as competing hypothesis H3).',
       sources: [
         'TNA DL 25/199–202 (DE·PIROV / DEPIROIO seals) vs. Devon Probus / le Prouz charters',
         'Book of Fees I:98, II:761, 791; Rotuli Curiae Regis I:277 (Suffolk homonym control)',
@@ -409,6 +409,22 @@
       conf: '96% Primary-Audited',
       answer: 'Abbaye Sainte-Trinité de Lessay (PA00110438) was founded c. 1056 by Turstin Haldup & Emma and confirmed in 1080; its eastern arm (choir & transept) with pioneering Norman stone rib vaults was built c. 1064–1098 and stood ready for Eudo au Capel’s burial on 3 Feb. 1098. It forms the physical centerpiece of the 6 km Cotentin triangle with Pirou and La Haye-du-Puits.',
       cites: 'Gallia Christiana XI:917 · CDF 919–923, 928, 1432 · Base Mérimée PA00110438'
+    },
+    {
+      label: 'Ducal Kinship (1398 Arrêt)?',
+      keys: ['ducal', '1398', 'arret', 'emma', 'richard ii', 'consanguineo', 'genus regum', 'parlement', 'maritagium'],
+      badge: 'CORROBORATED BY 4 DESIDERATA (GND SILENT)',
+      conf: '88% High Scholarly Weight',
+      answer: 'In 1398 the Parlement de Paris inspected Lessay’s 11th-century foundation muniments and recorded that Turstin Haldup married Emma/Anna, daughter of Duke Richard II & Judith of Brittany. Four independent 11th/12th-century records corroborate this: Henry I calling Robert de la Haye "consanguineo eius" (Boxgrove), Lessay’s "Eudo genus regum" distich, RRAN II:1441 ("Ricardi et Eudonis nepos"), and RADN 167 (Hiémois maritagium). Honest caveat: the marriage is absent from Gesta Normannorum Ducum (GND V.13/VIII.36).',
+      cites: '1398 Parlement Arrêt · RADN 167 · RRAN II:1441 · GC XI:917 · Boxgrove Cartulary'
+    },
+    {
+      label: 'Does 1212 Prove Godwinus Presbiter?',
+      keys: ['godwinus', 'presbiter', 'post conquestum', 'antecessores', '1212', '1086', 'h3', 'preaux', 'saunderton', 'giles'],
+      badge: 'TENURE FORMULA — NOT PROVEN DESCENT',
+      conf: '98% Methodological Guardrail',
+      answer: 'No. In the 1212 Devon inquest (Book of Fees I:98), Latin "antecessores sui semper tenuerunt post conquestum" means predecessors in title/tenure, not proven biological male-line ancestors—and 1086 Godwinus presbiter (Exon f. 210) was an Anglo-Saxon priest. We hold local pre-Conquest continuity strictly as competing hypothesis H3 while explicitly refuting false traditions (Sir Osbert de Préaux, Piron of Saunderton, forged "Giles de Gidlegh").',
+      cites: 'Book of Fees I:98 (1 July 1212) · Exon Domesday f. 210 · BL Add. MS. 5485 f. 101 (refuted)'
     }
   ];
 
