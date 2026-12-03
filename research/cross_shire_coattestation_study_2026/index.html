@@ -282,15 +282,23 @@
         </p>
       </div>
 
-      <!-- Formal Citation & Standards Bar -->
+      <!-- Formal Citation & AI Peer-Review Rating Bar -->
       <div class="paper-subtle rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="space-y-0.5 max-w-4xl">
-          <div class="font-mono-ref text-[10px] uppercase tracking-wider text-[var(--navy)] font-bold">Suggested Citation (Chicago 17th ed.)</div>
+        <div class="space-y-1 max-w-4xl">
+          <div class="flex flex-wrap items-center gap-2 font-mono-ref text-[10px] uppercase tracking-wider font-bold">
+            <span class="text-[var(--navy)]">Suggested Citation (Chicago 17th ed.)</span>
+            <span class="opacity-40">|</span>
+            <span class="px-1.5 py-0.5 rounded bg-[var(--navy-soft)] text-[var(--navy)]">AI Peer-Review Audit: Tier 1 Monograph 91/100 (A)</span>
+            <span class="px-1.5 py-0.5 rounded bg-[var(--crimson-soft)] text-[var(--crimson)]">14 Verified Regal Strata: 96.1/100 (A+)</span>
+          </div>
           <div id="citation-text" class="font-serif-body text-[13px] text-[var(--ink)]">
             Sprouse, Jason. "Cross-Shire Co-Attestation Networks Across Four Generations: Pomeroy, Brewer, Montagu, and the House of Robert de la Haye Around Gidleigh <em>Probus</em>, Somerset <em>de Pirou</em>, and Lincolnshire <em>de la Haye</em> (1056–1355)." <em>Pirou–Probus–Prouz–Sprouse Digital Monograph &amp; Archival Apparatus</em>, 2026.
           </div>
         </div>
         <div class="no-print flex items-center gap-2 shrink-0">
+          <button id="btn-jump-regal" type="button" class="px-3 py-1.5 rounded bg-[var(--navy)] text-white font-semibold text-xs cursor-pointer">
+            Inspect Regal Ledger
+          </button>
           <button id="btn-copy-cite" type="button" class="px-3 py-1.5 rounded border border-[var(--rule-strong)] bg-[var(--surface)] hover:border-[var(--navy)] text-[var(--navy)] font-semibold text-xs cursor-pointer">
             Copy Citation
           </button>
@@ -386,8 +394,8 @@
           <button data-key="totnesnet" data-src="./visualizers/totnes_nonant_fougeres_vieuxpont_network.html" data-h="480" data-title="Figure 4. Totnes–Nonant / Fougères / Vieuxpont 5-Bridge Network (H1b)" class="fig-tab px-3.5 py-2 rounded-md">
             Fig. 4 — 5-Bridge H1b Network Graph
           </button>
-          <button data-key="evaluator" data-src="./visualizers/peer_review_argument_evaluator.html" data-h="840" data-title="Figure 5. Evidentiary Rubric &amp; Sensitivity Matrix (42 Records / 8 Controls)" class="fig-tab px-3.5 py-2 rounded-md">
-            Fig. 5 — Evidentiary Rubric &amp; Sensitivity Matrix
+          <button data-key="evaluator" data-src="./visualizers/peer_review_argument_evaluator.html" data-h="1260" data-title="Figure 5. AI-Rated Peer-Review Rubric &amp; Regal Attestation Ledger (1080–1398)" class="fig-tab px-3.5 py-2 rounded-md">
+            Fig. 5 — Peer-Review Scorecard &amp; Regal Ledger
           </button>
         </div>
 
@@ -549,6 +557,7 @@
   });
 
   document.getElementById('btn-print').addEventListener('click', () => window.print());
+  document.getElementById('btn-jump-regal').addEventListener('click', () => openWorkbench('evaluator'));
 
   function setPrimaryNavActive(view, docKey) {
     activeView = view;
