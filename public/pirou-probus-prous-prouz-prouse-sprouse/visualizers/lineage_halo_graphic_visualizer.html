@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prouz / Sprouse Concentric Halo-Graphic Lineage Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="portal-theme-vars">
+  :root, :root[data-theme="dark"] {
+    --background: #0a0f1a;
+    --foreground: #f3ede2;
+    --card: #111827;
+    --card-border: #293548;
+    --border: #293548;
+    --primary: #d4a34a;
+    --primary-foreground: #090d16;
+    --secondary: #1b2436;
+    --secondary-foreground: #e6dcc8;
+    --muted: #161f30;
+    --muted-foreground: #9aa7bc;
+    --code-foreground: #f3d285;
+    --link: #f3d285;
+    --chart-1: #38bdf8;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --chart-4: #fbbf24;
+    --chart-5: #fb923c;
+    --chart-6: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f1e6;
+    --foreground: #1b1712;
+    --card: #fffdf8;
+    --card-border: #d8ccb4;
+    --border: #d8ccb4;
+    --primary: #9a6618;
+    --primary-foreground: #fffdf8;
+    --secondary: #ede3cf;
+    --secondary-foreground: #2b2318;
+    --muted: #f0e8d8;
+    --muted-foreground: #5c5142;
+    --code-foreground: #7c4a0d;
+    --link: #9a6618;
+    --chart-1: #0369a1;
+    --chart-2: #047857;
+    --chart-3: #7e22ce;
+    --chart-4: #b45309;
+    --chart-5: #c2410c;
+    --chart-6: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+</style>
+<script id="portal-theme-sync">
+  (function () {
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    }
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      const saved = localStorage.getItem('portal-theme');
+      applyTheme(urlTheme || saved || 'dark');
+    } catch (e) { applyTheme('dark'); }
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'PORTAL_THEME') {
+        applyTheme(ev.data.theme);
+      }
+    });
+  })();
+</script>
+
+  <style>
+    * { box-sizing: border-box; }
+    .mode-pill {
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2">
+    <!-- Top Compact Control Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div id="modeBar" class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Lineage model view">
+        <button data-mode="steelman" class="mode-pill px-2 py-1 rounded border border-[var(--card-border)] font-medium">Steel-Man Model</button>
+        <button data-mode="localnull" class="mode-pill px-2 py-1 rounded border border-[var(--card-border)] font-medium">Local Devon Null</button>
+        <button data-mode="cadets" class="mode-pill px-2 py-1 rounded border border-[var(--card-border)] font-medium">All Cadet Branches</button>
+        <button data-mode="alternatives" class="mode-pill px-2 py-1 rounded border border-[var(--card-border)] font-medium">Alternatives &amp; Exclusions</button>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+          <span>Halo Tilt</span>
+          <input id="tiltSlider" type="range" min="0" max="54" value="28" class="w-16 accent-[var(--primary)]" />
+          <span id="tiltVal" class="font-mono tabular-nums w-6 text-[var(--foreground)]">28°</span>
+        </label>
+        <button id="spinBtn" class="px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Orbit</button>
+        <button id="resetBtn" class="px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Reset</button>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Concentric Halo Stage -->
+    <div class="relative w-full">
+      <canvas id="haloCanvas" style="height: 300px;"></canvas>
+      <!-- Compact Legend Overlay -->
+      <div class="pointer-events-none absolute top-1 left-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1"><span id="legSolid" class="inline-block w-3 h-0.5"></span>Proven</span>
+        <span class="inline-flex items-center gap-1"><span id="legDash" class="inline-block w-3 border-t border-dashed"></span>Hypothesis / Open</span>
+        <span class="inline-flex items-center gap-1"><span id="legDot" class="inline-block w-3 border-t border-dotted"></span>Corridor / Kinship</span>
+        <span class="inline-flex items-center gap-1"><span id="legErr" class="inline-block w-3 border-t border-dashed"></span>Excluded / Forgery</span>
+      </div>
+      <div class="pointer-events-none absolute bottom-1 right-1 text-xs text-[var(--muted-foreground)]">
+        Drag to rotate halo · Click node for primary record
+      </div>
+    </div>
+
+    <!-- Compact Evidence Inspector Bar -->
+    <div class="pt-1.5 border-t border-[var(--card-border)] text-xs leading-snug">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="inspName" class="font-semibold text-[var(--foreground)]"></span>
+          <span id="inspDates" class="font-mono text-[var(--muted-foreground)]"></span>
+          <span id="inspOrtho" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)]"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="inspBranch" class="px-1.5 py-0.5 rounded border border-[var(--card-border)] font-medium"></span>
+          <span id="inspStatus" class="px-1.5 py-0.5 rounded font-medium"></span>
+        </div>
+      </div>
+      <p id="inspText" class="text-[var(--muted-foreground)] m-0"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('haloCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const RINGS = [
+        { r: 0.00, era: 'Core', label: 'c. 942–1098' },
+        { r: 0.33, era: 'Ring 1', label: '1086–1154' },
+        { r: 0.56, era: 'Ring 2', label: '1140–1205' },
+        { r: 0.78, era: 'Ring 3', label: '1210–1664' },
+        { r: 0.96, era: 'Ring 4', label: '1653–1993 & Quarantine' }
+      ];
+
+      const NODES = [
+        {
+          id: 'core_root', ring: 0, deg: 0, group: 'core',
+          short: 'Haldup / Ranulf', name: 'Turstin Haldup & Ranulf the Seneschal',
+          dates: 'c. 942–1098', ortho: 'Turstin Haldup → Ranulfus senescallus',
+          branch: 'Cotentin Core Root', status: 'Primary Root', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets', 'alternatives'],
+          text: 'Anslech (942) → Turstin Haldup (Lessay Abbey founder, 1056; rib-vaulted choir c. 1064–1098, PA00110438; CDF 919; 1398 Parlement Arrêt & 4 ducal desiderata: Boxgrove consanguineo eius, Eudo genus regum, RRAN II:1441, RADN 167, absent from GND) → Ranulf, chief steward of Count Robert of Mortain (1086 Gidleigh overlord) & father of Robert de la Haye, anchoring the Cotentin–Mortain apex.'
+        },
+        {
+          id: 'br1_haye', ring: 1, deg: 212, group: 'norman',
+          short: 'Br 1: de la Haye', name: 'Robert & Richard de la Haye',
+          dates: '1080–1169', ortho: 'Robertus de Haia, dapifer → Ricardus de Haia',
+          branch: 'Branch 1', status: 'Senior Baronial Stem', statusKind: 'info',
+          modes: ['steelman', 'cadets'],
+          text: 'Capital lords of La Haye-du-Puits & Halnaker; Ocularly audited Norman/royal co-attestations (1122–31) with Berry Pomeroy (RRAN II:1339, 1391, 1584, 1693; II:1422 & III:325 removed, III:326 flagged as forgery caution; plus 1174 St. John m. Henry de Fougères widow Olive, CDF 849). Separate senior stem from Devon le Prouz.'
+        },
+        {
+          id: 'br2_pirou', ring: 1, deg: 264, group: 'norman',
+          short: 'Br 2: Wm de Pirou I', name: 'William de Pirou I, dapifer & Continental Line',
+          dates: '1108–1319', ortho: 'Willelmus de Pirou, dapifer',
+          branch: 'Branch 2', status: 'Continental Pirou', statusKind: 'info',
+          modes: ['steelman', 'cadets', 'alternatives'],
+          text: 'Named by Orderic Vitalis on the 1120 White Ship casualty list yet a Willielmus Pirou, dapifer attested Henry I charters in 1122 (Pomeroy) & Easter 1123 Exeter St. Probus (Redvers, Pomeroy, Nonant, Bohun, Johel of Barnstaple). Normandy line stayed French (Guillaume 1200 → Luce de Pirou 1319).'
+        },
+        {
+          id: 'godwin_1086', ring: 1, deg: 340, group: 'spine',
+          short: '1086 Godwinus', name: 'Godwinus presbiter (Domesday Gidleigh)',
+          dates: '1086–1135', ortho: 'Ghiderleia — Godwinus presbiter (5s.)',
+          branch: 'Gidleigh Seed', status: 'Primary Domesday', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'Exon Domesday Devon 15,7: held Gidleigh of Count Robert of Mortain. After 1106 Tinchebrai forfeiture, Gidleigh passed privately to Stephen of Blois, Count of Mortain (c. 1113–1135), opening the pre-1158 cadet/heiress convergence window.'
+        },
+        {
+          id: 'br3a_chedzoy', ring: 2, deg: 218, group: 'swpirou',
+          short: 'Br 3a: Chedzoy', name: 'Chedzoy de Pirou (Somerset Mortain)',
+          dates: '1140s–1226', ortho: 'Alfred → Alexander → William → Richard de Pirou',
+          branch: 'Branch 3a', status: 'DL 25/199–202 Seals', statusKind: 'warn',
+          modes: ['steelman', 'cadets', 'alternatives'],
+          text: 'Chedzoy (Henry I grant to Roger de Mandeville; Mortain). TNA DL 25/199–202 + seals 158–161: William de Pirou styles Richard "eldest son & heir"; Richard confirms grant & releases 100s. rent to Baron William Brewer under seal *SIGILL\'·RICARDI·DEPIROIO: (bordure of annulets & label of 5 points). Manor restored 1226 to half-uncle William de Montagu\'s heir (quitclaimed 1289–90 by Kilve heir Matthew de Furneaux); deeds entered DL 25 via Margery Brewer → Chaworth → Lancaster.'
+        },
+        {
+          id: 'br3b_stokepero', ring: 2, deg: 252, group: 'swpirou',
+          short: 'Br 3b: de Pyro SW', name: 'Stoke Pero & Barnstaple de Pyro / Piro',
+          dates: 'c. 1140–1310', ortho: 'Willelmus de Pyro (1238), Robertus de Piro (1308)',
+          branch: 'Branch 3b', status: 'Kept de Pyro in SW', statusKind: 'info',
+          modes: ['cadets', 'alternatives'],
+          text: 'Radulfus Piro (Bruton) → Willelmus de Pyro (1238, CCR IV:126) → Gilbertus (1298) → Robertus de Piro (c. 1308–10, Barnstaple, Reg. Stapeldon p. 454). Proves de Pyro remained a distinct surname inside SW England into the 14th c.'
+        },
+        {
+          id: 'br3c_avenel', ring: 2, deg: 286, group: 'swpirou',
+          short: 'Br 3c: Avenel Link', name: 'Kilve / Warminster de Pirou → Nicholas Avenel',
+          dates: '1130–1234', ortho: 'Robert de Pirou → Nicholaus Avenel',
+          branch: 'Branch 3c', status: 'Avenel Kinship Hyp.', statusKind: 'warn',
+          modes: ['steelman', 'cadets', 'alternatives'],
+          text: 'Robert FitzWilliam (d. 1185–86) left Kilve/Warminster to co-heiresses (Furneaux & Nicholas Avenel). On 20–24 Jul 1234 (Close Rolls II:576, 578), Nicholas Avenel served directly beside Devon knight Willelmus le Pruz. Celibate Templar Frater Robertus died s.p.'
+        },
+        {
+          id: 'sim_gedelega', ring: 2, deg: 324, group: 'spine',
+          short: 'Sim̃ de Gedelega', name: 'Sim̃ de Gedelega (5 Hen II Pipe Roll)',
+          dates: '1158–1159', ortho: 'Sim̃ de Gedelega (20s. p. XII Bizanciis)',
+          branch: 'Branch 5a Seed', status: 'Archival Hapax', statusKind: 'warn',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'Pipe Roll 5 Hen II (PRS 1, pp. 41–42): sole Bizanciis entry in the entire national roll (12 Byzantine gold bezants—hyperpyra/solidi or Crusader imitation gold dinars—commuted into 20s. English silver at 20d. each) beside Gidleigh\'s 72s. 1d. Mortain royal farm (2–21 Hen II). Complete hapax—zero surviving Pipe Rolls, cartularies, or 1166 Cartae record his parents or spouse.'
+        },
+        {
+          id: 'reg_ric_ged', ring: 2, deg: 354, group: 'spine',
+          short: 'Reginaldus & Ricardus', name: 'Reginaldus & Ricardus de Giddelega',
+          dates: '1175–1178', ortho: 'Reginaldus de Giddelega; Ricardus de Geddelega',
+          branch: 'Branch 5a Seed', status: 'Gidleigh Farmers', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'PR 22–24 Hen II (PRS 25–27): Reginaldus fined in Dartmoor eyre beside Brewer, Helion, & Pomeroy; Ricardus (23 Hen II p. 8) is 1 of only 2 personally named farmers out of 17 Devon royal vills, proving resident lordship inside the £91 0s. 1d. farm.'
+        },
+        {
+          id: 'osbert_ged', ring: 2, deg: 24, group: 'spine',
+          short: 'Osbertus de Giddelega', name: 'Osbertus de Giddelega / Geddelega',
+          dates: '1182–1186', ortho: 'Osbertus de Giddelega (PR 29–32 Hen II)',
+          branch: 'Branch 5a Bridge', status: 'Helion Corridor', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'PR 29–32 Hen II (Glanvill eyre, PRS 32–36): fined for seignorial distraint rescue immediately after Herueus de Helyon alongside Bastard, Cofin, & Crues—directly echoing Osbert Probi de Credia (Creedy w/ William Helion, Pole p. 221).'
+        },
+        {
+          id: 'br5d_early', ring: 2, deg: 58, group: 'cadet',
+          short: 'Br 5d: Early Probus', name: 'Early Devon Probus / le Proz Collaterals',
+          dates: '1189–1205', ortho: 'Amiot le Proz (1194); Osberto Probo; Adam Probus',
+          branch: 'Branch 5d', status: 'Unlinked Devon Pool', statusKind: 'warn',
+          modes: ['steelman', 'cadets'],
+          text: 'Amiot le Proz (Hartland, Nov. 1194); Osberto Probo & Michael (Daccombe/Wille, Torre Cart. fo. 96, unnamed father); Adam Probus (1204–05, Rot. Obl. p. 274, Devon surety for Earl William de Vernon w/ Aubemarle & Bastard).'
+        },
+        {
+          id: 'walter_wm1', ring: 3, deg: 342, group: 'spine',
+          short: 'Walterus & Wm I', name: 'Walterus Probus & Sir William I le Prouz',
+          dates: '1210–1242+', ortho: 'Walterus Probus (72s.) → Willelmus Probus de Giddelegh',
+          branch: 'Branch 5a', status: 'Proven Spine', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'Red Book II:559 (1210–12) & Book of Fees I:98 (1212: Devon jury swears "ancestors held since Conquest"). Sir William I served w/ Nicholas Avenel (1234), Dartmoor perambulation (1240), & held Dunneworth\' of Berry Pomeroy (1242).'
+        },
+        {
+          id: 'wm2_wm3', ring: 3, deg: 12, group: 'spine',
+          short: 'Br 5a: Sir Wm II–III', name: 'Sir William II (Sheriff) & Sir William III le Prouz',
+          dates: '1242–1335', ortho: 'Willelmo Probo de Giddeleghe → Alice de Moeles',
+          branch: 'Branch 5a', status: 'Senior Core (Ends 1316)', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'Sir William II (d. 1270, Sheriff of Devon, m. Alice de Widworthy → Lustleigh; CIPM I #740) → Sir William III (1245–1316, Gidleigh Keep, m. Alice de Reigny; CIPM V #572). Senior male line ended 1316 via sole heiress Alice de Moeles (d. 1335).'
+        },
+        {
+          id: 'br5b_chagford', ring: 3, deg: 42, group: 'cadet',
+          short: 'Br 5b: Chagford / Waye', name: 'Chagford & Waye Barton Cadet Line',
+          dates: 'c. 1280–1664', ortho: 'William (14a) → John (1333, 1355) → Laurence (d. 1548)',
+          branch: 'Branch 5b', status: 'Continuing Male Line', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'Younger son William of Eastervale (m. Elena de Ponte) → John (17, 1333 Buckfast w/ Robert atte Waye; 1355 co-debtor w/ Nicholas de la Pomeray, CCR X:199) → John (d. 1526) → Laurence (d. 1548); Waye Barton held to 1664.'
+        },
+        {
+          id: 'br5b_exeter_lon', ring: 3, deg: 70, group: 'cadet',
+          short: 'Br 5b: Exeter & London', name: 'Exeter Civic & London Vintry Cadets',
+          dates: 'c. 1510–1641', ortho: 'Mayor Richard Prowse (d. 1607); Thomas (London)',
+          branch: 'Branch 5b-ii', status: 'Urban Cadet Lines', statusKind: 'ok',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: 'Exeter civic line (Mayor Richard, MP John, Chamberlain William, 1641 Tower Hill) & London Vintry branch (Christopher → John of Eie → Thomas, d. 1580×82). Documented English gentry-merchant pool prior to 1653 Maryland.'
+        },
+        {
+          id: 'br5c_helion', ring: 3, deg: 96, group: 'cadet',
+          short: 'Br 5c: Helion Cadets', name: 'Hackworthy/Ashton & Gatcombe (Helion Cadets)',
+          dates: 'ante 1241–1328', ortho: 'Richard le Prous (m. Helion); Sir Hugh le Prouz',
+          branch: 'Branch 5c', status: 'Verified Cadet', statusKind: 'ok',
+          modes: ['steelman', 'cadets'],
+          text: 'Pre-1241 Richard le Prous m. Margaret de Helion (Hackworthy & Ashton in Wonford Hundred, TDA 44:321); Sir Hugh le Prouz (1284–1306) acquired Gatecoumbe under Berry Pomeroy via Helion marriage (CIPM IV #296; CP 40 1327–28).'
+        },
+        {
+          id: 'br5e_barth', ring: 3, deg: 120, group: 'cadet',
+          short: 'Br 5e: Bartholomew', name: 'Bartholomew Prouz alias Sproute',
+          dates: '1512–1540', ortho: 'Bartholomew Prouz alias Sproute (Cranbrook)',
+          branch: 'Branch 5e', status: 'Proven Tudor Shift', statusKind: 'ok',
+          modes: ['steelman', 'cadets'],
+          text: 'Oxford Assize Circuit & Essex JP (Patent Rolls 3 & 23 Hen VIII; L&P XI #580; VCH Essex V Cranbrook Chancery 1515–40). Proven primary Tudor proof of the prosthetic S- shift (Prouz alias Sproute); exact parentage from John (19) open.'
+        },
+        {
+          id: 'us_chesapeake', ring: 4, deg: 56, group: 'modern',
+          short: 'Chesapeake → Modern', name: 'Chesapeake Prouse / Sprouse → Modern Frontier',
+          dates: '1653–1993', ortho: 'George Prouse/Sprouse (1653 MD); Robert Prous (1666 VA)',
+          branch: 'Transatlantic Spine', status: 'Open 1641→1653 Bridge', statusKind: 'warn',
+          modes: ['steelman', 'localnull', 'cadets'],
+          text: '1653 MD & 1666–94 VA → Eastern Shore MD (1696–1780) → William T. Sprouse (1832 Lincoln / 1849 Occidental Plow) → Granville Babb Sprouse, Sen. John D. Sprouse, & Sprouse-Reitz Co. (1909–1993). Open Devon→Chesapeake bridge.'
+        },
+        {
+          id: 'alt_huguenot', ring: 4, deg: 136, group: 'excluded',
+          short: 'Br 6c: Ciprien Prou', name: 'Poitou Huguenot Ciprien Prou (Excluded)',
+          dates: '1700 VA', ortho: 'Ciprien Prou (Manakin Town, VA)',
+          branch: 'Branch 6c', status: 'Excluded Homonym', statusKind: 'err',
+          modes: ['alternatives'],
+          text: 'French Poitou Huguenot refugee line in Virginia (1700) & unrelated Tiverton George Prouz. Explicitly separated from the 1653 MD / 1666 VA English Prouse/Sprouse line.'
+        },
+        {
+          id: 'alt_east_anglia', ring: 4, deg: 158, group: 'excluded',
+          short: 'Br 4: Pirnhow / Piro', name: 'East Anglia de Pirho / Bromley Piro (Excluded)',
+          dates: '1166–1297', ortho: 'Willelmus de Pirnho; Roger de Pirou (m. Triket)',
+          branch: 'Branch 4', status: 'Excluded Toponymic', statusKind: 'err',
+          modes: ['alternatives'],
+          text: 'Pirnhow in Ditchingham (Norfolk: 1166 Willelmus de Pirou 1 fee of Earl Hugh Bigod, Red Book I:396; 1216–21 RLC I:255, 454; 0 Bigod SW baronies) → Thorpe Perrow (Yorks.) & Bromley (Essex); plus unrelated Flemish/Prussian de Prus (1276/97) & Bayonne de Piru. Zero secular Probus tenure in East England.'
+        },
+        {
+          id: 'alt_pratellis', ring: 4, deg: 180, group: 'excluded',
+          short: 'Br 6a: de Pratellis', name: 'Roumois de Pratellis / Préaux (Excluded)',
+          dates: '1180–1220', ortho: 'Sir Osbert de Préaux (de Pratellis) & 6 sons',
+          branch: 'Branch 6a', status: 'Excluded House', statusKind: 'err',
+          modes: ['alternatives'],
+          text: 'Upper Normandy barons of Préaux (Roumois, near Rouen)—distinct from Cotentin de Pirou and Devon Probus/le Prouz despite superficial French spelling conflations in older secondary prose.'
+        },
+        {
+          id: 'alt_piron', ring: 4, deg: 202, group: 'excluded',
+          short: 'Br 6b: Piron / Pirun', name: 'Wallingford & Chester Piron / Pirun (Excluded)',
+          dates: 'c. 1115–1279', ortho: 'Hugh Pyron (Pyrton); Henry Piron (m. Isabel); Peter Pirun',
+          branch: 'Branch 6b', status: 'Zero Maternal Links', statusKind: 'err',
+          modes: ['alternatives'],
+          text: 'Saunderton (Wallingford; Isabel dau. of William fitz Restold; Peter Pirun 25 marks) & Pyrton (Earls of Chester/Halton). Primary maternal audit proves zero maternal, marital, or tenurial links to de Pirou, de la Haye, or le Pruz.'
+        },
+        {
+          id: 'alt_forgery', ring: 4, deg: 304, group: 'excluded',
+          short: 'FORGERY: Giles', name: 'EXPOSED FORGERY: Giles de Gidleigh',
+          dates: '1516 / 1630', ortho: 'Giles de Gidlegh ("nephew of Martin, Duke of Cornwall")',
+          branch: 'Refuted Forgery', status: 'Infamous Forgery', statusKind: 'err',
+          modes: ['steelman', 'localnull', 'alternatives'],
+          text: 'Westcote\'s (1630) heiress tale rests on BL Add. MS. 5485, fol. 101 (1516), endorsed by Garter King of Arms John Anstis as "certainly an infamous forgery", omitted from the 1620 Visitation, & refuted by 1212 Book of Fees I:98.'
+        }
+      ];
+
+      const EDGES = [
+        // Norman Core
+        { from: 'core_root', to: 'br1_haye', kind: 'solid', modes: ['steelman', 'cadets'] },
+        { from: 'core_root', to: 'br2_pirou', kind: 'solid', modes: ['steelman', 'cadets', 'alternatives'] },
+        { from: 'core_root', to: 'godwin_1086', kind: 'dot', modes: ['steelman'] },
+        // Branch 2 -> SW de Pirou 3a-3c
+        { from: 'br2_pirou', to: 'br3a_chedzoy', kind: 'solid', modes: ['steelman', 'cadets', 'alternatives'] },
+        { from: 'br2_pirou', to: 'br3b_stokepero', kind: 'dash', modes: ['cadets', 'alternatives'] },
+        { from: 'br2_pirou', to: 'br3c_avenel', kind: 'solid', modes: ['steelman', 'cadets', 'alternatives'] },
+        // Steel-man pre-1158 Mortain-Cotentin cadet bridge vs Local Null sever
+        { from: 'br2_pirou', to: 'sim_gedelega', kind: 'dash', modes: ['steelman'] },
+        { from: 'br2_pirou', to: 'sim_gedelega', kind: 'err', modes: ['localnull'] },
+        // Local Devon Gidleigh Pipe Roll chain
+        { from: 'godwin_1086', to: 'sim_gedelega', kind: 'dash', modes: ['steelman', 'localnull', 'cadets'] },
+        { from: 'sim_gedelega', to: 'reg_ric_ged', kind: 'dash', modes: ['steelman', 'localnull', 'cadets'] },
+        { from: 'reg_ric_ged', to: 'osbert_ged', kind: 'dash', modes: ['steelman', 'localnull', 'cadets'] },
+        { from: 'osbert_ged', to: 'walter_wm1', kind: 'dash', modes: ['steelman', 'localnull', 'cadets'] },
+        // Proven Devon Senior Spine (5a)
+        { from: 'walter_wm1', to: 'wm2_wm3', kind: 'solid', modes: ['steelman', 'localnull', 'cadets'] },
+        // Proven Cadet Branches (5b, 5c, 5d, 5e)
+        { from: 'wm2_wm3', to: 'br5b_chagford', kind: 'solid', modes: ['steelman', 'localnull', 'cadets'] },
+        { from: 'br5b_chagford', to: 'br5b_exeter_lon', kind: 'solid', modes: ['steelman', 'localnull', 'cadets'] },
+        { from: 'br5b_exeter_lon', to: 'us_chesapeake', kind: 'dash', modes: ['steelman', 'localnull', 'cadets'] },
+        { from: 'wm2_wm3', to: 'br5c_helion', kind: 'dash', modes: ['steelman', 'cadets'] },
+        { from: 'br5b_chagford', to: 'br5e_barth', kind: 'dash', modes: ['steelman', 'cadets'] },
+        // Corridor & Kinship Dotted Links
+        { from: 'br1_haye', to: 'br2_pirou', kind: 'dot', modes: ['steelman', 'cadets'] },
+        { from: 'br3c_avenel', to: 'walter_wm1', kind: 'dot', modes: ['steelman', 'cadets', 'alternatives'] },
+        { from: 'osbert_ged', to: 'br5c_helion', kind: 'dot', modes: ['steelman', 'cadets'] },
+        { from: 'osbert_ged', to: 'br5d_early', kind: 'dot', modes: ['steelman', 'cadets'] },
+        { from: 'br5d_early', to: 'walter_wm1', kind: 'dot', modes: ['steelman', 'cadets'] },
+        // Struck-through Excluded / Forgery Links
+        { from: 'alt_forgery', to: 'sim_gedelega', kind: 'err', modes: ['steelman', 'localnull', 'alternatives'] },
+        { from: 'alt_forgery', to: 'walter_wm1', kind: 'err', modes: ['alternatives'] },
+        { from: 'br2_pirou', to: 'alt_piron', kind: 'err', modes: ['alternatives'] },
+        { from: 'br2_pirou', to: 'alt_pratellis', kind: 'err', modes: ['alternatives'] },
+        { from: 'br2_pirou', to: 'alt_east_anglia', kind: 'err', modes: ['alternatives'] },
+        { from: 'br5b_exeter_lon', to: 'alt_huguenot', kind: 'err', modes: ['alternatives'] }
+      ];
+
+      const MODE_DEFAULTS = {
+        steelman: 'sim_gedelega',
+        localnull: 'godwin_1086',
+        cadets: 'br5b_chagford',
+        alternatives: 'alt_forgery'
+      };
+
+      const state = {
+        mode: 'steelman',
+        tiltDeg: 28,
+        rotDeg: 0,
+        selectedId: 'sim_gedelega',
+        hoverId: null,
+        orbiting: false,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        projected: []
+      };
+
+      const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+      function getPalette() {
+        const cs = getComputedStyle(document.documentElement);
+        const pick = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+        const isLight = document.documentElement.classList.contains('light');
+        return {
+          isLight,
+          fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+          muted: pick('--muted-foreground', isLight ? '#4b5563' : '#9ca3af'),
+          card: pick('--card', isLight ? '#ffffff' : '#18181b'),
+          border: pick('--card-border', isLight ? '#d1d5db' : '#2e2e36'),
+          primary: pick('--primary', '#3b82f6'),
+          primaryFg: pick('--primary-foreground', '#ffffff'),
+          c1: pick('--chart-1', '#38bdf8'),
+          c2: pick('--chart-2', '#34d399'),
+          c3: pick('--chart-3', '#f59e0b'),
+          c4: pick('--chart-4', '#a78bfa'),
+          c5: pick('--chart-5', '#f472b6'),
+          ok: pick('--success', '#22c55e'),
+          warn: pick('--warning', '#f59e0b'),
+          err: pick('--error', '#ef4444')
+        };
+      }
+
+      function groupColor(group, p) {
+        if (group === 'core') return p.primary;
+        if (group === 'norman') return p.c4;
+        if (group === 'swpirou') return p.c3;
+        if (group === 'spine') return p.c1;
+        if (group === 'cadet') return p.c2;
+        if (group === 'modern') return p.c5;
+        return p.err;
+      }
+
+      function project(ringFrac, deg, cx, cy, rx, ry) {
+        const rad = ((deg + state.rotDeg) * Math.PI) / 180;
+        const x = cx + Math.cos(rad) * ringFrac * rx;
+        const y = cy + Math.sin(rad) * ringFrac * ry;
+        const depth = Math.sin(rad); // -1 back, +1 front
+        return { x, y, depth, rad };
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = 300;
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
+      function draw() {
+        const p = getPalette();
+        const { w, h } = resizeCanvas();
+        ctx.clearRect(0, 0, w, h);
+
+        // Update legend chips dynamically with theme colors
+        document.getElementById('legSolid').style.backgroundColor = p.c1;
+        document.getElementById('legDash').style.borderColor = p.warn;
+        document.getElementById('legDot').style.borderColor = p.c4;
+        document.getElementById('legErr').style.borderColor = p.err;
+
+        const tiltRad = (state.tiltDeg * Math.PI) / 180;
+        const cosTilt = Math.max(0.42, Math.cos(tiltRad));
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const maxR = Math.min(w * 0.39, (h * 0.42) / cosTilt);
+        const rx = maxR;
+        const ry = maxR * cosTilt;
+
+        // Subtle luminous holographic core glow
+        const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx * 0.92);
+        coreGrad.addColorStop(0, p.isLight ? 'rgba(59,130,246,0.12)' : 'rgba(56,189,248,0.14)');
+        coreGrad.addColorStop(0.55, p.isLight ? 'rgba(139,92,246,0.04)' : 'rgba(167,139,250,0.05)');
+        coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx * 1.04, ry * 1.04, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sector spokes (4 thematic quadrants)
+        const sectors = [
+          { deg: 198, mid: 252, name: 'NORMAN & SW DE PIROU' },
+          { deg: 312, mid: 350, name: 'GIDLEIGH & SENIOR 5a' },
+          { deg: 30,  mid: 76,  name: 'CADETS 5b–5e & US' },
+          { deg: 128, mid: 164, name: 'QUARANTINE / ALTS' }
+        ];
+        ctx.save();
+        ctx.strokeStyle = p.border;
+        ctx.globalAlpha = p.isLight ? 0.45 : 0.32;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 4]);
+        for (const s of sectors) {
+          const pt = project(1.02, s.deg, cx, cy, rx, ry);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = p.muted;
+        ctx.globalAlpha = 0.65;
+        ctx.textAlign = 'center';
+        for (const s of sectors) {
+          const lp = project(1.11, s.mid, cx, cy, rx, ry);
+          const lx = Math.max(58, Math.min(w - 58, lp.x));
+          const ly = Math.max(24, Math.min(h - 14, lp.y));
+          ctx.fillText(s.name, lx, ly);
+        }
+        ctx.restore();
+
+        // Concentric Halo Rings
+        for (let i = 1; i < RINGS.length; i++) {
+          const ring = RINGS[i];
+          const rrx = ring.r * rx;
+          const rry = ring.r * ry;
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rrx, rry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = i === 4 ? p.err : p.border;
+          ctx.globalAlpha = i === 4 ? (state.mode === 'alternatives' ? 0.55 : 0.25) : (p.isLight ? 0.72 : 0.55);
+          ctx.lineWidth = i === 3 ? 1.3 : 1;
+          if (i === 4) ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+
+          // Ring era tick along top-vertical axis
+          ctx.save();
+          ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = p.muted;
+          ctx.globalAlpha = 0.8;
+          ctx.textAlign = 'center';
+          ctx.fillText(ring.label, cx, cy - rry + 10);
+          ctx.restore();
+        }
+
+        // Compute projected coordinates for all nodes
+        const projMap = {};
+        state.projected = NODES.map(n => {
+          const ringObj = RINGS[n.ring];
+          const pt = project(ringObj.r, n.deg, cx, cy, rx, ry);
+          const active = n.modes.includes(state.mode);
+          const item = { node: n, ...pt, active };
+          projMap[n.id] = item;
+          return item;
+        });
+
+        // Draw holographic arcs
+        for (const e of EDGES) {
+          const a = projMap[e.from];
+          const b = projMap[e.to];
+          if (!a || !b) continue;
+          const active = e.modes.includes(state.mode);
+          const touchesSel = e.from === state.selectedId || e.to === state.selectedId || e.from === state.hoverId || e.to === state.hoverId;
+          if (!active && !touchesSel) continue;
+
+          ctx.save();
+          let color = p.c1;
+          let dash = [];
+          if (e.kind === 'dash') { color = p.warn; dash = [5, 3]; }
+          else if (e.kind === 'dot') { color = p.c4; dash = [2, 3]; }
+          else if (e.kind === 'err') { color = p.err; dash = [4, 3]; }
+          else if (b.node.group === 'cadet') { color = p.c2; }
+          else if (b.node.group === 'norman') { color = p.c4; }
+          else if (b.node.group === 'swpirou') { color = p.c3; }
+
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = touchesSel ? 0.96 : (active ? 0.72 : 0.22);
+          ctx.lineWidth = touchesSel ? 2.2 : (active ? 1.5 : 1);
+          ctx.setLineDash(dash);
+
+          // Gentle inward/orbital quadratic curve
+          const mx = (a.x + b.x) * 0.5;
+          const my = (a.y + b.y) * 0.5;
+          const pull = e.from === 'core_root' ? 0.04 : 0.14;
+          const cpx = mx + (cx - mx) * pull;
+          const cpy = my + (cy - my) * pull;
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(cpx, cpy, b.x, b.y);
+          ctx.stroke();
+
+          // Red X marker at midpoint for disproven / severed edges
+          if (e.kind === 'err') {
+            const xMid = 0.25 * a.x + 0.5 * cpx + 0.25 * b.x;
+            const yMid = 0.25 * a.y + 0.5 * cpy + 0.25 * b.y;
+            ctx.setLineDash([]);
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(xMid - 3.5, yMid - 3.5);
+            ctx.lineTo(xMid + 3.5, yMid + 3.5);
+            ctx.moveTo(xMid + 3.5, yMid - 3.5);
+            ctx.lineTo(xMid - 3.5, yMid + 3.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Depth-sort nodes (back to front)
+        const sorted = [...state.projected].sort((u, v) => u.y - v.y);
+
+        // Draw Nodes
+        for (const item of sorted) {
+          const { node, x, y, active } = item;
+          const isSel = node.id === state.selectedId;
+          const isHov = node.id === state.hoverId;
+          const col = groupColor(node.group, p);
+          const baseR = node.ring === 0 ? 7.5 : (active ? 5.2 : 3.4);
+          const r = isSel ? baseR + 2.2 : (isHov ? baseR + 1.4 : baseR);
+
+          ctx.save();
+          // Outer halo aura for active / selected nodes
+          if (isSel || isHov || node.ring === 0) {
+            ctx.beginPath();
+            ctx.arc(x, y, r + (isSel ? 6 : 4), 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = isSel ? 0.28 : 0.18;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.globalAlpha = active || isSel || isHov ? 0.95 : 0.28;
+          ctx.fill();
+
+          ctx.lineWidth = isSel ? 2 : 1.1;
+          ctx.strokeStyle = isSel ? p.fg : p.card;
+          ctx.globalAlpha = active || isSel || isHov ? 1 : 0.35;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw Crisp Labels (Active + Hovered + Selected; selected/hovered on top)
+        ctx.save();
+        ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'middle';
+        const labelQueue = sorted.filter(it => it.active || it.node.id === state.selectedId || it.node.id === state.hoverId);
+        labelQueue.sort((a, b) => {
+          const pa = a.node.id === state.selectedId ? 2 : (a.node.id === state.hoverId ? 1 : 0);
+          const pb = b.node.id === state.selectedId ? 2 : (b.node.id === state.hoverId ? 1 : 0);
+          return pa - pb;
+        });
+        for (const item of labelQueue) {
+          const { node, x, y } = item;
+          const isSel = node.id === state.selectedId;
+          const isHov = node.id === state.hoverId;
+
+          const label = node.short;
+          const onRight = x >= cx - 6;
+          const offsetX = node.ring === 0 ? 0 : (onRight ? 9 : -9);
+          const offsetY = node.ring === 0 ? -14 : (y > cy + ry * 0.72 ? 10 : -1);
+          const tw = ctx.measureText(label).width;
+          const padX = 3.5;
+          const bw = tw + padX * 2;
+          let bx = node.ring === 0 ? x - bw / 2 : (onRight ? x + offsetX - padX : x + offsetX - tw - padX);
+          let by = y + offsetY - 7;
+          bx = Math.max(4, Math.min(w - bw - 4, bx));
+          by = Math.max(16, Math.min(h - 18, by));
+
+          ctx.fillStyle = p.card;
+          ctx.globalAlpha = isSel || isHov ? 0.96 : 0.78;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx, by, bw, 14, 3);
+          else ctx.rect(bx, by, bw, 14);
+          ctx.fill();
+
+          if (isSel || isHov) {
+            ctx.strokeStyle = groupColor(node.group, p);
+            ctx.lineWidth = isSel ? 1.2 : 0.9;
+            ctx.globalAlpha = 0.95;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = node.group === 'excluded' ? p.err : p.fg;
+          ctx.globalAlpha = 1;
+          ctx.textAlign = 'left';
+          ctx.fillText(label, bx + padX, by + 7);
+        }
+        ctx.restore();
+      }
+
+      function renderInspector() {
+        const n = nodeById[state.selectedId] || NODES[0];
+        const p = getPalette();
+        document.getElementById('inspName').textContent = n.name;
+        document.getElementById('inspDates').textContent = `(${n.dates})`;
+        document.getElementById('inspOrtho').textContent = n.ortho;
+        document.getElementById('inspBranch').textContent = n.branch;
+
+        const st = document.getElementById('inspStatus');
+        st.textContent = n.status;
+        const map = { ok: p.ok, warn: p.warn, err: p.err, info: p.c4 };
+        const col = map[n.statusKind] || p.primary;
+        st.style.color = col;
+        st.style.border = `1px solid ${col}`;
+        st.style.backgroundColor = 'transparent';
+
+        document.getElementById('inspText').textContent = n.text;
+      }
+
+      function renderModeButtons() {
+        const p = getPalette();
+        document.querySelectorAll('#modeBar button').forEach(btn => {
+          const on = btn.dataset.mode === state.mode;
+          btn.style.backgroundColor = on ? p.primary : 'transparent';
+          btn.style.color = on ? p.primaryFg : p.muted;
+          btn.style.borderColor = on ? p.primary : p.border;
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+
+      function hitTest(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        let best = null;
+        let bestDist = 18;
+        for (const item of state.projected) {
+          const d = Math.hypot(item.x - x, item.y - y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = item.node.id;
+          }
+        }
+        return best;
+      }
+
+      // Event wiring
+      document.getElementById('modeBar').addEventListener('click', ev => {
+        const btn = ev.target.closest('button[data-mode]');
+        if (!btn) return;
+        state.mode = btn.dataset.mode;
+        state.selectedId = MODE_DEFAULTS[state.mode] || 'core_root';
+        renderModeButtons();
+        renderInspector();
+        draw();
+      });
+
+      const tiltSlider = document.getElementById('tiltSlider');
+      const tiltVal = document.getElementById('tiltVal');
+      tiltSlider.addEventListener('input', () => {
+        state.tiltDeg = Number(tiltSlider.value);
+        tiltVal.textContent = `${state.tiltDeg}°`;
+        draw();
+      });
+
+      const spinBtn = document.getElementById('spinBtn');
+      let rafId = null;
+      function tick() {
+        if (!state.orbiting) return;
+        state.rotDeg = (state.rotDeg + 0.25) % 360;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      }
+      spinBtn.addEventListener('click', () => {
+        state.orbiting = !state.orbiting;
+        spinBtn.textContent = state.orbiting ? 'Pause' : 'Orbit';
+        if (state.orbiting) tick();
+        else if (rafId) cancelAnimationFrame(rafId);
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.orbiting = false;
+        spinBtn.textContent = 'Orbit';
+        if (rafId) cancelAnimationFrame(rafId);
+        state.tiltDeg = 28;
+        state.rotDeg = 0;
+        tiltSlider.value = '28';
+        tiltVal.textContent = '28°';
+        draw();
+      });
+
+      canvas.addEventListener('pointerdown', ev => {
+        state.dragging = true;
+        state.lastX = ev.clientX;
+        state.lastY = ev.clientY;
+        state.moved = false;
+        canvas.setPointerCapture(ev.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', ev => {
+        if (state.dragging) {
+          const dx = ev.clientX - state.lastX;
+          const dy = ev.clientY - state.lastY;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) state.moved = true;
+          state.rotDeg = (state.rotDeg + dx * 0.45 + 360) % 360;
+          state.tiltDeg = Math.max(0, Math.min(54, Math.round(state.tiltDeg + dy * 0.22)));
+          tiltSlider.value = String(state.tiltDeg);
+          tiltVal.textContent = `${state.tiltDeg}°`;
+          state.lastX = ev.clientX;
+          state.lastY = ev.clientY;
+          draw();
+          return;
+        }
+        const hit = hitTest(ev.clientX, ev.clientY);
+        if (hit !== state.hoverId) {
+          state.hoverId = hit;
+          canvas.style.cursor = hit ? 'pointer' : 'grab';
+          draw();
+        }
+      });
+
+      canvas.addEventListener('pointerup', ev => {
+        const wasMoved = state.moved;
+        state.dragging = false;
+        if (!wasMoved) {
+          const hit = hitTest(ev.clientX, ev.clientY);
+          if (hit) {
+            state.selectedId = hit;
+            renderInspector();
+            draw();
+          }
+        }
+      });
+
+      window.addEventListener('resize', draw);
+      window.addEventListener('themechange', () => {
+        renderModeButtons();
+        renderInspector();
+        draw();
+      });
+
+      renderModeButtons();
+      renderInspector();
+      draw();
+    })();
+  </script>
+</body>
+</html>

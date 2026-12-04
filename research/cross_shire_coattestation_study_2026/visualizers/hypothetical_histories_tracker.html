@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hypothetical Histories & Evidence Tracker (1050–1993)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="portal-theme-vars">
+  :root, :root[data-theme="dark"] {
+    --background: #0a0f1a;
+    --foreground: #f3ede2;
+    --card: #111827;
+    --card-border: #293548;
+    --border: #293548;
+    --primary: #d4a34a;
+    --primary-foreground: #090d16;
+    --secondary: #1b2436;
+    --secondary-foreground: #e6dcc8;
+    --muted: #161f30;
+    --muted-foreground: #9aa7bc;
+    --code-foreground: #f3d285;
+    --link: #f3d285;
+    --chart-1: #38bdf8;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --chart-4: #fbbf24;
+    --chart-5: #fb923c;
+    --chart-6: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f1e6;
+    --foreground: #1b1712;
+    --card: #fffdf8;
+    --card-border: #d8ccb4;
+    --border: #d8ccb4;
+    --primary: #9a6618;
+    --primary-foreground: #fffdf8;
+    --secondary: #ede3cf;
+    --secondary-foreground: #2b2318;
+    --muted: #f0e8d8;
+    --muted-foreground: #5c5142;
+    --code-foreground: #7c4a0d;
+    --link: #9a6618;
+    --chart-1: #0369a1;
+    --chart-2: #047857;
+    --chart-3: #7e22ce;
+    --chart-4: #b45309;
+    --chart-5: #c2410c;
+    --chart-6: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  html, body {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+</style>
+<script id="portal-theme-sync">
+  (function () {
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    }
+    try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      const saved = localStorage.getItem('portal-theme');
+      applyTheme(urlTheme || saved || 'dark');
+    } catch (e) { applyTheme('dark'); }
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'PORTAL_THEME') {
+        applyTheme(ev.data.theme);
+      }
+    });
+  })();
+</script>
+
+  <style>
+    .track-row { cursor: pointer; transition: opacity 0.16s ease; }
+    .milestone-pt { cursor: pointer; transition: transform 0.15s ease; }
+    .pill-btn { transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease; }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-2">
+
+    <!-- Top Track Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1" id="track-pills"></div>
+      <div class="flex items-center gap-2.5 text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--success)"></span>Verified</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--warning)"></span>Open Gap</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--error)"></span>Disproven</span>
+      </div>
+    </div>
+
+    <!-- Multi-Track Hypothetical Histories SVG Chart -->
+    <div class="w-full">
+      <svg id="tracks-svg" viewBox="0 0 920 246" class="w-full h-auto block" role="img" aria-label="Hypothetical Histories Comparison Chart 1050 to 1993">
+        <!-- Epoch Column Headers -->
+        <g id="grid-layer"></g>
+        <!-- Track Swimlanes -->
+        <g id="tracks-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Bottom Interactive Forensic Inspector + Remaining Tests -->
+    <div class="pt-2 border-t border-[var(--card-border)] grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+      <div class="md:col-span-2 space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="ins-badge" class="px-1.5 py-0.5 rounded font-semibold border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Leading Model</span>
+          <strong id="ins-title" class="text-[var(--foreground)]"></strong>
+        </div>
+        <p id="ins-body" class="text-[var(--muted-foreground)] leading-snug"></p>
+        <div id="ins-cite" class="font-mono text-xs text-[var(--code-foreground)] truncate"></div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-2 space-y-1">
+        <div class="font-bold text-[var(--foreground)] flex items-center justify-between">
+          <span>Decisive Open Tests</span>
+          <span class="font-mono text-[var(--warning)]">4 Gates Left</span>
+        </div>
+        <ul class="space-y-0.5 text-[var(--muted-foreground)] leading-tight">
+          <li><strong class="text-[var(--foreground)]">1.</strong> <code>JUST 1/174</code> (1238 Devon Eyre) &amp; Chedzoy Mandeville→Pirou</li>
+          <li><strong class="text-[var(--foreground)]">2.</strong> <code>TNA DL 25/200–201</code> (Chedzoy deeds &amp; seal)</li>
+          <li><strong class="text-[var(--foreground)]">3.</strong> <code>TNA E 164/19</code> (Torre fo. 96 &amp; Bradworthy)</li>
+          <li><strong class="text-[var(--foreground)]">4.</strong> Archival bridge: <code>1641</code> London/Exeter → <code>1653</code> St. Mary's Co., MD &amp; <code>1758</code> MD → <code>1802</code> TN</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const COLS = [
+      { id: 'c0', x: 204, label: '1050–1135', sub: 'Mortain / Hen I' },
+      { id: 'c1', x: 318, label: '1135–1199', sub: 'Silence → Osbert' },
+      { id: 'c2', x: 432, label: '1199–1212', sub: '1204 & Probus' },
+      { id: 'c3', x: 546, label: '1212–1355', sub: '5-Barony Peak' },
+      { id: 'c4', x: 660, label: '1355–1641', sub: 'Chagford→Exeter' },
+      { id: 'c5', x: 766, label: '1653–1993', sub: 'MD → TN → IL' }
+    ];
+
+    const TRACKS = [
+      {
+        id: 'tA', short: 'Track A: Mortain Cadet', status: 'LEADING', statusColor: 'var(--success)',
+        label: 'A. Pre-1158 Mortain Cadet', sub: 'Cotentin + Helion/Willa Fusion',
+        badge: 'Leading Working Model',
+        summary: 'A younger Cotentin knight of the La Haye / Pirou / Mortain affinity is seated at Gidleigh under Count Robert or Count Stephen of Mortain (1086–1135), marries locally (Helion/Willa), uses de Giddelega → Probus/le Pruz, and anchors the 5-barony Common Command across Devon and Somerset.',
+        cite: '1056–98 Lessay (CDF 919) · 1113–31 Savigny/Pomeroy (CDF 792, 1455; RRAN II:1339, 1391, 1584, 1693) · H1b Totnes–Fougères–Vieuxpont · 1172 Red Book II:635 · 1234 Avenel · 1653 MSA Liber 1 f. 46',
+        nodes: [
+          { col: 0, state: 'ok',   tag: 'Mortain/Pirou', detail: 'Turstin Haldup (1398 Arrêt & 4 ducal desiderata: Boxgrove consanguineo eius, Eudo genus regum, RRAN II:1441, RADN 167; absent from GND) → Ranulf (Mortain steward) → William de Pirou (Orderic 1120 White Ship discrepancy vs. 1122–23 charters) + 4 ocularly audited 1122–31 royal co-attestations (RRAN II:1339, 1391, 1584, 1693).', cite: 'CDF 919, 921; RADN 167; RRAN II:1243, 1339, 1391, 1441; Red Book II:635' },
+          { col: 1, state: 'gap',  tag: '1113–58 Gap',   detail: 'OPEN BRIDGE 1: Zero surviving 1113–58 charter names a Pirou/La Haye cadet at Gidleigh; local tenantry emerges as Sim̃ de Gedelega (1158–59) → Osbertus de Giddelega (1183–86, beside Herueus de Helyon) & Osbert Probi de Credia.', cite: 'PR 5 Hen II p. 42; PR 30–32 Hen II pp. 77, 159; Risdon p. 136' },
+          { col: 2, state: 'ok',   tag: 'Probus 1210–12',detail: 'Walterus Probus (1210–12, Red Book II:559, 72s.) → Willelmus Probus de Giddelegh (1212, BoF I:98, "ancestors held since the Conquest"). No 1204 surname mutation needed.', cite: 'Red Book II:559; Book of Fees I:98' },
+          { col: 3, state: 'ok',   tag: '5-Barony Hub',  detail: 'Sir William I–III hold Gidleigh (Mortain), Lustleigh/Westraddon (Marshwood), Holbeton (Mohun), Throwleigh (Plympton), Dunneworth\' & Gatcombe (Berry Pomeroy); 1234 Avenel pairing & 1355 Pomeray co-debt.', cite: 'CR II:576, IV:153; BoF II:791, 793; CIPM I, IV, V; CCR X:199' },
+          { col: 4, state: 'ok',   tag: 'Chagford→Exon', detail: 'Unbroken Chagford / Waye Barton patriline (14a → 16 → 17 → 18 → 18a → 19 → 20 Laurence → 26 Mayor Richard Prouze Sr. d. 1607 → Tower Hill 1641).', cite: 'CPR II:505; CP 40/717; PROB 11/110/359; HMC Exeter L.389' },
+          { col: 5, state: 'gap',  tag: '1653 MD Bridge', detail: 'OPEN BRIDGE 2 & 3: Transatlantic (1641→1653 St. Mary\'s Co., MD) & MD→TN (1758→1802) archival bridges remain dashed pending primary shipping & probate links.', cite: '1653 MSA Liber 1 f. 46; 1758 MSA S538-45; NARA RG 94' }
+        ],
+        segs: ['gap','ok','ok','ok','gap']
+      },
+      {
+        id: 'tB', short: 'Track B: Local Devon', status: 'VIABLE ALT', statusColor: 'var(--warning)',
+        label: 'B. Pure Local Devon Line', sub: 'Parchment-Strict (No Cotentin Link)',
+        badge: 'Viable Parchment Alternative',
+        summary: 'Takes the 1212 jury ("held since the Conquest") strictly locally: Godwinus presbiter (1086) or an unrelated Devon Mortain knight → Sim̃ → Osbertus → Walterus/Willelmus Probus (adopting French nickname le Pruz locally), expanding via Widworthy, Ferrers, Reigny, & Helion marriages.',
+        cite: 'Exon 15,7 · PR 5–32 Hen II · BoF I:98 · JUST 1/1295 · Zero cross-surname estate transfers (~25 manors)',
+        nodes: [
+          { col: 0, state: 'ok',   tag: '1086 Godwinus', detail: 'Exon Domesday (Devon 15,7): Godwinus presbiter held Gidleigh T.R.E. and still held it in 1086 of Count Robert of Mortain (or succeeded shortly after by an unrelated local Mortain tenant).', cite: 'Exon Domesday Devon 15,7 (Ghiderleia)' },
+          { col: 1, state: 'ok',   tag: 'Sim̃→Osbertus', detail: 'Local Devon naming pool (Sim̃, Osbert, Amiot, Michael, Walter — none of which occur in Cotentin de Pirou 1096–1226) runs continuously on Gidleigh Pipe Rolls 1158–86.', cite: 'PR 5 Hen II p. 42; PR 30–32 Hen II pp. 77, 159' },
+          { col: 2, state: 'ok',   tag: 'Epithet Probus',detail: 'Local de Giddelega tenants adopt standard Anglo-Norman chivalric nickname le Pruz / Latin Probus ("the valiant/worthy") between 1186 and 1210; zero link to Chedzoy de Pirou.', cite: 'Red Book II:559; Book of Fees I:98; 1194 RCR I:108' },
+          { col: 3, state: 'ok',   tag: 'Devon Marriages',detail: 'Every post-1242 expansion is a documented local marriage or purchase: Throwleigh (50m., 1254), Lustleigh/Widworthy (Alice de Widworthy), Aisholt (Reigny), Gatcombe (Helion).', cite: 'Devon FoF I:475, 506, 554; JUST 1/1295; CIPM II, IV' },
+          { col: 4, state: 'ok',   tag: 'Chagford→Exon', detail: 'Identical verified Devon patriline from Chagford / Waye Barton through Exeter Mayors and London Vintry.', cite: 'DCNQ IX:112–115; PROB 11/110/359, 11/213/108' },
+          { col: 5, state: 'gap',  tag: '1653→1802 Gaps',detail: 'OPEN ARCHIVAL BRIDGES: Leaves the 1641→1653 transatlantic crossing and 1758 MD→1802 TN migration as dashed bridges while leaving the 5-barony Mortain/Pomeroy/Avenel overlap as structural coincidence.', cite: '1653 MSA Liber 1 f. 46; 1758 MSA S538-45' }
+        ],
+        segs: ['ok','ok','ok','ok','gap']
+      },
+      {
+        id: 'tC', short: 'Track C: Post-1204 Shift', status: 'DISPROVEN', statusColor: 'var(--error)',
+        label: 'C. Post-1204 Chedzoy Shift', sub: 'Old 1207 Braughing / Tracy Theory',
+        badge: 'Disproven by Ocular Scans',
+        summary: 'The older hypothesis that Chedzoy\'s Richard de Pirou flipped surnames to "Ricardum le Pruz" in 1207 after losing Normandy (linked via 1166 Tracy Devon & 1261 Lustleigh) is REFUTED by six ocular primary-source checks.',
+        cite: 'Disproven: Red Book I:254–255 · DEEDS #05420293 · Essex FoF I:51, 55 · CCR IV:126 · Reg. Stapeldon p. 454',
+        nodes: [
+          { col: 0, state: 'ok',   tag: 'Pirou / Chedzoy',detail: 'Real Norman/Somerset branch: Alfred (1140s) → Alexander → William de Pirou of Chedzoy (1194–95).', cite: 'VCH Som. VI:246–247; Athelney No. 33; PR 6–7 Ric I' },
+          { col: 1, state: 'bad',  tag: '✕ 1166 Tracy',   detail: 'DISPROVEN: "Piro, j militem" is NOT in Tracy\'s 1166 Devon Carta (Red Book I:254–255)—it was spliced from Essex (p. 350) & Norfolk (p. 396). Meanwhile Amiot le Proz (1194) & Osberto Probo already existed in Devon.', cite: 'Red Book I:254–255 (0 Piro); RCR I:108 (1194)' },
+          { col: 2, state: 'bad',  tag: '✕ 1207 Herts',   detail: 'DISPROVEN: 1207 Ricardum le Pruz (DEEDS #05420293) was strictly Prior Peter\'s court attorney (0 land title); Richard de Piro (1218) & William de Pyro (1220) kept de Piro in Essex, and Chedzoy went to Montagu.', cite: 'DEEDS #05420293; Essex FoF I:51, 55; VCH Som. VI:246' },
+          { col: 3, state: 'bad',  tag: '✕ 1261 Tracy',   detail: 'DISPROVEN: No 1261 Lustleigh fine vs. Henry de Tracy exists (Devon FoF I Index p. 432). Meanwhile Willelmus de Pyro (1238), Gilbertus Piro (1298), & Robertus de Piro (c. 1308–10, Barnstaple) kept de Piro in the SW!', cite: 'Devon FoF I:432; CCR IV:126; Reg. Stapeldon p. 454' },
+          { col: 4, state: 'bad',  tag: 'French Pirou',   detail: 'Continental Pirou (Guillaume 1200–04, Tracy-Bocage) stayed French down to Luce de Pirou (m. Robert II de la Haye, 1319) — never became English le Prouz.', cite: 'MRSN II:529, ccxxxviii; Red Book II:628 fn. 11' },
+          { col: 5, state: 'bad',  tag: 'Closed',         detail: 'Hypothesis formally retired in November 2026 across all project histories and visualizers.', cite: 'Retired across Master Chart & Explorer' }
+        ],
+        segs: ['bad','bad','bad','bad','bad']
+      },
+      {
+        id: 'tD', short: 'Track D: Refuted Side-Lines', status: 'REFUTED', statusColor: 'var(--error)',
+        label: 'D. Pomeroy Marr. / Préaux', sub: 'Also Michael of Daccombe (1189–1239)',
+        badge: 'Refuted / Separated Side-Lines',
+        summary: 'Groups three attractive side-hypotheses tested and eliminated as direct Gidleigh ancestors: (1) a 1122 Pirou × Pomeroy marriage; (2) Upper Norman Sir Osbert de Préaux (de Pratellis); and (3) Michael of Daccombe/Coffinswell.',
+        cite: 'Red Book I:260–261 · CDF 1455–1456 · MRSN II:ccxxxi · Devon FoF I:360 · Book of Fees II:768, 781',
+        nodes: [
+          { col: 0, state: 'ok',   tag: '1122–54 Co-Att.',detail: '4 ocularly verified 1122–31 royal co-attestations (RRAN II:1339, 1391, 1584, 1693; II:1422 & III:325 removed, III:326 flagged as forgery caution) + 1125 Buzun (CDF 1455), while H1b (Totnes–Nonant / Fougères / Vieuxpont 5-bridge network) outperforms H1 on 1113–66 parchment; all are royal/baronial court charters—ZERO marriage settlements or Berry Pomeroy grants to Pirou.', cite: 'RRAN II:1339, 1391, 1584, 1693; CDF 1455 (RRAN II:1422 & III:325 removed)' },
+          { col: 1, state: 'bad',  tag: '✕ 1166 Pomeroy', detail: 'REFUTED: 1166 Carta Henrici de Pomereia (Red Book I:260–261) has 0 Pirou & 0 Probus; all 1086–1242 Pomeroy marriages are verified (Emma, Vitrei, Vere, Vernon, Valletort); Préaux\'s 6 sons had 0 Gidleigh/Colyton tenure.', cite: 'Red Book I:260–261; CDF 1455–1456; DNQ IV:229' },
+          { col: 2, state: 'ok',   tag: 'Michael 1189–99',detail: 'Torre Cartulary fo. 96 settles Daccombe & Coffinswell (Tavistock/Speke fee) on Michael & his heirs (father unnamed), while Osbert keeps Probus at Creedy/Gidleigh.', cite: 'Pole pp. 235–236; Reichel TDA 27:180' },
+          { col: 3, state: 'bad',  tag: '✕ 1239 Daccombe',detail: 'CLOSED: By 25 June 1239 (Devon FoF I No. 360), Jordan de Daccumbe & son Thomas sold Daccombe & Coffinswell to Torre Abbey & Hugh Coffyn — 0 Probus/Prouz ever held them again; Gatecoumbe came via Helion marriage.', cite: 'Devon FoF I:360; BoF II:768, 781; FA I:317; CIPM IV #296' },
+          { col: 4, state: 'bad',  tag: 'Dorset / Coffyn',detail: 'Daccombe line moved to Dorset (Pole p. 272); Coffinswell passed via Coffin → Scobhull → Prideaux; Préaux stayed in Oxon./Normandy.', cite: 'Pole pp. 271–272; Oliver pp. 184–186' },
+          { col: 5, state: 'bad',  tag: 'Separated',      detail: 'Cleanly isolated in Branch 5d & Branch 6 of the Master Branch-Separation Directory.', cite: 'Master Chart Branch 5d & Branch 6' }
+        ],
+        segs: ['bad','bad','bad','bad','bad']
+      }
+    ];
+
+    let activeTrack = 'all';
+    let selectedInfo = {
+      badge: TRACKS[0].badge,
+      title: TRACKS[0].label + ' — ' + TRACKS[0].sub,
+      body: TRACKS[0].summary,
+      cite: TRACKS[0].cite
+    };
+
+    function stateColor(s) {
+      if (s === 'ok') return 'var(--success)';
+      if (s === 'gap') return 'var(--warning)';
+      return 'var(--error)';
+    }
+
+    function updateInspector(info) {
+      document.getElementById('ins-badge').textContent = info.badge;
+      document.getElementById('ins-title').textContent = info.title;
+      document.getElementById('ins-body').textContent = info.body;
+      document.getElementById('ins-cite').textContent = info.cite;
+    }
+
+    function renderPills() {
+      const container = document.getElementById('track-pills');
+      container.innerHTML = '';
+      const options = [{ id: 'all', label: 'Compare All 4 Tracks' }, ...TRACKS.map(t => ({ id: t.id, label: t.short }))];
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        const active = opt.id === activeTrack;
+        btn.className = 'pill-btn px-2 py-0.5 rounded border text-xs font-medium ' + (
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        );
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          activeTrack = opt.id;
+          const t = TRACKS.find(x => x.id === opt.id) || TRACKS[0];
+          selectedInfo = { badge: t.badge, title: t.label + ' — ' + t.sub, body: t.summary, cite: t.cite };
+          render();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSVG() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const gridG = document.getElementById('grid-layer');
+      const tracksG = document.getElementById('tracks-layer');
+      gridG.innerHTML = '';
+      tracksG.innerHTML = '';
+
+      // Column headers & vertical guides
+      COLS.forEach(c => {
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', c.x); line.setAttribute('y1', 26);
+        line.setAttribute('x2', c.x); line.setAttribute('y2', 240);
+        line.setAttribute('stroke', 'var(--card-border)');
+        line.setAttribute('stroke-dasharray', '2 3');
+        line.setAttribute('stroke-width', '1');
+        gridG.appendChild(line);
+
+        const t1 = document.createElementNS(ns, 'text');
+        t1.setAttribute('x', c.x); t1.setAttribute('y', 11);
+        t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('font-size', '10.5'); t1.setAttribute('font-weight', '700');
+        t1.setAttribute('fill', 'var(--foreground)');
+        t1.textContent = c.label;
+        gridG.appendChild(t1);
+
+        const t2 = document.createElementNS(ns, 'text');
+        t2.setAttribute('x', c.x); t2.setAttribute('y', 22);
+        t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('font-size', '9');
+        t2.setAttribute('fill', 'var(--muted-foreground)');
+        t2.textContent = c.sub;
+        gridG.appendChild(t2);
+      });
+
+      // Right Verdict header
+      const vh = document.createElementNS(ns, 'text');
+      vh.setAttribute('x', 862); vh.setAttribute('y', 15);
+      vh.setAttribute('text-anchor', 'middle');
+      vh.setAttribute('font-size', '10'); vh.setAttribute('font-weight', '700');
+      vh.setAttribute('fill', 'var(--muted-foreground)');
+      vh.textContent = 'STATUS';
+      gridG.appendChild(vh);
+
+      // Draw 4 Swimlane Rows
+      TRACKS.forEach((tr, idx) => {
+        const y = 55 + idx * 50;
+        const dimmed = activeTrack !== 'all' && activeTrack !== tr.id;
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'track-row');
+        g.setAttribute('opacity', dimmed ? '0.22' : '1');
+
+        // Swimlane background pill
+        const bg = document.createElementNS(ns, 'rect');
+        bg.setAttribute('x', 4); bg.setAttribute('y', y - 22);
+        bg.setAttribute('width', 912); bg.setAttribute('height', 44);
+        bg.setAttribute('rx', '7');
+        bg.setAttribute('fill', 'var(--card)');
+        bg.setAttribute('fill-opacity', activeTrack === tr.id ? '0.85' : '0.45');
+        bg.setAttribute('stroke', activeTrack === tr.id ? tr.statusColor : 'var(--card-border)');
+        bg.setAttribute('stroke-width', activeTrack === tr.id ? '1.5' : '0.8');
+        bg.addEventListener('click', () => {
+          activeTrack = (activeTrack === tr.id) ? 'all' : tr.id;
+          selectedInfo = { badge: tr.badge, title: tr.label + ' — ' + tr.sub, body: tr.summary, cite: tr.cite };
+          render();
+        });
+        g.appendChild(bg);
+
+        // Left track title
+        const lt1 = document.createElementNS(ns, 'text');
+        lt1.setAttribute('x', 12); lt1.setAttribute('y', y - 4);
+        lt1.setAttribute('font-size', '10.5'); lt1.setAttribute('font-weight', '700');
+        lt1.setAttribute('fill', 'var(--foreground)');
+        lt1.textContent = tr.label;
+        g.appendChild(lt1);
+
+        const lt2 = document.createElementNS(ns, 'text');
+        lt2.setAttribute('x', 12); lt2.setAttribute('y', y + 10);
+        lt2.setAttribute('font-size', '8.8');
+        lt2.setAttribute('fill', 'var(--muted-foreground)');
+        lt2.textContent = tr.sub;
+        g.appendChild(lt2);
+
+        // Connecting segments between consecutive nodes
+        for (let i = 0; i < tr.nodes.length - 1; i++) {
+          const x1 = COLS[tr.nodes[i].col].x;
+          const x2 = COLS[tr.nodes[i + 1].col].x;
+          const segState = tr.segs[i];
+          const seg = document.createElementNS(ns, 'line');
+          seg.setAttribute('x1', x1 + 8); seg.setAttribute('y1', y - 3);
+          seg.setAttribute('x2', x2 - 8); seg.setAttribute('y2', y - 3);
+          seg.setAttribute('stroke', stateColor(segState));
+          seg.setAttribute('stroke-width', segState === 'ok' ? '2.4' : '1.8');
+          if (segState === 'gap') seg.setAttribute('stroke-dasharray', '4 3');
+          if (segState === 'bad') seg.setAttribute('stroke-dasharray', '2 3');
+          g.appendChild(seg);
+        }
+
+        // Milestone nodes
+        tr.nodes.forEach(nd => {
+          const cx = COLS[nd.col].x;
+          const ng = document.createElementNS(ns, 'g');
+          ng.setAttribute('class', 'milestone-pt');
+
+          const circ = document.createElementNS(ns, 'circle');
+          circ.setAttribute('cx', cx); circ.setAttribute('cy', y - 3);
+          circ.setAttribute('r', '7');
+          circ.setAttribute('fill', 'var(--card)');
+          circ.setAttribute('stroke', stateColor(nd.state));
+          circ.setAttribute('stroke-width', '2.2');
+          ng.appendChild(circ);
+
+          const sym = document.createElementNS(ns, 'text');
+          sym.setAttribute('x', cx); sym.setAttribute('y', y + 0.5);
+          sym.setAttribute('text-anchor', 'middle');
+          sym.setAttribute('font-size', '9'); sym.setAttribute('font-weight', '700');
+          sym.setAttribute('fill', stateColor(nd.state));
+          sym.textContent = nd.state === 'ok' ? '✓' : (nd.state === 'gap' ? '?' : '✕');
+          ng.appendChild(sym);
+
+          const lbl = document.createElementNS(ns, 'text');
+          lbl.setAttribute('x', cx); lbl.setAttribute('y', y + 15);
+          lbl.setAttribute('text-anchor', 'middle');
+          lbl.setAttribute('font-size', '8.8'); lbl.setAttribute('font-weight', '600');
+          lbl.setAttribute('fill', nd.state === 'bad' ? 'var(--error)' : 'var(--foreground)');
+          lbl.textContent = nd.tag;
+          ng.appendChild(lbl);
+
+          const showNode = (ev) => {
+            ev.stopPropagation();
+            selectedInfo = {
+              badge: tr.short + ' · ' + COLS[nd.col].label,
+              title: nd.tag + (nd.state === 'ok' ? ' (Primary Verified)' : nd.state === 'gap' ? ' (Open Documentary Gap)' : ' (Refuted / Closed)'),
+              body: nd.detail,
+              cite: nd.cite
+            };
+            updateInspector(selectedInfo);
+          };
+          ng.addEventListener('mouseenter', showNode);
+          ng.addEventListener('click', showNode);
+          g.appendChild(ng);
+        });
+
+        // Right Status Badge
+        const sb = document.createElementNS(ns, 'rect');
+        sb.setAttribute('x', 822); sb.setAttribute('y', y - 11);
+        sb.setAttribute('width', 84); sb.setAttribute('height', 20);
+        sb.setAttribute('rx', '4');
+        sb.setAttribute('fill', tr.statusColor);
+        sb.setAttribute('fill-opacity', '0.16');
+        sb.setAttribute('stroke', tr.statusColor);
+        sb.setAttribute('stroke-width', '1');
+        g.appendChild(sb);
+
+        const st = document.createElementNS(ns, 'text');
+        st.setAttribute('x', 864); st.setAttribute('y', y + 2);
+        st.setAttribute('text-anchor', 'middle');
+        st.setAttribute('font-size', '9'); st.setAttribute('font-weight', '700');
+        st.setAttribute('fill', tr.statusColor);
+        st.textContent = tr.status;
+        g.appendChild(st);
+
+        tracksG.appendChild(g);
+      });
+    }
+
+    function render() {
+      renderPills();
+      renderSVG();
+      updateInspector(selectedInfo);
+    }
+
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>

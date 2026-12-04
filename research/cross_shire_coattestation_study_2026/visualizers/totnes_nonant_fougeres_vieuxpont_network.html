@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { color: var(--foreground, #f1f5f9); background: transparent; }
+    .node-g { cursor: pointer; transition: opacity 160ms ease; }
+    .edge-path { transition: opacity 160ms ease, stroke-width 160ms ease; }
+    .path-btn {
+      transition: all 140ms ease;
+      background: var(--card, rgba(15, 23, 42, 0.85));
+      color: var(--foreground, #e2e8f0);
+      border-color: var(--border, rgba(148, 163, 184, 0.35));
+    }
+    .path-btn:hover { border-color: #f59e0b; }
+    .path-btn.active {
+      background: var(--primary, #f59e0b);
+      color: var(--primary-foreground, #090d16);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    body.portal-light {
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground,#f1f5f9)] antialiased p-2 m-0">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single Compact Filter Bar -->
+    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1.5 border-b border-[var(--card-border,rgba(148,163,184,0.22))] text-xs">
+      <span class="text-[var(--muted-foreground,#94a3b8)] font-medium mr-1 shrink-0">Trace Bridge:</span>
+      <button data-path="all" class="path-btn active px-2.5 py-1 rounded-full border shrink-0">All 5 Bridges</button>
+      <button data-path="fougeres" class="path-btn px-2.5 py-1 rounded-full border shrink-0">1. Fougères → St. John</button>
+      <button data-path="nonant" class="path-btn px-2.5 py-1 rounded-full border shrink-0">2. Nonant → La Haye</button>
+      <button data-path="buzun" class="path-btn px-2.5 py-1 rounded-full border shrink-0">3. Buzun &amp; Punchardun</button>
+      <button data-path="vieuxpont" class="path-btn px-2.5 py-1 rounded-full border shrink-0">4. Vieuxpont → Gidleigh</button>
+      <button data-path="lessay" class="path-btn px-2.5 py-1 rounded-full border shrink-0">5. Britavilla &amp; Suhard</button>
+    </div>
+
+    <!-- Interactive Primary-Source SVG Network -->
+    <div class="w-full overflow-x-auto">
+      <svg id="net-svg" viewBox="0 0 920 330" class="w-full min-w-[680px] h-auto block" role="img" aria-label="Totnes-Nonant, Fougeres, and Vieuxpont Network Diagram">
+        <defs>
+          <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+          </marker>
+          <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+          </marker>
+          <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" />
+          </marker>
+          <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+          </marker>
+        </defs>
+
+        <!-- Column Headers -->
+        <g font-size="12" font-weight="700" fill="var(--muted-foreground, #94a3b8)">
+          <text x="108" y="16" text-anchor="middle">1. COTENTIN &amp; MORTAIN</text>
+          <text x="355" y="16" text-anchor="middle">2. BRIDGE HOUSES (1–2 HOPS)</text>
+          <text x="605" y="16" text-anchor="middle">3. TOTNES–DARTINGTON</text>
+          <text x="822" y="16" text-anchor="middle">4. GIDLEIGH MORTAIN</text>
+        </g>
+
+        <!-- Subtle Column Dividers -->
+        <g stroke="var(--card-border, rgba(148,163,184,0.22))" stroke-dasharray="3 4" stroke-width="1">
+          <line x1="226" y1="24" x2="226" y2="322" />
+          <line x1="484" y1="24" x2="484" y2="322" />
+          <line x1="726" y1="24" x2="726" y2="322" />
+        </g>
+
+        <!-- Edges Layer -->
+        <g id="edges-layer" fill="none"></g>
+
+        <!-- Nodes Layer -->
+        <g id="nodes-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Live Primary Citation Strip -->
+    <div id="detail-strip" class="pt-1.5 border-t border-[var(--card-border,rgba(148,163,184,0.22))] flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs">
+      <div class="min-w-0">
+        <span id="det-tag" class="font-bold text-amber-500 mr-1.5">Overview (0 Direct Hops · 5 Verified 1–2 Hop Bridges):</span>
+        <span id="det-text" class="text-[var(--foreground,#f1f5f9)]">Click any node or bridge button above to inspect exact primary citations linking Cotentin Mortain (Robert de la Haye, Pirou, Pomeroy) to Totnes’s Ricardus probus (1133–1165) and Gidleigh (1158–1216).</span>
+      </div>
+      <span id="det-cite" class="font-mono text-[var(--muted-foreground,#94a3b8)] shrink-0">CDF · RRAN II · Red Book I–II · PRS 1 · Watkin I</span>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const NODES = [
+    // Col 1: Cotentin & Mortain Core
+    { id: 'lahaye',  x: 108, y: 66,  w: 192, h: 48, col: '#f59e0b', paths: ['fougeres','nonant','lessay'],
+      title: 'Robert de la Haye & Haldup', sub: 'Mortain Seneschal · Ducal Kinship',
+      cite: 'CDF 921–923, 849, 928, 1432; RADN 167; RRAN II:1441; Red Book II:632',
+      desc: 'Ranulf was Count Robert of Mortain’s seneschal; 1398 Parlement Arrêt & 4 desiderata (Boxgrove consanguineo eius, Eudo genus regum, RRAN II:1441, RADN 167; absent from GND) corroborate Turstin Haldup’s ducal marriage. Grandson Wm. de St. John married Henry de Fougères’s widow Olive (1174); Radulfus de Haia sat next to Guido de Nonant (1172).' },
+    { id: 'stephen', x: 108, y: 136, w: 192, h: 44, col: '#f59e0b', paths: ['fougeres','vieuxpont'],
+      title: 'Count Stephen of Mortain', sub: 'Lord of Mortain & Gidleigh (1113–35)',
+      cite: 'CDF 795; RRAN II:1243, 1356, 1588, 1676',
+      desc: 'Held Gidleigh after 1106 Tinchebrai; co-signed Virey with Henry de Fougères; charters attested by Robert de la Haye + son Richard and William de Pirou I.' },
+    { id: 'pirou',   x: 108, y: 204, w: 192, h: 44, col: '#38bdf8', paths: ['fougeres','nonant','buzun'],
+      title: 'William & Ralph de Pirou', sub: '1113 Savigny · 1123 Probus · Bruton',
+      cite: 'CDF 489, 792; RRAN II:1015, 1391; SRS 8',
+      desc: 'William de Pirou attested 1113 Savigny w/ Henry de Fougères & Bohun, and 1123 Exeter St. Probus w/ Guy de Nonant & Jocelyn de Pomeroy; Ralph de Pirou attested Bruton w/ Buzun & Punchardun.' },
+    { id: 'pomeroy', x: 108, y: 270, w: 192, h: 44, col: '#ef4444', paths: ['nonant','buzun'],
+      title: 'Jocelyn de Pomeroy', sub: '1123 Exeter · 1125 St. Mary du Val',
+      cite: 'RRAN II:1391; CDF 1455 (p. 536)',
+      desc: 'Co-attested 15 Apr. 1123 St. Probus charter with William de Pirou & Guy de Nonant; his c. 1125 Berry Pomeroy tithe charter (CDF 1455) was witnessed by Roberto Buzone.' },
+
+    // Col 2: Five Verified Bridge Houses
+    { id: 'fougeres', x: 355, y: 58,  w: 204, h: 44, col: '#f59e0b', paths: ['fougeres'],
+      title: 'Henry de Fougères', sub: '1113 Savigny · Widow m. St. John',
+      cite: 'CDF 792, 795, 849; Watkin I:38–39 (Deed XXII)',
+      desc: 'Attested 1113 Savigny w/ William de Pirou, co-signed w/ Count Stephen of Mortain, commemorated pro anima in Galmpton Deed XXII (#7 Ricardus probus), and his widow Olive married Robert de la Haye’s grandson Wm. de St. John.' },
+    { id: 'lessay',   x: 355, y: 118, w: 204, h: 44, col: '#f59e0b', paths: ['lessay'],
+      title: 'Britavilla & Suhard', sub: '1074 Haldub · 1187 Lessay · 1204 Plympton',
+      cite: 'CDF 928 (p. 331), 1432 (p. 529); Watkin I:32; TNA C 60/2 m. 8d',
+      desc: 'Radulfus Suhard attested 1074 right beside Eudo Haldub; Sylvester de Brittevilla attested 1187 Lessay for St. John; Wido de Britavilla (5 South Hams fees) & Osbertus f. Suhardus witnessed Deed V—and on 11 Dec. 1204 at Plympton Castle, Guido de Brettevill̃ (20m.) stood directly beside Adā Ꝑb⁹ [Adam Probus] (5m.) before Sheriffs Brewer & Montagu.' },
+    { id: 'nonant',   x: 355, y: 178, w: 204, h: 44, col: '#38bdf8', paths: ['nonant'],
+      title: 'Guy & Roger de Nonant', sub: 'Barons of Totnes + Bohun (#1)',
+      cite: 'RRAN II:1391; Red Book II:632; Watkin I:28, 32',
+      desc: 'Guy de Nonant (Guido de Totteneys) & Humphrey de Bohun (#1 Deed V) signed 1123 St. Probus w/ Pirou & Pomeroy; in 1172 Guido de Nonant sits directly next to Radulfus de Haia in Normandy.' },
+    { id: 'buzun',    x: 355, y: 238, w: 204, h: 44, col: '#ef4444', paths: ['buzun'],
+      title: 'Buzun & Punchardun', sub: '1125 Pomeroy · Bruton w/ Pirou',
+      cite: 'CDF 489, 1455; SRS 8 (Bruton 66/69/71); Watkin I:32, 38',
+      desc: 'Robertus Buzun attested for Jocelyn de Pomeroy (1125) and w/ Ralph de Pirou (Bruton), then stood 3 slots above #9 Richardus probo in Deed V; Hugo de Pontecarde (Punchardun) attested CDF 489 w/ Ralph de Pirou while Lucas issued Deed XXII.' },
+    { id: 'vieuxpont',x: 355, y: 298, w: 204, h: 42, col: '#a855f7', paths: ['vieuxpont'],
+      title: 'Robertus de Veteriponte', sub: '8 Totnes Fees (1166) → Sheriff (1210)',
+      cite: 'Red Book I:257–258; PRS 1:41–42; Rot. Chart. 144b, 185; SRS 11 Plea 382',
+      desc: 'Held 8 knight’s fees in 1166 Totnes Carta (2nd largest Totnes vassal); sat directly above Sim̃ de Gedelega on 5 Hen II (1158–59); grandson Robert de Vieuxpont was Devon Sheriff over Willelmus Probus (1210–16), stood on the 1225 roll with Brewer & Nicholaa de la Haie, and bequeathed Temple Wycombe to the Templars in 1227.' },
+
+    // Col 3: Totnes–Dartington (First Probus)
+    { id: 'probus1',  x: 605, y: 120, w: 200, h: 66, col: '#10b981', paths: ['fougeres','nonant','buzun','lessay','vieuxpont'],
+      title: 'Ricardus probus & Galterus', sub: 'Totnes V (1133) · Galmpton XXII (1140)\nDartington XXI (1162–65)',
+      cite: 'Watkin, Totnes Priory Vol. I, pp. 32, 38–39, 58–59',
+      desc: 'Earliest datable Devon Probus (#9 Richardus probo, #7 Ricardus probus & bro. #8 Galterus, #21 Ricardus probus). Zero direct Robert de la Haye hits, yet surrounded on all three deeds by 5 verified 1–2 hop Cotentin–Mortain bridge houses.' },
+    { id: 'martin',   x: 605, y: 226, w: 200, h: 48, col: '#38bdf8', paths: ['nonant','vieuxpont'],
+      title: 'Adelesia & Rob. fitz Martin', sub: 'Dartington Caput (Montacute No. 11)',
+      cite: 'Watkin I:58–59; SRS 8 Montacute No. 11; BoF I:98',
+      desc: 'Adelesia de Nonant (widow of Robert fitz Martin) issued Deed XXI at Dartington w/ Ricardus probus; Robert fitz Martin’s gift stands beside Robert de Pirou’s Cantoc on Montacute No. 11, and William fitz Martin sits right below Gidleigh in 1212.' },
+
+    // Col 4: Gidleigh Fee of Mortain
+    { id: 'sim_gid',  x: 822, y: 120, w: 168, h: 56, col: '#10b981', paths: ['vieuxpont','fougeres'],
+      title: 'Sim̃ de Gedelega', sub: '1158–59 · 12 Bizanciis\n72s. 1d. Mortain Farm',
+      cite: 'Pipe Roll 5 Hen II (PRS 1, pp. 41–42)',
+      desc: 'Paid 20s. for 12 Byzantine gold bezants directly between elder Rob de Viezponte (8 Totnes fees) and Rog de Nonant, as Gidleigh surged 14× from 5s. (1086) to 72s. 1d.' },
+    { id: 'wm_gid',   x: 822, y: 226, w: 168, h: 56, col: '#10b981', paths: ['vieuxpont','nonant'],
+      title: 'Walterus & Willelmus\nProbus de Giddelegh', sub: '1210–12 · Under Sheriff Vieuxpont',
+      cite: 'Red Book II:559; Book of Fees I:98 (1 July 1212)',
+      desc: 'Held Gidleigh for 72s. 1d. ("since the Conquest") entered directly above Dartington (William fitz Martin) under Devon High Sheriff Robert de Vieuxpont.' }
+  ];
+
+  const EDGES = [
+    // Bridge 1: Fougères -> St. John
+    { from:'lahaye',   to:'fougeres', path:'fougeres', col:'#f59e0b', dash:false, lbl:'widow m. St. John' },
+    { from:'stephen',  to:'fougeres', path:'fougeres', col:'#f59e0b', dash:false, lbl:'Virey co-sign' },
+    { from:'pirou',    to:'fougeres', path:'fougeres', col:'#38bdf8', dash:false, lbl:'1113 Savigny' },
+    { from:'fougeres', to:'probus1',  path:'fougeres', col:'#10b981', dash:false, lbl:'Deed XXII pro anima' },
+
+    // Bridge 2: Nonant -> La Haye
+    { from:'lahaye',   to:'nonant',   path:'nonant',   col:'#f59e0b', dash:false, lbl:'1172 p. 632 adj.' },
+    { from:'pirou',    to:'nonant',   path:'nonant',   col:'#38bdf8', dash:false, lbl:'1123 Probus' },
+    { from:'pomeroy',  to:'nonant',   path:'nonant',   col:'#ef4444', dash:false, lbl:'1123 Probus' },
+    { from:'nonant',   to:'probus1',  path:'nonant',   col:'#10b981', dash:false, lbl:'Deed V & XXI' },
+    { from:'nonant',   to:'martin',   path:'nonant',   col:'#38bdf8', dash:false, lbl:'Adelesia m. Martin' },
+
+    // Bridge 3: Buzun & Punchardun
+    { from:'pirou',    to:'buzun',    path:'buzun',    col:'#38bdf8', dash:false, lbl:'Bruton & CDF 489' },
+    { from:'pomeroy',  to:'buzun',    path:'buzun',    col:'#ef4444', dash:false, lbl:'1125 CDF 1455' },
+    { from:'buzun',    to:'probus1',  path:'buzun',    col:'#10b981', dash:false, lbl:'Deeds V & XXII' },
+
+    // Bridge 4: Vieuxpont -> Gidleigh
+    { from:'nonant',    to:'vieuxpont', path:'vieuxpont', col:'#a855f7', dash:false, lbl:'8 Totnes fees' },
+    { from:'vieuxpont', to:'sim_gid',   path:'vieuxpont', col:'#a855f7', dash:false, lbl:'1158 PRS 1:42' },
+    { from:'vieuxpont', to:'wm_gid',    path:'vieuxpont', col:'#a855f7', dash:false, lbl:'1210–16 Sheriff' },
+    { from:'probus1',   to:'sim_gid',   path:'vieuxpont', col:'#10b981', dash:true,  lbl:'1133→1158 seam' },
+    { from:'martin',    to:'wm_gid',    path:'nonant',    col:'#38bdf8', dash:true,  lbl:'1212 BoF I:98 adj.' },
+    { from:'sim_gid',   to:'wm_gid',    path:'vieuxpont', col:'#10b981', dash:true,  lbl:'72s. 1d. farm' },
+
+    // Bridge 5: Britavilla & Suhard
+    { from:'lahaye',   to:'lessay',   path:'lessay',   col:'#f59e0b', dash:false, lbl:'1074 & 1187 Lessay' },
+    { from:'lessay',   to:'probus1',  path:'lessay',   col:'#10b981', dash:false, lbl:'Deed V #3 & #17' }
+  ];
+
+  const PATH_SUMMARIES = {
+    all: {
+      tag: 'Overview (0 Direct Hops · 5 Verified 1–2 Hop Bridges):',
+      text: 'Ricardus probus (1133–1165) sat inside the Totnes–Dartington court, linked across 1–2 verified hops into Robert de la Haye’s Cotentin–Mortain web via Fougères, Nonant, Buzun/Punchardun, Vieuxpont, and Britavilla/Suhard.',
+      cite: 'CDF · RRAN II · Red Book I–II · PRS 1 · Watkin I'
+    },
+    fougeres: {
+      tag: 'Bridge 1 — Fougères → St. John (Tightest Marital & Mortain Link):',
+      text: 'Henry de Fougères attested 1113 Savigny w/ William de Pirou, co-signed w/ Count Stephen of Mortain, was commemorated in Galmpton Deed XXII (#7 Ricardus probus), and his widow Olive married Robert de la Haye’s grandson William de St. John.',
+      cite: 'CDF 792, 795, 849 · RRAN II:1015, 1676 · Watkin I:38–39'
+    },
+    nonant: {
+      tag: 'Bridge 2 — Nonant & Bohun (1123 St. Probus & 1172 Normandy):',
+      text: 'Guy de Nonant (Totnes) & Humphrey de Bohun (#1 Deed V) signed 15 Apr. 1123 St. Probus beside William de Pirou & Jocelyn de Pomeroy; in 1172 Guido de Nonant sits right beside Radulfus de Haia, while Adelesia’s Dartington sits right below Gidleigh in 1212.',
+      cite: 'RRAN II:1391 · Red Book II:632 · BoF I:98 · Montacute 11'
+    },
+    buzun: {
+      tag: 'Bridge 3 — Buzun & Punchardun (Direct Pomeroy & Pirou Co-Witnesses):',
+      text: 'Robertus Buzun attested for Jocelyn de Pomeroy (1125 CDF 1455) and w/ Ralph de Pirou (Bruton 66/69/71) before flanking #9 Richardus probo in Deed V; Hugo de Pontecarde (Punchardun) attested CDF 489 w/ Ralph de Pirou while Lucas issued Deed XXII.',
+      cite: 'CDF 489, 1455 · SRS 8 (Bruton 66/69/71) · Watkin I:32, 38'
+    },
+    vieuxpont: {
+      tag: 'Bridge 4 — Robertus de Veteriponte (8 Totnes Fees → Gidleigh):',
+      text: 'The 1166 Totnes Carta reveals Robertus de Veteriponte held 8 fees under Roger de Nonant—the exact elder Vieuxpont sitting directly above Sim̃ de Gedelega (1158–59, 12 Bizanciis), and grandfather of Devon Sheriff Robert de Vieuxpont (1210–16) over Gidleigh.',
+      cite: 'Red Book I:257–258 · PRS 1:41–42 · BoF I:98 · Rot. Chart. 185'
+    },
+    lessay: {
+      tag: 'Bridge 5 — Britavilla & Suhard (Lessay / Haldup Circle):',
+      text: 'Radulfus Suhard attested 1074 Bayeux directly next to Eudo Haldub (Robert de la Haye’s uncle), and Sylvester de Brittevilla attested 1187 Lessay/Boxgrove for Robert de la Haye’s St. John grandsons—mirroring #3 Wido de Britavilla & #17 Osbertus f. Suhardus on Deed V.',
+      cite: 'CDF 928 (pp. 331–332), 1432 (p. 529) · Watkin I:32'
+    }
+  };
+
+  const nodeMap = new Map(NODES.map(n => [n.id, n]));
+  const edgesLayer = document.getElementById('edges-layer');
+  const nodesLayer = document.getElementById('nodes-layer');
+  let activePath = 'all';
+
+  function markerFor(col) {
+    if (col === '#f59e0b') return 'url(#arr-gold)';
+    if (col === '#38bdf8') return 'url(#arr-blue)';
+    if (col === '#10b981') return 'url(#arr-green)';
+    if (col === '#a855f7') return 'url(#arr-purple)';
+    return 'url(#arr-red)';
+  }
+
+  function render() {
+    edgesLayer.innerHTML = '';
+    nodesLayer.innerHTML = '';
+
+    // Draw Edges
+    EDGES.forEach(e => {
+      const a = nodeMap.get(e.from), b = nodeMap.get(e.to);
+      const isLit = activePath === 'all' || e.path === activePath;
+      const x1 = a.x === b.x ? a.x : (a.x < b.x ? a.x + a.w * 0.5 : a.x - a.w * 0.5);
+      const y1 = a.x === b.x ? a.y + a.h * 0.5 : a.y;
+      const x2 = a.x === b.x ? b.x : (a.x < b.x ? b.x - b.w * 0.5 : b.x + b.w * 0.5);
+      const y2 = a.x === b.x ? b.y - b.h * 0.5 : b.y;
+      const cx = (x1 + x2) * 0.5;
+      const d = a.x === b.x
+        ? `M ${x1} ${y1} L ${x2} ${y2}`
+        : `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`;
+
+      const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pathEl.setAttribute('d', d);
+      pathEl.setAttribute('stroke', e.col);
+      pathEl.setAttribute('stroke-width', isLit ? (activePath === 'all' ? '1.8' : '2.6') : '1');
+      pathEl.setAttribute('opacity', isLit ? (activePath === 'all' ? '0.78' : '0.96') : '0.12');
+      if (e.dash) pathEl.setAttribute('stroke-dasharray', '5 4');
+      pathEl.setAttribute('marker-end', markerFor(e.col));
+      pathEl.setAttribute('class', 'edge-path');
+      edgesLayer.appendChild(pathEl);
+
+      // Show crisp edge labels when a specific bridge is isolated
+      if (activePath !== 'all' && isLit) {
+        const mx = (x1 + x2) * 0.5;
+        const my = (y1 + y2) * 0.5 - 5;
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', mx);
+        lbl.setAttribute('y', my);
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('font-size', '12');
+        lbl.setAttribute('font-weight', '600');
+        lbl.setAttribute('fill', e.col);
+        lbl.textContent = e.lbl;
+        edgesLayer.appendChild(lbl);
+      }
+    });
+
+    // Draw Nodes
+    NODES.forEach(n => {
+      const isLit = activePath === 'all' || n.paths.includes(activePath);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'node-g');
+      g.setAttribute('opacity', isLit ? '1' : '0.24');
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', n.x - n.w * 0.5);
+      rect.setAttribute('y', n.y - n.h * 0.5);
+      rect.setAttribute('width', n.w);
+      rect.setAttribute('height', n.h);
+      rect.setAttribute('rx', '8');
+      rect.setAttribute('fill', 'var(--card, #111827)');
+      rect.setAttribute('stroke', n.col);
+      rect.setAttribute('stroke-width', isLit && activePath !== 'all' ? '2.2' : '1.4');
+      g.appendChild(rect);
+
+      // Left color bar accent
+      const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bar.setAttribute('x', n.x - n.w * 0.5);
+      bar.setAttribute('y', n.y - n.h * 0.5);
+      bar.setAttribute('width', '5');
+      bar.setAttribute('height', n.h);
+      bar.setAttribute('rx', '2');
+      bar.setAttribute('fill', n.col);
+      g.appendChild(bar);
+
+      const titleLines = n.title.split('\n');
+      titleLines.forEach((line, i) => {
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', n.x + 2);
+        t.setAttribute('y', n.y - n.h * 0.5 + 16 + i * 14);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '12');
+        t.setAttribute('font-weight', '700');
+        t.setAttribute('fill', 'var(--foreground, #f1f5f9)');
+        t.textContent = line;
+        g.appendChild(t);
+      });
+
+      const subLines = n.sub.split('\n');
+      const subStart = n.y - n.h * 0.5 + 17 + titleLines.length * 14;
+      subLines.forEach((line, i) => {
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        s.setAttribute('x', n.x + 2);
+        s.setAttribute('y', subStart + i * 13);
+        s.setAttribute('text-anchor', 'middle');
+        s.setAttribute('font-size', '12');
+        s.setAttribute('fill', 'var(--muted-foreground, #94a3b8)');
+        s.textContent = line;
+        g.appendChild(s);
+      });
+
+      g.addEventListener('click', () => {
+        document.getElementById('det-tag').textContent = n.title.replace('\n', ' ') + ':';
+        document.getElementById('det-text').textContent = n.desc;
+        document.getElementById('det-cite').textContent = n.cite;
+      });
+      nodesLayer.appendChild(g);
+    });
+  }
+
+  function syncPortalTheme(theme) {
+    document.body.classList.toggle('portal-light', theme === 'light');
+  }
+  const initialTheme = new URLSearchParams(window.location.search).get('theme');
+  if (initialTheme) syncPortalTheme(initialTheme);
+  window.addEventListener('message', (ev) => {
+    if (ev.data && ev.data.type === 'PORTAL_THEME') syncPortalTheme(ev.data.theme);
+  });
+
+  document.querySelectorAll('.path-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.path-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activePath = btn.dataset.path;
+      const info = PATH_SUMMARIES[activePath];
+      document.getElementById('det-tag').textContent = info.tag;
+      document.getElementById('det-text').textContent = info.text;
+      document.getElementById('det-cite').textContent = info.cite;
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

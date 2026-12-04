@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-1212 Archival Bridge — Sims-Oriented 3D / VR Forensic Paternity Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #060b16; color: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #gl-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #gl-canvas:active { cursor: grabbing; }
+    .glass {
+      background: rgba(8, 14, 28, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .sim-chip {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      transition: all 140ms ease;
+      cursor: pointer;
+    }
+    .sim-chip:hover { border-color: #10b981; color: #6ee7b7; }
+    .sim-chip.active { background: #10b981; color: #052e16; border-color: transparent; font-weight: 800; }
+    .preset-btn {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      transition: all 140ms ease;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; }
+    .bar-fill { transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #vr-divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: rgba(16, 185, 129, 0.6); pointer-events: none; z-index: 15; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gl-canvas"></canvas>
+    <div id="vr-divider" class="hidden"></div>
+
+    <!-- Top Sims Neighborhood Header -->
+    <header class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      <div class="glass rounded-xl px-4 py-2 pointer-events-auto shadow-2xl max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-400">
+          <span>Sims-Oriented 3D / VR Forensic Paternity Lab</span>
+          <span class="text-slate-600">·</span>
+          <span>Open Pre-1212 Archival Bridge (1133–1256)</span>
+        </div>
+        <h1 class="text-sm md:text-base font-extrabold text-white">
+          Devon <code>Probus / de Gedelega</code> Pool — 7 Historical Estate Lots &amp; Primary-Source Paternity Deduction
+        </h1>
+      </div>
+
+      <div class="glass rounded-xl px-3 py-2 pointer-events-auto flex flex-wrap items-center gap-1.5 text-xs shadow-2xl">
+        <button id="btn-iso" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold">🏡 Sims Iso View</button>
+        <button id="btn-vr" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-semibold">🥽 VR Stereo</button>
+        <button id="btn-clear-beam" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300">✕ Clear Beam</button>
+      </div>
+    </header>
+
+    <!-- Left Panel: Selected Sim Life, Properties & Primary Sources -->
+    <aside class="absolute left-3 top-24 bottom-20 z-20 w-[330px] md:w-[360px] max-w-[90vw] glass rounded-2xl p-3.5 flex flex-col gap-3 shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-700/70 pb-2.5">
+        <div>
+          <div id="sim-tier-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider mb-1"></div>
+          <h2 id="sim-name" class="text-base font-extrabold leading-snug text-white"></h2>
+          <div id="sim-dates" class="text-xs font-mono text-amber-300"></div>
+        </div>
+        <div id="sim-plumbob-dot" class="w-4 h-4 rounded-sm rotate-45 mt-1 shrink-0 shadow-lg"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-1 text-xs">
+        <div class="rounded-xl p-2.5 bg-slate-900/70 border border-slate-700/70 space-y-1">
+          <div class="text-[10px] font-mono uppercase text-emerald-400 font-bold">Estate Lot &amp; Associated Properties</div>
+          <div id="sim-lot" class="font-bold text-white"></div>
+          <p id="sim-props" class="text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-xl p-2.5 bg-slate-900/70 border border-slate-700/70 space-y-1">
+          <div class="text-[10px] font-mono uppercase text-sky-400 font-bold">Spouse &amp; Known Kin Status</div>
+          <p id="sim-spouse" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[10px] font-mono uppercase text-amber-400 font-bold">Audited Primary Records</div>
+          <p id="sim-cites" class="font-mono text-[11px] text-amber-200/90 leading-relaxed"></p>
+          <p id="sim-notes" class="text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- Quick Actions to Pair This Sim -->
+        <div class="flex gap-1.5 pt-1">
+          <button id="btn-set-father" class="flex-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-[11px]">
+            Set as Candidate Father
+          </button>
+          <button id="btn-set-son" class="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 font-bold text-[11px]">
+            Set as Candidate Son
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Sim Roster Selector -->
+      <div class="pt-2 border-t border-slate-700/70">
+        <div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">Click Any 3D Sim or Jump Directly:</div>
+        <div id="sim-roster" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto custom-scroll"></div>
+      </div>
+    </aside>
+
+    <!-- Right Panel: 4-Factor Primary-Source Paternity Deduction Engine -->
+    <aside class="absolute right-3 top-24 bottom-20 z-20 w-[340px] md:w-[375px] max-w-[92vw] glass rounded-2xl p-3.5 flex flex-col gap-3 shadow-2xl overflow-hidden">
+      <div class="border-b border-slate-700/70 pb-2">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Primary-Source Paternity Deduction Engine</div>
+        <h2 class="text-sm font-extrabold text-white">Test Any Father → Son Pair Across the Pre-1212 Bridge</h2>
+      </div>
+
+      <!-- Pair Selectors -->
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <label class="text-[10px] font-mono uppercase text-amber-300 block mb-1">Candidate Father (Older)</label>
+          <select id="sel-father" class="w-full rounded-lg px-2 py-1.5 bg-slate-900 border border-slate-600 text-slate-100 text-[11px]"></select>
+        </div>
+        <div>
+          <label class="text-[10px] font-mono uppercase text-emerald-300 block mb-1">Candidate Son (Younger)</label>
+          <select id="sel-son" class="w-full rounded-lg px-2 py-1.5 bg-slate-900 border border-slate-600 text-slate-100 text-[11px]"></select>
+        </div>
+      </div>
+
+      <!-- One-Click Forensic Presets -->
+      <div class="space-y-1">
+        <div class="text-[10px] font-mono uppercase text-slate-400">One-Click Forensic Paternity Tests:</div>
+        <div id="preset-deck" class="flex flex-wrap gap-1 text-[10px]"></div>
+      </div>
+
+      <!-- Live 4-Factor Forensic Score Output -->
+      <div class="flex-1 overflow-y-auto custom-scroll space-y-2.5 pr-1 text-xs">
+        <div class="rounded-xl p-3 bg-slate-950/75 border border-amber-400/35 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="pat-verdict-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase"></span>
+            <span id="pat-score" class="text-xl font-extrabold font-mono text-emerald-400"></span>
+          </div>
+          <p id="pat-summary" class="text-slate-200 leading-relaxed"></p>
+
+          <!-- 4 Factor Bars -->
+          <div id="pat-factors" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <div class="rounded-xl p-2.5 bg-amber-500/10 border border-amber-400/30 text-[11px] space-y-1">
+          <div class="font-mono font-bold uppercase text-amber-300">Missing Charter Requirement (Anti-Fabrication Guardrail)</div>
+          <p id="pat-gap" class="text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Chronological Generation Scrubber -->
+    <footer class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+      <div class="glass rounded-xl px-4 py-2 pointer-events-auto flex flex-wrap items-center gap-3 shadow-2xl w-full max-w-3xl text-xs">
+        <button id="btn-play-era" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shrink-0">▶ Play Generations</button>
+        <span class="font-mono text-slate-400">1133</span>
+        <input id="year-slider" type="range" min="1133" max="1256" value="1256" step="1" class="flex-1 accent-emerald-400 cursor-pointer min-w-[140px]" />
+        <span id="year-label" class="font-mono font-bold text-emerald-400 w-16 text-right">≤ 1256</span>
+        <span class="hidden md:inline text-[11px] text-slate-400">Drag 360° · Scroll Zoom · Click any Sim</span>
+      </div>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. SEVEN 3D HISTORICAL ESTATE LOTS (SIMS NEIGHBORHOOD LAYOUT)
+  // =========================================================================
+  const LOTS = [
+    { id: 'totnes',        name: 'Totnes Priory & Galmpton',     x: -14, z:  10, col: '#38bdf8', roof: '#1e3a8a', style: 'priory',  desc: 'Honour of Totnes (Nonant) & Galmpton Chapel (Punchardun / Fougères). Earliest Devon Probus entries (1133–65).' },
+    { id: 'gidleigh',      name: 'Gidleigh (72s. 1d. Mortain)',  x:   0, z:   0, col: '#10b981', roof: '#065f46', style: 'manor',   desc: 'Central hereditary anchor: Count Robert of Mortain 5s. (1086) -> 72s. 1d. royal farm from 2 Hen II (1155–56) through 1212 a conquestu.' },
+    { id: 'creedy',        name: 'Creedy / Upton Helions',       x:  13, z:   5, col: '#f59e0b', roof: '#92400e', style: 'manor',   desc: '1086 Berry Pomeroy / Helion complex (Exon f. 340b): Osbert Probi de Credia (1190s) & collateral Richard le Prous m. Margaret de Helion (ante 1241).' },
+    { id: 'torre',         name: 'Torre Abbey (Daccombe/Wille)', x:  -9, z:  -9, col: '#a855f7', roof: '#581c87', style: 'abbey',   desc: 'Founded 1196 by Baron William Brewer (TNA E 164/19): preserves both Osberto Probo / Michael / Crusader Will̃s (fo. 96) & Leticia de Pirro (fo. 64b–65).' },
+    { id: 'plympton',      name: 'Plympton & Devon Eyre Lot',    x: -17, z:  -2, col: '#38bdf8', roof: '#075985', style: 'hall',    desc: 'Devon judicial & shire orbit: Amiot le Proz (c. 1180–1200) & Adam Probus (Adā Pb’, 1204 Fine Roll C 60/2 m. 8d, co-surety Guido de Brettevill).' },
+    { id: 'chedzoy',       name: 'Chedzoy (de Pirou Control)',   x:  15, z: -10, col: '#f97316', roof: '#9a3412', style: 'castle',  desc: 'Somerset de Pirou control lot: William de Pirou (DE·PIROV) & Richard de Pyro (DEPIROIO) convey Chedzoy to Brewer (TNA DL 25/199–202). Separate fee & seal.' },
+    { id: 'somerset_coll', name: 'Somerset Collateral (1255–56)',x:   4, z: -13, col: '#38bdf8', roof: '#1e40af', style: 'hall',    desc: 'Somerset Feet of Fines I:171 (1255–56): Walter le Pruz & wife Alice—preserving the Walterus Leitname.' }
+  ];
+  const lotMap = new Map(LOTS.map(l => [l.id, l]));
+
+  // =========================================================================
+  // 2. SEVENTEEN PRIMARY-AUDITED SIMS CHARACTERS (OPEN PRE-1212 BRIDGE)
+  // =========================================================================
+  const SIMS = [
+    {
+      id: '6a', short: '6a. Ricardus probus', name: '6a. Ricardus probus (Richardus probo)',
+      lot: 'totnes', dx: -1.4, dz: 1.4, yearMin: 1133, yearMax: 1165, gen: 1,
+      tier: 'PROVEN BROTHER OF 6b', plumbob: '#10b981', tunic: '#0284c7',
+      spouse: 'Unrecorded in surviving primary rolls (ignota). Proven brother of 6b. Galterus (Deed XXII: "#7 Ricardus probus, #8 Galterus frater eius").',
+      props: 'Witnessed Totnes Priory Deed V (1133–38), Galmpton Chapel Deed XXII (c. 1140), and Dartington Deed XXI (1162–65) under Nonant, Punchardun, & Adelesia de Nonant.',
+      cites: 'Watkin, Totnes Priory Vol. I, pp. 32, 38–39, 58–59',
+      notes: 'Earliest datable Devon bearer of Probus. Surrounded by 5 Cotentin–Mortain bridge houses (Bohun #1, Britavilla #3, Buzun #6, Suhard #17, Fougères pro anima).',
+      leitname: 'Ricardus', overlords: ['Nonant', 'Mortain', 'Pomeroy', 'Vieuxpont']
+    },
+    {
+      id: '6b', short: '6b. Galterus', name: '6b. Galterus (brother of Ricardus probus)',
+      lot: 'totnes', dx: 1.4, dz: 1.4, yearMin: 1140, yearMax: 1155, gen: 1,
+      tier: 'PROVEN BROTHER OF 6a', plumbob: '#10b981', tunic: '#0369a1',
+      spouse: 'Unrecorded (ignota). Explicitly styled brother of #7 Ricardus probus in Galmpton Deed XXII (c. 1140).',
+      props: 'Galmpton (Galmatum, beside Berry Pomeroy & Churston) — chapel grant to Lucas de Punchardun pro anima Henry de Fougères.',
+      cites: 'Watkin, Totnes Priory Vol. I, pp. 38–39 (Deed XXII, slot #8)',
+      notes: 'First appearance of the Galterus / Walterus Leitname in Devon Probus — echoed 70 years later by 12. Walterus Probus at Gidleigh (1210–12).',
+      leitname: 'Walterus', overlords: ['Nonant', 'Punchardun', 'Fougères']
+    },
+    {
+      id: '9a', short: '9a. Sim̃ de Gedelega', name: '9a. Sim̃ de Gedelega',
+      lot: 'gidleigh', dx: -2.4, dz: 2.0, yearMin: 1158, yearMax: 1159, gen: 2,
+      tier: 'GIDLEIGH CORE (1158)', plumbob: '#f59e0b', tunic: '#059669',
+      spouse: 'Unrecorded in surviving primary rolls (ignota).',
+      props: 'Gidleigh (72s. 1d. Mortain royal farm from 2 Hen II, 1155–56); paid 20s. for 12 Byzantine gold bezants (sole national bezant entry on 5 Hen II).',
+      cites: 'Pipe Roll 5 Hen II (PRS 1, pp. 41–42); Reichel TDA 44:349–350',
+      notes: 'Entered directly between elder Rob de Viezponte (8 Totnes fees) and Rog de Nonant — forming the exact Pipe Roll seam from Totnes to Gidleigh.',
+      leitname: 'Simon', overlords: ['Mortain', 'Vieuxpont', 'Nonant']
+    },
+    {
+      id: '9b', short: '9b. Reginaldus de Giddelega', name: '9b. Reginaldus de Giddelega',
+      lot: 'gidleigh', dx: -0.9, dz: 2.3, yearMin: 1175, yearMax: 1178, gen: 2,
+      tier: 'GIDLEIGH COHORT (1175)', plumbob: '#f59e0b', tunic: '#10b981',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Gidleigh / Dartmoor forest eyre (2m.), appearing on the exact same membrane as Otri Henrici de Pomereio, Roheis de Pomereio, Gillebertus de Ferrariis, & Antonius de Brueria.',
+      cites: 'Pipe Roll 22–24 Hen II (PRS 25 p. 147; PRS 26 p. 6)',
+      notes: 'Demonstrates continuous Gidleigh residency alongside Berry Pomeroy, Ferrers, and Brewer’s kinsman Antonius de Brueria.',
+      leitname: 'Reginaldus', overlords: ['Mortain', 'Pomeroy', 'Brewer', 'Helion']
+    },
+    {
+      id: '9c', short: '9c. Ricardus de Geddelega', name: '9c. Ricardus de Geddelega',
+      lot: 'gidleigh', dx: 0.7, dz: 2.3, yearMin: 1177, yearMax: 1185, gen: 2,
+      tier: 'GIDLEIGH FARMER (1177)', plumbob: '#f59e0b', tunic: '#047857',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Personal vill farmer of Gidleigh (72s. 1d. Mortain royal farm).',
+      cites: 'Pipe Roll 23–24 Hen II (PRS 26 p. 8)',
+      notes: 'Carries the exact Ricardus Leitname of 6a. Ricardus probus (1133–65) directly onto the Gidleigh 72s. 1d. royal farm.',
+      leitname: 'Ricardus', overlords: ['Mortain', 'Brewer']
+    },
+    {
+      id: '9d', short: '9d. Osbertus de Giddelega', name: '9d. Osbertus de Giddelega / Geddelega',
+      lot: 'gidleigh', dx: 2.2, dz: 2.0, yearMin: 1179, yearMax: 1186, gen: 2,
+      tier: 'GIDLEIGH COHORT (1179)', plumbob: '#f59e0b', tunic: '#0d9488',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Gidleigh (dim. m.), accounted for by Sheriff Baron William Brewer directly below Willelmus Bastardus and Herueus de Helyon — on the exact same 32 Hen II roll as de Pirou heir Sheepwash!',
+      cites: 'Pipe Rolls 26–32 Hen II (PRS 32 p. 116; 34 pp. 158–159; 36 p. 153)',
+      notes: 'Chronologically and onomastically overlaps 10a. Osberto Probo (Torre Abbey) and 10b. Osbert Probi de Credia (Creedy/Helion) — possibly the same individual or immediate father/son.',
+      leitname: 'Osbertus', overlords: ['Mortain', 'Brewer', 'Helion']
+    },
+    {
+      id: '10a', short: '10a. Osberto Probo', name: '10a. Osberto Probo (Torre Cartulary)',
+      lot: 'torre', dx: -1.3, dz: 1.6, yearMin: 1196, yearMax: 1200, gen: 3,
+      tier: 'TORRE / BREWER POOL', plumbob: '#38bdf8', tunic: '#7e22ce',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Daccombe & Coffinswell (Daccombe et Wille, confirmed by Ricardus de Espeke) in Baron William Brewer’s Torre Abbey Cartulary — same manuscript as Leticia de Pirro (fo. 64b–65).',
+      cites: 'TNA E 164/19 fo. 96 (Torre Abbey Cartulary)',
+      notes: 'Links the Probus surname directly into Baron William Brewer’s core Devon monastic foundation.',
+      leitname: 'Osbertus', overlords: ['Brewer', 'Pomeroy']
+    },
+    {
+      id: '10a_m', short: 'Michael & Will̃s', name: 'Michael & Crusader Will̃s (Torre)',
+      lot: 'torre', dx: 1.4, dz: 1.6, yearMin: 1196, yearMax: 1200, gen: 3,
+      tier: 'TORRE / BREWER POOL', plumbob: '#38bdf8', tunic: '#9333ea',
+      spouse: 'Unrecorded (ignotae).',
+      props: 'Co-named in Daccombe et Wille (Coffinswell, Torre Abbey Cartulary fo. 96) alongside Osberto Probo; records third brother Willelmus departed on Crusade ("ad Ierusalem profectus est"). Control: kept strictly separate from Samson Foliot’s unlocated 1185 Walle rent (Lees p. 60, Ricardus presbiter).',
+      cites: 'TNA E 164/19 fo. 96',
+      notes: 'Early Devon occurrence of Will̃s (William) inside the Brewer / Osberto Probo cluster.',
+      leitname: 'Willelmus', overlords: ['Brewer']
+    },
+    {
+      id: '10b', short: '10b. Osbert de Credia', name: '10b. Osbert Probi de Credia',
+      lot: 'creedy', dx: -1.4, dz: 1.6, yearMin: 1180, yearMax: 1199, gen: 3,
+      tier: 'CREEDY / HELION POOL', plumbob: '#f59e0b', tunic: '#d97706',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Creedy / Upton Helions (1086 Berry Pomeroy / Helion complex, Exon f. 340b): granted land by the River Creedy to St. Mary of Upton before William Helion & Nicholas de Duris.',
+      cites: 'Pole p. 221; Risdon p. 136; Exon Domesday f. 340b',
+      notes: 'Direct tenurial precursor to 11a. Richard le Prous marrying Margaret, daughter of William de Helion!',
+      leitname: 'Osbertus', overlords: ['Pomeroy', 'Helion']
+    },
+    {
+      id: '10c', short: '10c. Amiot le Proz', name: '10c. Amiot le Proz',
+      lot: 'plympton', dx: -1.3, dz: 1.6, yearMin: 1180, yearMax: 1200, gen: 3,
+      tier: 'DEVON PROBUS POOL', plumbob: '#38bdf8', tunic: '#0284c7',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Early vernacular Anglo-Norman le Proz spelling in Devon.',
+      cites: 'Devon primary charters (c. 1180–1200)',
+      notes: 'Proves Latin Probus and vernacular Anglo-Norman le Proz were interchangeable equivalents in late 12th-century Devon.',
+      leitname: 'Amiot', overlords: ['Devon']
+    },
+    {
+      id: '10d', short: '10d. Adam Probus', name: '10d. Adam Probus (Adā Pb’)',
+      lot: 'plympton', dx: 1.3, dz: 1.6, yearMin: 1204, yearMax: 1205, gen: 3,
+      tier: 'DEVON PROBUS POOL', plumbob: '#38bdf8', tunic: '#0369a1',
+      spouse: 'Unrecorded (ignota).',
+      props: 'Devon Fine Roll (1204) with co-surety Guido de Brettevill (descendant of Totnes Deed V #3 Wido de Britavilla!).',
+      cites: 'TNA C 60/2 m. 8d (1204 Fine Roll)',
+      notes: 'Remarkable 70-year continuity: Adam Probus stands with Guido de Brettevill just as Richardus probo stood with Wido de Britavilla in 1133–38.',
+      leitname: 'Adam', overlords: ['Britavilla', 'Totnes', 'Brewer']
+    },
+    {
+      id: '12', short: '12. Walterus Probus', name: '12. Walterus Probus (Gidleigh 1210–12)',
+      lot: 'gidleigh', dx: -1.2, dz: -1.9, yearMin: 1210, yearMax: 1212, gen: 3,
+      tier: 'TOP CANDIDATE FATHER OF 11', plumbob: '#f59e0b', tunic: '#eab308',
+      spouse: 'Unrecorded (ignota). (Antiquarian "Sir Walter m. Dinham" between Wm. I & II is disproved; the real Walterus sits BEFORE 1212!)',
+      props: 'Gidleigh (72s. Mortain royal farm, 1210–12) immediately preceding 11. Willelmus Probus de Giddelegh (1 July 1212) under Devon Sheriff Robert de Vieuxpont (who bequeathed Temple Wycombe to the Templars in 1227 and stood on 1225 SRS 11 Plea 382 with Brewer & Nicholaa de la Haie).',
+      cites: 'Red Book of the Exchequer Vol. II, p. 559 (1210–12)',
+      notes: 'STRONGEST TENURIAL CANDIDATE FATHER (or elder brother) of 11. Sir William I le Prouz: exact 72s. Gidleigh farm handover in 1210–12 -> 1 July 1212, carrying 6b. Galterus’s Leitname.',
+      leitname: 'Walterus', overlords: ['Mortain', 'Vieuxpont', 'Brewer']
+    },
+    {
+      id: '11', short: '11. Willelmus Probus', name: '11. Sir William I le Prouz (Willelmus Probus de Giddelegh)',
+      lot: 'gidleigh', dx: 1.4, dz: -1.9, yearMin: 1212, yearMax: 1243, gen: 4,
+      tier: 'PROVEN PROGENITOR (1212)', plumbob: '#10b981', tunic: '#16a34a',
+      spouse: 'Unrecorded in surviving primary rolls (ignota; NOT Alice Brewer / de Mohun; Alice de Kideleg in 1228 Fine is not styled his wife). Proven father of 13. Sir William II.',
+      props: 'Gidleigh (72s. 1d. a conquestu, 1 July 1212, directly above Dartington), Dunneworth’ in Bradworthy (1/20 fee of Berry Pomeroy, BoF II:791), 1240 Dartmoor Perambulation.',
+      cites: 'Book of Fees I:98 (1 July 1212) & II:791; Close Rolls II:576, IV:153; Reg. Bronescombe p. 5',
+      notes: 'Anchor of the continuous Gidleigh -> Chagford patriline. Immediate successor to 12. Walterus Probus on the 72s. 1d. Gidleigh farm. Note: 1212 "antecessores sui semper tenuerunt post conquestum" means predecessors in title/tenure, not proven biological descent from 1086 Godwinus presbiter (held strictly as competing hypothesis H3; Sir Osbert de Préaux, Piron of Saunderton, and forged "Giles de Gidlegh" are refuted).',
+      leitname: 'Willelmus', overlords: ['Mortain', 'Vieuxpont', 'Pomeroy', 'Brewer']
+    },
+    {
+      id: '11a', short: '11a. Richard le Prous', name: '11a. Richard le Prous (Ricardus Pruech)',
+      lot: 'creedy', dx: 1.5, dz: 1.6, yearMin: 1220, yearMax: 1243, gen: 4,
+      tier: 'PROVEN HELION MARRIAGE', plumbob: '#10b981', tunic: '#ea580c',
+      spouse: 'PROVEN WIFE: Margaret de Helion, daughter of William de Helion (TDA 44:321).',
+      props: 'Mesne lord (qui medius est inter eos) in Oddeworth’ under Robertus Pictavensis of Berry Pomeroy (BoF II:761), directly adjacent to William de Helion at Crydihelyhun’ (p. 762).',
+      cites: 'Book of Fees Vol. II, pp. 761–762; TDA Vol. 44 p. 321',
+      notes: 'Collateral contemporary of 11. Sir William I; strong Creedy/Helion estate continuity directly from 10b. Osbert Probi de Credia.',
+      leitname: 'Ricardus', overlords: ['Pomeroy', 'Helion']
+    },
+    {
+      id: 'w55', short: 'Walter le Pruz (1255)', name: 'Walter le Pruz × Alice (1255–56)',
+      lot: 'somerset_coll', dx: 0, dz: 1.5, yearMin: 1255, yearMax: 1256, gen: 5,
+      tier: 'PROVEN COLLATERAL MARRIAGE', plumbob: '#38bdf8', tunic: '#2563eb',
+      spouse: 'PROVEN WIFE: Alice (Somerset Feet of Fines I:171, 1255–56).',
+      props: 'Somerset collateral fine (1255–56).',
+      cites: 'Somerset Feet of Fines Vol. I, p. 171 (1255–56)',
+      notes: 'Preserves the Walterus Leitname (6b. Galterus -> 12. Walterus Probus -> 1255 Walter le Pruz) in Somerset.',
+      leitname: 'Walterus', overlords: ['Somerset']
+    },
+    {
+      id: 'pirou8', short: '8. Wm. de Pirou', name: '8. William de Pirou of Chedzoy (Control)',
+      lot: 'chedzoy', dx: -1.3, dz: 1.6, yearMin: 1174, yearMax: 1200, gen: 3,
+      tier: 'SEPARATE BARONY CONTROL', plumbob: '#f97316', tunic: '#c2410c',
+      spouse: 'Unrecorded (ignota). Proven son of 7. Alexander de Pirou & Alice (widow of Richard de Montagu, Athelney No. 33).',
+      props: 'Chedzoy (Somerset) — conveyed to Baron William Brewer sealing DE·PIROV.',
+      cites: 'Athelney No. 33 (SRS 14:135); TNA DL 25/199–202; PR 6–7 Ric I',
+      notes: 'Control Sim: legally distinct Somerset de Pirou stem. Shared Brewer & Montagu administrators with Devon Probus, but zero charter proves paternity over Devon Gidleigh.',
+      leitname: 'Willelmus', overlords: ['Brewer', 'Montagu']
+    },
+    {
+      id: 'pirou10', short: '10. Rich. de Pyro', name: '10. Richard de Pyro of Chedzoy (Control)',
+      lot: 'chedzoy', dx: 1.3, dz: 1.6, yearMin: 1199, yearMax: 1227, gen: 4,
+      tier: 'PROVEN SON OF 8 (CONTROL)', plumbob: '#f97316', tunic: '#9a3412',
+      spouse: 'Unrecorded (ignota). Proven eldest son of 8. William de Pirou.',
+      props: 'Chedzoy (Somerset) — confirmed conveyance to Baron William Brewer sealing DEPIROIO.',
+      cites: 'TNA DL 25/199–202; VCH Somerset VI:246–247; DEEDS #05420293 (1207)',
+      notes: 'Control Sim: Chedzoy passed to Brewer -> Montagu / Furneaux, never to Devon Probus.',
+      leitname: 'Ricardus', overlords: ['Brewer', 'Montagu']
+    }
+  ];
+  const simMap = new Map(SIMS.map(s => [s.id, s]));
+
+  // =========================================================================
+  // 3. FOUR-FACTOR PRIMARY-SOURCE PATERNITY DEDUCTION ENGINE
+  // =========================================================================
+  function evaluatePaternity(fatherId, sonId) {
+    const f = simMap.get(fatherId);
+    const s = simMap.get(sonId);
+    if (!f || !s) return null;
+
+    if (f.id === s.id) {
+      return {
+        badge: 'SAME INDIVIDUAL', badgeCol: 'bg-slate-700 text-slate-200', score: 0,
+        summary: 'Select two different Sims to run a primary-source father -> son paternity test.',
+        factors: [], gap: 'Pick an older Sim as Candidate Father and a younger Sim as Candidate Son.'
+      };
+    }
+
+    // Special Primary-Proved Relationships
+    if (f.id === 'pirou8' && s.id === 'pirou10') {
+      return {
+        badge: 'PRIMARY-PROVED FATHER -> SON', badgeCol: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40', score: 98,
+        summary: 'Primary charters (TNA DL 25/199–202) explicitly prove 10. Richard de Pyro was the son and heir of 8. William de Pirou of Chedzoy.',
+        factors: [
+          { name: 'Charter Filiation (filius)', val: 100, note: 'Explicitly documented in Chedzoy charters' },
+          { name: 'Estate Continuity (Chedzoy)', val: 100, note: 'Direct inheritance & conveyance to Brewer' },
+          { name: 'Chronological Spacing', val: 95, note: '1174–1200 -> 1199–1227 (~25 yrs)' },
+          { name: 'Seal & Overlord Continuity', val: 98, note: 'DE·PIROV -> DEPIROIO under Brewer/Montagu' }
+        ],
+        gap: 'None — this Somerset de Pirou filiation is already primary-proved (used here as our baseline control).'
+      };
+    }
+    if ((f.id === '6a' && s.id === '6b') || (f.id === '6b' && s.id === '6a')) {
+      return {
+        badge: 'PROVEN BROTHERS (NOT FATHER/SON)', badgeCol: 'bg-sky-500/20 text-sky-300 border border-sky-400/40', score: 100,
+        summary: 'Galmpton Deed XXII (c. 1140, Watkin I:38–39) explicitly names #7 Ricardus probus and #8 Galterus frater eius as brothers, not father and son.',
+        factors: [
+          { name: 'Charter Relationship', val: 100, note: 'Explicitly styled frater eius on Deed XXII' },
+          { name: 'Shared Estate Court', val: 100, note: 'Galmpton / Totnes Priory (Nonant / Punchardun)' },
+          { name: 'Chronological Spacing', val: 100, note: 'Same generation (1133–65 & c. 1140)' },
+          { name: 'Onomastic Leitnamen', val: 100, note: 'Establishes both Ricardus & Galterus/Walterus in Gen A' }
+        ],
+        gap: 'Their own father (fl. c. 1105–1130) is unrecorded in surviving Devon charters.'
+      };
+    }
+
+    // 4-Factor Algorithmic Scoring for Open Pre-1212 Bridge Pairs
+    const gapYrs = s.yearMin - f.yearMin;
+    // Factor 1: Generational Window (ideal 15-42 yrs)
+    let fChron = 15, chronNote = `Gap ${gapYrs} yrs (outside standard father->son window)`;
+    if (gapYrs < 0) { fChron = 0; chronNote = `Impossible (${s.short} appears ${Math.abs(gapYrs)} yrs BEFORE ${f.short})`; }
+    else if (gapYrs >= 16 && gapYrs <= 38) { fChron = 92; chronNote = `Ideal 1-generation spacing (+${gapYrs} yrs)`; }
+    else if (gapYrs >= 1 && gapYrs < 16) { fChron = 68; chronNote = `Tight handover (+${gapYrs} yrs — father-to-son on father's death OR elder->younger brother)`; }
+    else if (gapYrs > 38 && gapYrs <= 65) { fChron = 52; chronNote = `Wide gap (+${gapYrs} yrs — grandfather/grandson or missing generation)`; }
+    else if (gapYrs > 65) { fChron = 22; chronNote = `Multi-generation gap (+${gapYrs} yrs — 2–3 generations apart)`; }
+
+    // Factor 2: Exact Estate / Farm Continuity
+    let fEstate = 25, estateNote = `Different lots (${lotMap.get(f.lot).name} -> ${lotMap.get(s.lot).name})`;
+    if (f.lot === s.lot && f.lot === 'gidleigh') {
+      fEstate = 96; estateNote = 'EXACT 72s. 1d. Gidleigh Mortain royal farm continuity!';
+    } else if (f.lot === s.lot) {
+      fEstate = 88; estateNote = `Exact same estate complex (${lotMap.get(f.lot).name})`;
+    } else if ((f.lot === 'gidleigh' && s.lot === 'creedy') || (f.lot === 'creedy' && s.lot === 'gidleigh') || (f.lot === 'gidleigh' && s.lot === 'torre')) {
+      fEstate = 64; estateNote = 'Connected Devon Berry Pomeroy / Brewer / Helion circuit';
+    } else if (f.lot === 'totnes' && s.lot === 'gidleigh') {
+      fEstate = 62; estateNote = 'Linked via Vieuxpont (8 Totnes fees -> Gidleigh Pipe Roll & 1212 Sheriff) & Dartington';
+    } else if (f.lot === 'chedzoy' || s.lot === 'chedzoy') {
+      fEstate = 12; estateNote = 'SEPARATE BARONY: Somerset Chedzoy de Pirou vs. Devon Gidleigh Probus (no shared fee inheritance)';
+    }
+
+    // Factor 3: Onomastic Leitnamen
+    let fName = 45, nameNote = `Distinct given names (${f.leitname} -> ${s.leitname}; normal in Anglo-Norman families)`;
+    if (f.leitname === s.leitname) {
+      fName = 86; nameNote = `Exact Leitname match (${f.leitname} -> ${s.leitname}) — strong kin/patrilineal marker`;
+    } else if (['Ricardus', 'Walterus', 'Osbertus', 'Willelmus'].includes(f.leitname) && ['Ricardus', 'Walterus', 'Osbertus', 'Willelmus'].includes(s.leitname)) {
+      fName = 68; nameNote = `Both belong to core Devon Probus Leitnamen pool (${f.leitname} / ${s.leitname})`;
+    }
+
+    // Factor 4: Shared Overlord / Sheriff Orbit
+    const shared = f.overlords.filter(o => s.overlords.includes(o));
+    let fOver = Math.min(95, 25 + shared.length * 24);
+    let overNote = shared.length ? `Shared overlords/sheriffs: ${shared.join(', ')}` : 'No shared overlord/sheriff recorded';
+
+    // Special calibration for 12. Walterus Probus -> 11. Willelmus Probus (exact 1210-12 -> 1 July 1212 handover!)
+    let total = Math.round(fChron * 0.28 + fEstate * 0.38 + fName * 0.14 + fOver * 0.20);
+    let summary = `${f.short} (${f.yearMin}–${f.yearMax}) -> ${s.short} (${s.yearMin}–${s.yearMax}): `;
+    let gap = `No surviving primary roll states "${s.short} filius ${f.leitname}". Confirmation requires a Devon charter or plea roll naming explicit filiation.`;
+
+    if (f.id === '12' && s.id === '11') {
+      total = 82;
+      summary = 'STRONGEST TENURIAL CANDIDATE FATHER (or elder brother): 12. Walterus Probus accounted for Gidleigh’s 72s. farm in 1210–12 (Red Book II:559) immediately before 11. Willelmus Probus de Giddelegh held the exact same 72s. 1d. farm "since the Conquest" on 1 July 1212 (Book of Fees I:98) under Devon Sheriff Robert de Vieuxpont.';
+      gap = 'Red Book II:559 and Book of Fees I:98 prove immediate tenurial succession on Gidleigh, not whether Willelmus was Walterus’s son or younger brother. A charter naming "Willelmus filius Walteri Probi" would upgrade this to 100%.';
+    } else if (f.id === '9d' && (s.id === '10a' || s.id === '10b')) {
+      total = 78;
+      summary = `POSSIBLE SAME INDIVIDUAL OR FATHER -> SON: 9d. Osbertus de Giddelega (1179–86 under Sheriff Brewer & beside Herueus de Helyon) overlaps ${s.short} directly in date, given name, and Brewer/Helion orbit.`;
+      gap = 'Primary rolls never write "Osbertus Probus de Giddelega et de Credia" in a single deed; without a cross-parish link, conflation must remain a working hypothesis.';
+    } else if (f.id === '10b' && s.id === '11a') {
+      total = 76;
+      summary = 'STRONG CREEDY / HELION CANDIDATE FATHER: 10b. Osbert Probi de Credia granted Creedy land before William de Helion (1180s–90s), directly preceding 11a. Richard le Prous’s proven marriage to Margaret, daughter of William de Helion (ante 1241, TDA 44:321; Oddeworth’ BoF II:761).';
+      gap = 'No surviving Creedy charter explicitly names Richard le Prous as filius Osberti.';
+    } else if (f.lot === 'chedzoy' && s.lot !== 'chedzoy') {
+      total = Math.min(total, 31);
+      summary = 'DASHED ARCHIVAL SEAM (UNPROVEN CROSS-SHIRES): Despite shared Brewer & Montagu administrators, Somerset’s Chedzoy de Pirou held separate fees, used distinct DE·PIROV / DEPIROIO seals, and passed Chedzoy to Brewer/Montagu — never to Devon Probus.';
+      gap = 'Would require an original 12th-century charter explicitly naming a Devon Probus / de Gedelega figure as filius or frater of a Chedzoy de Pirou lord.';
+    } else if (gapYrs < 0) {
+      total = 0;
+      summary = `Chronologically impossible: ${s.short} (${s.yearMin}) is documented earlier than ${f.short} (${f.yearMin}). Swap the pair to test the reverse direction.`;
+    } else {
+      summary += (total >= 70
+        ? 'Strong chronological and estate-orbit candidacy inside the Devon Probus / Gidleigh pool.'
+        : (total >= 48 ? 'Plausible kin/collateral link across the Devon pool, though missing direct estate handover.' : 'Weak direct paternity signal (too wide a gap or separate tenurial orbit).'));
+    }
+
+    let badge = 'WEAK / SEPARATE ORBIT', badgeCol = 'bg-rose-500/20 text-rose-300 border border-rose-400/40';
+    if (total >= 75) { badge = 'STRONGEST CANDIDATE'; badgeCol = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'; }
+    else if (total >= 55) { badge = 'PLAUSIBLE KIN / POOL'; badgeCol = 'bg-amber-500/20 text-amber-300 border border-amber-400/40'; }
+    else if (f.lot === 'chedzoy' || s.lot === 'chedzoy') { badge = 'DASHED ARCHIVAL SEAM'; badgeCol = 'bg-orange-500/20 text-orange-300 border border-orange-400/40'; }
+
+    return {
+      badge, badgeCol, score: total, summary, gap,
+      factors: [
+        { name: '1. Generational Window', val: fChron, note: chronNote },
+        { name: '2. Estate / Farm Continuity', val: fEstate, note: estateNote },
+        { name: '3. Onomastic Leitnamen', val: fName, note: nameNote },
+        { name: '4. Overlord / Sheriff Orbit', val: fOver, note: overNote }
+      ]
+    };
+  }
+
+  // =========================================================================
+  // 4. THREE.JS SIMS 3D NEIGHBORHOOD WORLD (7 LOTS + 17 ARTICULATED SIMS)
+  // =========================================================================
+  const canvas = document.getElementById('gl-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x060b16, 1);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x060b16, 0.011);
+
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 220);
+  camera.position.set(0, 26, 30);
+  const lookTarget = new THREE.Vector3(0, 0, 0);
+  const desiredCam = new THREE.Vector3(0, 26, 30);
+  const desiredLook = new THREE.Vector3(0, 0, 0);
+
+  scene.add(new THREE.AmbientLight(0xcbd5e1, 0.85));
+  const sun = new THREE.DirectionalLight(0xfef3c7, 1.15);
+  sun.position.set(22, 34, 18);
+  scene.add(sun);
+  const fill = new THREE.PointLight(0x38bdf8, 0.9, 90);
+  fill.position.set(-20, 14, -18);
+  scene.add(fill);
+
+  // Terrain Ground Plane & Grid
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 70),
+    new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.92, metalness: 0.08 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.05;
+  scene.add(ground);
+
+  const grid = new THREE.GridHelper(84, 42, 0x1e293b, 0x0f172a);
+  scene.add(grid);
+
+  function makePlate(text, borderCol, bg = 'rgba(6, 11, 22, 0.88)', fontSize = 26) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 96;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(8, 10, 496, 76, 16);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `bold ${fontSize}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 48);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(5.4, 1.0, 1);
+    return sp;
+  }
+
+  // Build 7 Sims Property Lots
+  LOTS.forEach(lot => {
+    const g = new THREE.Group();
+    g.position.set(lot.x, 0, lot.z);
+
+    // Lot lawn pad
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 0.22, 6.4),
+      new THREE.MeshStandardMaterial({ color: 0x111f36, roughness: 0.85 })
+    );
+    pad.position.y = 0.11;
+    g.add(pad);
+
+    // Glowing lot border
+    const border = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(7.25, 0.26, 6.45)),
+      new THREE.LineBasicMaterial({ color: lot.col })
+    );
+    border.position.y = 0.14;
+    g.add(border);
+
+    // Distinct 3D Medieval Estate Structure at rear of lot
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: lot.roof, roughness: 0.65 });
+    const bodyH = lot.style === 'castle' ? 2.5 : (lot.style === 'priory' || lot.style === 'abbey' ? 2.0 : 1.5);
+    const house = new THREE.Mesh(new THREE.BoxGeometry(3.4, bodyH, 2.2), wallMat);
+    house.position.set(0, bodyH / 2 + 0.2, -1.6);
+    g.add(house);
+
+    if (lot.style === 'castle') {
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 3.2, 10), wallMat);
+      tower.position.set(1.5, 1.8, -1.6);
+      g.add(tower);
+    } else {
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.35, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.set(0, bodyH + 0.85, -1.6);
+      g.add(roof);
+    }
+
+    const lbl = makePlate(lot.name, lot.col, 'rgba(8, 14, 28, 0.92)', 24);
+    lbl.position.set(0, bodyH + 2.3, -1.6);
+    g.add(lbl);
+    scene.add(g);
+  });
+
+  // Build 17 Articulated 3D Sims Characters with Rotating Plumbobs
+  const simGroups = new Map();
+  const plumbobs = [];
+  const clickTargets = [];
+
+  SIMS.forEach(s => {
+    const lot = lotMap.get(s.lot);
+    const grp = new THREE.Group();
+    grp.position.set(lot.x + s.dx, 0.22, lot.z + s.dz);
+
+    // Pedestal ring
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.38, 0.5, 24),
+      new THREE.MeshBasicMaterial({ color: s.plumbob, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.03;
+    grp.add(ring);
+
+    // Articulated Medieval Sim (Legs, Tunic Torso, Head)
+    const tunicMat = new THREE.MeshStandardMaterial({ color: s.tunic, roughness: 0.45 });
+    const skinMat  = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
+    const legMat   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.62, 10), legMat);
+    legs.position.y = 0.31;
+    grp.add(legs);
+
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.78, 12), tunicMat);
+    torso.position.y = 0.98;
+    torso.userData.simId = s.id;
+    grp.add(torso);
+    clickTargets.push(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), skinMat);
+    head.position.y = 1.56;
+    head.userData.simId = s.id;
+    grp.add(head);
+    clickTargets.push(head);
+
+    // Floating Rotating Sims Plumbob (Octahedron Diamond!)
+    const pb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({ color: s.plumbob, emissive: s.plumbob, emissiveIntensity: 0.65, roughness: 0.2 })
+    );
+    pb.scale.set(0.72, 1.35, 0.72);
+    pb.position.y = 2.25;
+    pb.userData.simId = s.id;
+    grp.add(pb);
+    plumbobs.push(pb);
+    clickTargets.push(pb);
+
+    const tag = makePlate(s.short, s.plumbob, 'rgba(3, 7, 18, 0.85)', 24);
+    tag.scale.set(2.9, 0.56, 1);
+    tag.position.y = 2.85;
+    grp.add(tag);
+
+    scene.add(grp);
+    simGroups.set(s.id, grp);
+  });
+
+  // 3D Paternity Test Beam (Dynamic Arc + Travelling Pulse)
+  let beamLine = null, beamPulse = null, beamCurve = null, beamT = 0;
+
+  function clearBeam() {
+    if (beamLine) { scene.remove(beamLine); beamLine = null; }
+    if (beamPulse) { scene.remove(beamPulse); beamPulse = null; }
+    beamCurve = null;
+  }
+
+  function drawPaternityBeam(fatherId, sonId, score) {
+    clearBeam();
+    const g1 = simGroups.get(fatherId);
+    const g2 = simGroups.get(sonId);
+    if (!g1 || !g2 || fatherId === sonId) return;
+
+    const p1 = g1.position.clone().add(new THREE.Vector3(0, 2.2, 0));
+    const p2 = g2.position.clone().add(new THREE.Vector3(0, 2.2, 0));
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    mid.y += 4.5 + p1.distanceTo(p2) * 0.18;
+
+    const col = score >= 75 ? 0x10b981 : (score >= 55 ? 0xf59e0b : 0xf97316);
+    beamCurve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+    const geo = new THREE.BufferGeometry().setFromPoints(beamCurve.getPoints(48));
+    beamLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col }));
+    scene.add(beamLine);
+
+    beamPulse = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 12, 12),
+      new THREE.MeshBasicMaterial({ color: col })
+    );
+    scene.add(beamPulse);
+
+    // Frame both Sims cleanly
+    const center = g1.position.clone().add(g2.position).multiplyScalar(0.5);
+    desiredLook.set(center.x, 1.0, center.z);
+    const dist = Math.max(16, p1.distanceTo(p2) * 1.15);
+    desiredCam.set(center.x + dist * 0.45, Math.min(26, 10 + dist * 0.5), center.z + dist * 0.85);
+  }
+
+  // =========================================================================
+  // 5. UI WIRING: SIM INSPECTOR, PATERNITY ENGINE, PRESETS & TIMELINE
+  // =========================================================================
+  let selectedSimId = '12';
+  const selFather = document.getElementById('sel-father');
+  const selSon    = document.getElementById('sel-son');
+  const roster    = document.getElementById('sim-roster');
+
+  SIMS.forEach(s => {
+    const o1 = document.createElement('option'); o1.value = s.id; o1.textContent = `${s.short} (${s.yearMin})`; selFather.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value = s.id; o2.textContent = `${s.short} (${s.yearMin})`; selSon.appendChild(o2);
+
+    const chip = document.createElement('button');
+    chip.className = 'sim-chip px-2 py-0.5 rounded-full text-[10px]';
+    chip.textContent = s.short;
+    chip.dataset.id = s.id;
+    chip.addEventListener('click', () => selectSim(s.id, true));
+    roster.appendChild(chip);
+  });
+
+  function selectSim(id, moveCam = false) {
+    const s = simMap.get(id);
+    if (!s) return;
+    selectedSimId = id;
+    document.querySelectorAll('#sim-roster .sim-chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+
+    const badge = document.getElementById('sim-tier-badge');
+    badge.textContent = s.tier;
+    badge.style.background = s.plumbob + '26';
+    badge.style.color = s.plumbob;
+    badge.style.border = `1px solid ${s.plumbob}66`;
+
+    document.getElementById('sim-name').textContent = s.name;
+    document.getElementById('sim-dates').textContent = `Documented: ${s.yearMin}–${s.yearMax} · Leitname: ${s.leitname}`;
+    document.getElementById('sim-plumbob-dot').style.background = s.plumbob;
+    document.getElementById('sim-lot').textContent = lotMap.get(s.lot).name;
+    document.getElementById('sim-props').textContent = s.props;
+    document.getElementById('sim-spouse').textContent = s.spouse;
+    document.getElementById('sim-cites').textContent = s.cites;
+    document.getElementById('sim-notes').textContent = s.notes;
+
+    if (moveCam) {
+      const grp = simGroups.get(id);
+      desiredLook.set(grp.position.x, 1.2, grp.position.z);
+      desiredCam.set(grp.position.x + 6, 11, grp.position.z + 12);
+    }
+  }
+
+  function runPaternityTest(fatherId, sonId) {
+    selFather.value = fatherId;
+    selSon.value = sonId;
+    const res = evaluatePaternity(fatherId, sonId);
+    if (!res) return;
+
+    const badgeEl = document.getElementById('pat-verdict-badge');
+    badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${res.badgeCol}`;
+    badgeEl.textContent = res.badge;
+    document.getElementById('pat-score').textContent = res.score + '%';
+    document.getElementById('pat-summary').textContent = res.summary;
+    document.getElementById('pat-gap').textContent = res.gap;
+
+    const fWrap = document.getElementById('pat-factors');
+    fWrap.innerHTML = res.factors.map(f => {
+      const barCol = f.val >= 75 ? 'bg-emerald-400' : (f.val >= 50 ? 'bg-amber-400' : 'bg-orange-500');
+      return `
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-[10px] font-mono">
+            <span class="text-slate-300">${f.name}</span>
+            <span class="text-slate-200 font-bold">${f.val}%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div class="bar-fill h-full rounded-full ${barCol}" style="width:${f.val}%"></div>
+          </div>
+          <div class="text-[10px] text-slate-400">${f.note}</div>
+        </div>`;
+    }).join('');
+
+    drawPaternityBeam(fatherId, sonId, res.score);
+  }
+
+  const PRESETS = [
+    { label: '12. Walterus -> 11. Willelmus (Gidleigh)', f: '12', s: '11' },
+    { label: '9d. Osbertus -> 10b. Osbert Credia',       f: '9d', s: '10b' },
+    { label: '10b. Osbert -> 11a. Richard Helion',       f: '10b', s: '11a' },
+    { label: '6a. Ricardus -> 9c. Ricardus Gidleigh',    f: '6a', s: '9c' },
+    { label: '8. Wm. de Pirou -> 11. Willelmus (Seam)',  f: 'pirou8', s: '11' },
+    { label: '8. Wm. de Pirou -> 10. Rich. (Proved)',    f: 'pirou8', s: 'pirou10' }
+  ];
+  const presetDeck = document.getElementById('preset-deck');
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'preset-btn px-2 py-1 rounded-full font-semibold';
+    b.textContent = p.label;
+    b.addEventListener('click', () => { selectSim(p.f, false); runPaternityTest(p.f, p.s); });
+    presetDeck.appendChild(b);
+  });
+
+  selFather.addEventListener('change', () => runPaternityTest(selFather.value, selSon.value));
+  selSon.addEventListener('change', () => runPaternityTest(selFather.value, selSon.value));
+  document.getElementById('btn-set-father').addEventListener('click', () => runPaternityTest(selectedSimId, selSon.value));
+  document.getElementById('btn-set-son').addEventListener('click', () => runPaternityTest(selFather.value, selectedSimId));
+  document.getElementById('btn-clear-beam').addEventListener('click', clearBeam);
+  document.getElementById('btn-iso').addEventListener('click', () => {
+    desiredCam.set(0, 26, 30); desiredLook.set(0, 0, 0);
+  });
+
+  // VR Stereo Toggle
+  let vrStereo = false;
+  document.getElementById('btn-vr').addEventListener('click', (e) => {
+    vrStereo = !vrStereo;
+    document.getElementById('vr-divider').classList.toggle('hidden', !vrStereo);
+    e.target.classList.toggle('bg-sky-500', vrStereo);
+    e.target.classList.toggle('text-slate-950', vrStereo);
+  });
+
+  // Chronological Generation Scrubber (1133 -> 1256)
+  const yearSlider = document.getElementById('year-slider');
+  const yearLabel  = document.getElementById('year-label');
+  function applyYear(y) {
+    yearLabel.textContent = `≤ ${y}`;
+    SIMS.forEach(s => {
+      const grp = simGroups.get(s.id);
+      if (grp) grp.visible = (s.yearMin <= y);
+    });
+  }
+  yearSlider.addEventListener('input', () => applyYear(+yearSlider.value));
+
+  let eraTimer = null;
+  document.getElementById('btn-play-era').addEventListener('click', (e) => {
+    if (eraTimer) {
+      clearInterval(eraTimer); eraTimer = null;
+      e.target.textContent = '▶ Play Generations';
+      return;
+    }
+    if (+yearSlider.value >= 1256) yearSlider.value = 1133;
+    e.target.textContent = '⏸ Pause';
+    eraTimer = setInterval(() => {
+      const next = +yearSlider.value + 2;
+      if (next >= 1256) {
+        yearSlider.value = 1256; applyYear(1256);
+        clearInterval(eraTimer); eraTimer = null;
+        e.target.textContent = '▶ Play Generations';
+      } else {
+        yearSlider.value = next; applyYear(next);
+      }
+    }, 180);
+  });
+
+  // 3D Raycast Click + Orbit Drag
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let dragging = false, moved = false, lx = 0, ly = 0;
+
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('pointerup', (e) => {
+    if (dragging && !moved) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickTargets, false);
+      if (hits.length && hits[0].object.userData.simId) {
+        selectSim(hits[0].object.userData.simId, true);
+      }
+    }
+    dragging = false;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    const offset = desiredCam.clone().sub(desiredLook);
+    const cos = Math.cos(-dx * 0.006), sin = Math.sin(-dx * 0.006);
+    const nx = offset.x * cos - offset.z * sin;
+    const nz = offset.x * sin + offset.z * cos;
+    offset.x = nx; offset.z = nz;
+    offset.y = Math.max(6, Math.min(42, offset.y + dy * 0.12));
+    desiredCam.copy(desiredLook).add(offset);
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const offset = desiredCam.clone().sub(desiredLook);
+    offset.multiplyScalar(e.deltaY > 0 ? 1.08 : 0.92);
+    if (offset.length() > 8 && offset.length() < 75) desiredCam.copy(desiredLook).add(offset);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Render Loop
+  let clk = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    clk += 0.025;
+
+    // Spin & bob Sims Plumbobs
+    plumbobs.forEach((pb, i) => {
+      pb.rotation.y = clk + i * 0.5;
+      pb.position.y = 2.25 + Math.sin(clk * 1.6 + i) * 0.1;
+    });
+
+    if (beamCurve && beamPulse) {
+      beamT = (beamT + 0.009) % 1;
+      beamPulse.position.copy(beamCurve.getPoint(beamT));
+    }
+
+    camera.position.lerp(desiredCam, 0.07);
+    lookTarget.lerp(desiredLook, 0.08);
+    camera.lookAt(lookTarget);
+
+    if (vrStereo) {
+      const w = window.innerWidth, h = window.innerHeight;
+      renderer.setScissorTest(true);
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      const base = camera.position.clone();
+      camera.aspect = (w / 2) / h; camera.updateProjectionMatrix();
+
+      camera.position.copy(base).addScaledVector(right, -0.35); camera.lookAt(lookTarget);
+      renderer.setViewport(0, 0, w / 2, h); renderer.setScissor(0, 0, w / 2, h); renderer.render(scene, camera);
+
+      camera.position.copy(base).addScaledVector(right, 0.35); camera.lookAt(lookTarget);
+      renderer.setViewport(w / 2, 0, w / 2, h); renderer.setScissor(w / 2, 0, w / 2, h); renderer.render(scene, camera);
+
+      camera.position.copy(base); renderer.setScissorTest(false);
+    } else {
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      renderer.render(scene, camera);
+    }
+  }
+
+  // Initial state: select 12. Walterus Probus & test his 82% Gidleigh handover to 11. Willelmus Probus!
+  selectSim('12', false);
+  runPaternityTest('12', '11');
+  animate();
+})();
+</script>
+</body>
+</html>
